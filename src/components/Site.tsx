@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { BlogPost, ContentVideo, SectionId } from '../data/portfolio'
+import { createInkEngine } from '../gl/engine'
+import { attachEngine, detachEngine } from '../gl/store'
+import { SmoothScroll } from '../lib/scroll'
+import { currentTheme, type Theme } from '../lib/theme'
+import { About, Career, Contact, Content, Work, Writing } from './Chapters'
+import { readingTime } from '../lib/reading'
+import { Dialog } from './Dialog'
+import { Header } from './Header'
+import { Hero } from './Hero'
+import { VideoViewer } from './VideoViewer'
+
+/** Blocks of text the automatic ink drops keep away from. */
+const QUIET =
+  '.hero__block, .bar, .head, .about__text, .work__text, .stats, .reel__title, .brands, .roles, .posts, .contact__line, .earlier'
+
+/**
+ * The page: a fixed ink canvas behind, a fixed header, and the content,
+ * which one frame loop scrolls and draws so text and ink never drift apart.
+ */
+export function Site() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const scrollRef = useRef<SmoothScroll | null>(null)
+  const [watching, setWatching] = useState<{ title: string; video: ContentVideo } | null>(null)
+  const [reading, setReading] = useState<BlogPost | null>(null)
+
+  useEffect(() => {
+    const root = document.documentElement
+    const engine = canvasRef.current ? createInkEngine(canvasRef.current) : null
+    if (engine) {
+      root.classList.add('gl')
+      engine.setTheme(currentTheme())
+      attachEngine(engine)
+    }
+    const scroll = new SmoothScroll(contentRef.current!)
+    scrollRef.current = scroll
+
+    const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
+    window.addEventListener('themechange', onTheme)
+
+    let raf = 0
+    let last = performance.now()
+    let lastQuiet = 0
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      scroll.update(dt)
+      const header = headerRef.current
+      if (header) {
+        const past = Math.min(1, Math.max(0, (scroll.current - window.innerHeight * 0.35) / (window.innerHeight * 0.3)))
+        header.style.setProperty('--past-hero', past.toFixed(3))
+        header.toggleAttribute('data-scrolled', scroll.current > 24)
+        header.toggleAttribute('data-past', past > 0.5)
+      }
+      // Twice a second, tell the engine where text is, so its own drops stay clear.
+      if (engine && now - lastQuiet > 500) {
+        lastQuiet = now
+        const h = window.innerHeight
+        engine.setQuietAreas(
+          [...document.querySelectorAll(QUIET)]
+            .map((el) => el.getBoundingClientRect())
+            .filter((r) => r.bottom > 0 && r.top < h),
+        )
+      }
+      engine?.frame(dt, scroll.current, scroll.velocity)
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+
+    // The first ink: rings on the water in front of the man on the cliff.
+    const intro = window.setTimeout(() => {
+      const cliff = document.querySelector('.hero__cliff')
+      if (!engine || !cliff) return
+      const r = cliff.getBoundingClientRect()
+      engine.drop(r.left + r.width * 1.02, r.top + r.height * 0.42, { count: window.innerWidth < 640 ? 11 : 14, radius: window.innerWidth < 640 ? 0.022 : 0.03, ink: 0.9, interval: 0.09 })
+    }, 1100)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(intro)
+      window.removeEventListener('themechange', onTheme)
+      scroll.destroy()
+      detachEngine()
+      engine?.destroy()
+      root.classList.remove('gl')
+    }
+  }, [])
+
+  const navigate = useCallback((id: SectionId | 'top') => {
+    if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      return
+    }
+    const el = document.getElementById(id)
+    if (el && scrollRef.current) scrollRef.current.scrollToElement(el, 16)
+  }, [])
+
+  return (
+    <>
+      <canvas ref={canvasRef} className="ink-canvas" aria-hidden="true" />
+      <a className="skip" href="#work" onClick={(e) => { e.preventDefault(); navigate('work') }}>
+        Skip to the work
+      </a>
+      <Header ref={headerRef} onNavigate={navigate} />
+      <div ref={contentRef} className="scroller">
+        <main>
+          <Hero onSelectedWork={() => navigate('work')} />
+          <About />
+          <Work />
+          <Content onWatch={(title, video) => setWatching({ title, video })} />
+          <Career />
+          <Writing onRead={setReading} />
+        </main>
+        <Contact onTop={() => navigate('top')} />
+      </div>
+
+      <VideoViewer title={watching?.title ?? ''} video={watching?.video ?? null} onClose={() => setWatching(null)} />
+      <PostReader post={reading} onClose={() => setReading(null)} />
+    </>
+  )
+}
+
+function PostReader({ post, onClose }: { post: BlogPost | null; onClose: () => void }) {
+  const hasTime = post?.date.includes('T')
+  const date = post ? new Date(hasTime ? post.date : `${post.date}T12:00:00`) : null
+  return (
+    <Dialog open={post !== null} onClose={onClose} labelledBy="post-title" className="reader">
+      {post && date && (
+        <article className="reader__post">
+          <button type="button" className="link reader__back" onClick={onClose}>
+            <span aria-hidden="true">← </span>All posts
+          </button>
+          <h2 id="post-title" className="reader__title">
+            {post.title}
+          </h2>
+          <p className="reader__meta">
+            <time dateTime={post.date}>
+              {new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(date)}
+              {hasTime && (
+                <>
+                  {' · '}
+                  {new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date)}
+                </>
+              )}
+            </time>
+            {' · '}
+            {readingTime(post.body)}
+          </p>
+          <div className="reader__body">
+            {post.body.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+        </article>
+      )}
+    </Dialog>
+  )
+}

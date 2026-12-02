@@ -1,26 +1,27 @@
 /*
- * Font configuration
- * ──────────────────
- * Temporary stand-ins for the "Tightrope" brand design (2026-12-01) until
- * the designer's real font names arrive. All three are free under the SIL
- * Open Font License 1.1 (web embedding and self-hosting allowed). Licences
- * sit next to the files in src/assets/fonts/. Vite bundles them, so
- * nothing is hotlinked.
- *
- * The layout only refers to the family names below, so a font can be
- * swapped by changing its `src` line.
+ * Fonts (all SIL Open Font License 1.1, self-hosted; licences sit next to
+ * the files in src/assets/fonts/). The name itself is not a font: it is the
+ * Cut nib lettering traced to vectors (src/data/brandMarks.ts).
  */
 
-/* The name and overlay titles: DM Serif Display */
+/* Titles: DM Serif Display, with its italic for the slanted accents */
 @font-face {
   font-family: 'Brand Display';
   src: url('../assets/fonts/DMSerifDisplay-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
-/* The tagline and statements: Instrument Serif (condensed) */
+@font-face {
+  font-family: 'Brand Display';
+  src: url('../assets/fonts/DMSerifDisplay-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* The tagline and quiet lines: Instrument Serif (condensed) */
 @font-face {
   font-family: 'Brand Serif';
   src: url('../assets/fonts/InstrumentSerif-Regular.woff2') format('woff2');
@@ -29,11 +30,28 @@
   font-display: swap;
 }
 
-/* Navigation, labels and body text: Manrope (variable weight) */
+@font-face {
+  font-family: 'Brand Serif';
+  src: url('../assets/fonts/InstrumentSerif-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Navigation, labels and body: Manrope (variable weight) */
 @font-face {
   font-family: 'Brand Sans';
   src: url('../assets/fonts/Manrope-Variable.woff2') format('woff2');
   font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Chapter numerals (序 一 二 三 四 結): Shippori Mincho, subset to those glyphs */
+@font-face {
+  font-family: 'Brand Mincho';
+  src: url('../assets/fonts/ShipporiMincho-subset.woff2') format('woff2');
+  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }

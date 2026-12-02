@@ -22,6 +22,7 @@ const paths: Record<SocialKey, React.JSX.Element> = {
       <path d="M17.5 6.5h.01" />
     </>
   ),
+  tiktok: <path d="M15.5 3c.35 2.5 1.95 4.05 4.5 4.25v3.15c-1.6 0-3.05-.45-4.4-1.3V15a6 6 0 1 1-6-6v3.2a2.8 2.8 0 1 0 2.8 2.8V3z" />,
   email: (
     <>
       <rect width="20" height="16" x="2" y="4" />
@@ -33,7 +34,7 @@ const paths: Record<SocialKey, React.JSX.Element> = {
 export function SocialIcon({ name }: { name: SocialKey }) {
   return (
     <svg
-      className="social__icon"
+      className="icon"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

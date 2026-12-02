@@ -1,5 +1,5 @@
-import { LandingPage } from './components/LandingPage'
+import { Site } from './components/Site'
 
 export default function App() {
-  return <LandingPage />
+  return <Site />
 }

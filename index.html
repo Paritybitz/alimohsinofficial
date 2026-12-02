@@ -1,16 +1,36 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f3f0e6" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Ali Mohsin</title>
     <meta
       name="description"
-      content="Ali Mohsin — Software Engineer | Creator | UGC | Photographer"
+      content="Ali Mohsin, software engineer and creator in Washington, DC. AI tools, products and short videos about getting hired and using AI at work."
     />
+    <meta property="og:title" content="Ali Mohsin" />
+    <meta property="og:description" content="Software engineer and creator. AI tools, products and short videos." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alimohsin.com/" />
+    <meta property="og:image" content="https://alimohsin.com/images/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Theme before first paint: light, dark, or the system's (default) -->
+    <script>
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('theme')
+          if (pref !== 'light' && pref !== 'dark') pref = 'system'
+          var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          root.dataset.theme = dark ? 'dark' : 'light'
+          root.dataset.themePref = pref
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0f0f0e' : '#f3f0e6')
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

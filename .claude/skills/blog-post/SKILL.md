@@ -19,7 +19,7 @@ The website shows each post in two states:
 | Closed (in the list) | Title, short date, summary, reading time. |
 | Open (after a click on the title) | Title, full date, time, reading time, full text. A button goes back to the list. |
 
-The code for these states is in `src/components/sections/BlogSection.tsx`.
+The code for these states is in `src/components/Writing.tsx`.
 Do not change this code to add a post.
 The data for each post is in `src/data/portfolio.ts`, in `sections.blog.posts`.
 

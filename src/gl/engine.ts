@@ -1,0 +1,771 @@
+import * as GLSL from './shaders'
+import { makeFibreCanvas } from './paper'
+
+/**
+ * The ink engine: one fixed WebGL2 canvas behind the page.
+ *
+ * - Paper: fibres and grain that scroll with the page.
+ * - Water: a stable-fluids simulation the pointer stirs. Ink is dropped on it
+ *   suminagashi-style (concentric rings that push each other outwards): on
+ *   load in front of the man on the cliff, where the visitor taps, and now
+ *   and then on its own.
+ * - Planes: images, the cliff drawing and ensō circles, drawn where their
+ *   DOM placeholders are (see InkImage). Images arrive through an ink-bleed
+ *   edge and stay as an ink wash until hovered, when colour floods in
+ *   through rings.
+ *
+ * Everything degrades: no float render targets → rings without currents;
+ * no WebGL2 → the DOM images and CSS paper stay visible.
+ */
+
+export type PlaneKind = 'photo' | 'ink' | 'enso'
+
+export interface PlaneOptions {
+  kind: PlaneKind
+  src?: string
+  seed?: number
+  opacity?: number
+  /** Seconds for the arrival. */
+  duration?: number
+  /** Seconds to wait after first coming into view. */
+  delay?: number
+  /** Arrive at once, without waiting to be scrolled into view (the hero). */
+  immediate?: boolean
+}
+
+type RGB = [number, number, number]
+export type ThemeName = 'light' | 'dark'
+
+const hex = (value: string): RGB => {
+  const n = parseInt(value.slice(1), 16)
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; dark: number }> = {
+  light: { paper: hex('#f3f0e6'), ink: hex('#0b0b0a'), dark: 0 },
+  dark: { paper: hex('#0f0f0e'), ink: hex('#e8e3d5'), dark: 1 },
+}
+
+interface Target {
+  tex: WebGLTexture
+  fb: WebGLFramebuffer
+  w: number
+  h: number
+}
+
+interface Double {
+  read: Target
+  write: Target
+  swap(): void
+}
+
+interface Plane {
+  el: HTMLElement
+  opts: Required<Omit<PlaneOptions, 'src'>> & { src?: string }
+  tex: WebGLTexture | null
+  imageAspect: number
+  ready: boolean
+  started: boolean
+  wait: number
+  progress: number
+  hover: number
+  hoverTarget: number
+  mouse: [number, number]
+  cleanup: () => void
+}
+
+interface DropRun {
+  x: number
+  y: number
+  count: number
+  done: number
+  next: number
+  interval: number
+  radius: number
+  ink: number
+}
+
+class Program {
+  readonly program: WebGLProgram
+  private readonly locations = new Map<string, WebGLUniformLocation | null>()
+  private readonly gl: WebGL2RenderingContext
+
+  constructor(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+    this.gl = gl
+    const compile = (type: number, source: string) => {
+      const shader = gl.createShader(type)!
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        throw new Error(gl.getShaderInfoLog(shader) ?? 'shader compile failed')
+      }
+      return shader
+    }
+    const program = gl.createProgram()!
+    gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex))
+    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment))
+    gl.bindAttribLocation(program, 0, 'aPos')
+    gl.linkProgram(program)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program) ?? 'program link failed')
+    }
+    this.program = program
+  }
+
+  use() {
+    this.gl.useProgram(this.program)
+    return this
+  }
+
+  private loc(name: string) {
+    if (!this.locations.has(name)) this.locations.set(name, this.gl.getUniformLocation(this.program, name))
+    return this.locations.get(name)!
+  }
+
+  f(name: string, ...v: number[]) {
+    const l = this.loc(name)
+    if (v.length === 1) this.gl.uniform1f(l, v[0])
+    else if (v.length === 2) this.gl.uniform2f(l, v[0], v[1])
+    else if (v.length === 3) this.gl.uniform3f(l, v[0], v[1], v[2])
+    else this.gl.uniform4f(l, v[0], v[1], v[2], v[3])
+    return this
+  }
+
+  i(name: string, v: number) {
+    this.gl.uniform1i(this.loc(name), v)
+    return this
+  }
+}
+
+const rand = Math.random
+
+export class InkEngine {
+  private readonly gl: WebGL2RenderingContext
+  private readonly floatTargets: boolean
+  private readonly programs: Record<string, Program>
+  private readonly fibre: WebGLTexture
+  private readonly blank: WebGLTexture
+  private velocity!: Double
+  private dye!: Double
+  private pressure!: Double
+  private divergence!: Target
+  private curl!: Target
+  private simAspect = 0
+
+  private dpr = 1
+  private cssW = 1
+  private cssH = 1
+  private time = 0
+  private theme = PALETTE.light
+  private readonly planes = new Set<Plane>()
+  private readonly runs: DropRun[] = []
+  private splats: { x: number; y: number; dx: number; dy: number }[] = []
+  private lastPointer: { x: number; y: number } | null = null
+  private nextAmbient = 6
+  private nextCurrent = 0
+  private lost = false
+  private readonly reduced: boolean
+  private readonly coarse: boolean
+  private readonly detach: () => void
+  private readonly canvas: HTMLCanvasElement
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas
+    const gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: false,
+      preserveDrawingBuffer: false,
+      powerPreference: 'high-performance',
+    })
+    if (!gl) throw new Error('WebGL2 unavailable')
+    this.gl = gl
+    this.floatTargets = !!gl.getExtension('EXT_color_buffer_float')
+    gl.getExtension('OES_texture_float_linear')
+
+    this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    this.coarse = matchMedia('(pointer: coarse)').matches
+
+    const buffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
+
+    this.programs = {
+      splat: new Program(gl, GLSL.SIM_VERT, GLSL.SPLAT),
+      advect: new Program(gl, GLSL.SIM_VERT, GLSL.ADVECT),
+      divergence: new Program(gl, GLSL.SIM_VERT, GLSL.DIVERGENCE),
+      curl: new Program(gl, GLSL.SIM_VERT, GLSL.CURL),
+      vorticity: new Program(gl, GLSL.SIM_VERT, GLSL.VORTICITY),
+      pressure: new Program(gl, GLSL.SIM_VERT, GLSL.PRESSURE),
+      gradient: new Program(gl, GLSL.SIM_VERT, GLSL.GRADIENT),
+      scale: new Program(gl, GLSL.SIM_VERT, GLSL.SCALE),
+      drop: new Program(gl, GLSL.SIM_VERT, GLSL.DROP),
+      paper: new Program(gl, GLSL.SCREEN_VERT, GLSL.PAPER),
+      plane: new Program(gl, GLSL.PLANE_VERT, GLSL.PLANE),
+    }
+
+    this.blank = this.texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST)
+    gl.bindTexture(gl.TEXTURE_2D, this.blank)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+
+    this.fibre = gl.createTexture()!
+    gl.bindTexture(gl.TEXTURE_2D, this.fibre)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, makeFibreCanvas())
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
+
+    this.resize()
+
+    const onResize = () => this.resize()
+    const onMove = (e: PointerEvent) => this.onPointerMove(e)
+    const onDown = (e: PointerEvent) => this.onPointerDown(e)
+    const onLeave = () => (this.lastPointer = null)
+    const onLost = (e: Event) => {
+      e.preventDefault()
+      this.lost = true
+      document.documentElement.classList.remove('gl')
+    }
+    window.addEventListener('resize', onResize)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    document.addEventListener('pointerleave', onLeave)
+    canvas.addEventListener('webglcontextlost', onLost)
+    this.detach = () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('pointerleave', onLeave)
+      canvas.removeEventListener('webglcontextlost', onLost)
+    }
+  }
+
+  get ok() {
+    return !this.lost
+  }
+
+  /* ── Setup ─────────────────────────────────────────────────── */
+
+  private texture(w: number, h: number, internal: number, format: number, type: number, filter: number) {
+    const gl = this.gl
+    const tex = gl.createTexture()!
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, null)
+    return tex
+  }
+
+  private target(w: number, h: number, linear = true): Target {
+    const gl = this.gl
+    const filter = linear ? gl.LINEAR : gl.NEAREST
+    const tex = this.floatTargets
+      ? this.texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, filter)
+      : this.texture(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, filter)
+    const fb = gl.createFramebuffer()!
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+    gl.viewport(0, 0, w, h)
+    gl.clearColor(0, 0, 0, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    return { tex, fb, w, h }
+  }
+
+  private double(w: number, h: number, previous?: Double): Double {
+    const pair = { read: this.target(w, h), write: this.target(w, h) }
+    if (previous) this.blit(previous.read, pair.read)
+    return {
+      get read() {
+        return pair.read
+      },
+      get write() {
+        return pair.write
+      },
+      swap() {
+        const t = pair.read
+        pair.read = pair.write
+        pair.write = t
+      },
+    }
+  }
+
+  private release(t?: Target) {
+    if (!t) return
+    this.gl.deleteTexture(t.tex)
+    this.gl.deleteFramebuffer(t.fb)
+  }
+
+  /** Copy one target into another of a different size. */
+  private blit(from: Target, to: Target) {
+    const p = this.programs.scale.use()
+    this.bind(0, from.tex)
+    p.i('uTexture', 0).f('value', 1).f('texelSize', 1 / to.w, 1 / to.h)
+    this.draw(to)
+  }
+
+  private resize() {
+    const gl = this.gl
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2)
+    // A hidden or collapsed window can report 0 × 0 for a moment.
+    this.cssW = Math.max(1, window.innerWidth)
+    this.cssH = Math.max(1, window.innerHeight)
+    this.canvas.width = Math.round(this.cssW * this.dpr)
+    this.canvas.height = Math.round(this.cssH * this.dpr)
+
+    const aspect = this.cssW / this.cssH
+    // Mobile URL bars change the height constantly; only rebuild the water
+    // when the shape really changed.
+    if (this.velocity && Math.abs(aspect - this.simAspect) / this.simAspect < 0.12) return
+    this.simAspect = aspect
+
+    const simH = 128
+    const simW = Math.max(32, Math.round(simH * aspect))
+    const dyeH = this.coarse ? 560 : 820
+    const dyeW = Math.min(2048, Math.max(64, Math.round(dyeH * aspect)))
+
+    const old = { v: this.velocity, d: this.dye, p: this.pressure }
+    this.velocity = this.double(simW, simH, old.v)
+    this.dye = this.double(dyeW, dyeH, old.d)
+    this.pressure = this.double(simW, simH)
+    this.release(this.divergence)
+    this.release(this.curl)
+    this.divergence = this.target(simW, simH, false)
+    this.curl = this.target(simW, simH, false)
+    for (const d of [old.v, old.d, old.p]) {
+      if (!d) continue
+      this.release(d.read)
+      this.release(d.write)
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
+
+  private bind(unit: number, tex: WebGLTexture) {
+    const gl = this.gl
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+  }
+
+  private draw(to: Target | null) {
+    const gl = this.gl
+    if (to) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, to.fb)
+      gl.viewport(0, 0, to.w, to.h)
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+  }
+
+  /* ── Input ─────────────────────────────────────────────────── */
+
+  private onPointerMove(e: PointerEvent) {
+    const p = { x: e.clientX, y: e.clientY }
+    if (this.lastPointer && (e.pointerType === 'mouse' || e.pressure > 0 || this.coarse)) {
+      const dx = p.x - this.lastPointer.x
+      const dy = p.y - this.lastPointer.y
+      if (Math.abs(dx) + Math.abs(dy) > 0.5) this.splats.push({ x: p.x, y: p.y, dx, dy })
+    }
+    this.lastPointer = p
+  }
+
+  private onPointerDown(e: PointerEvent) {
+    this.lastPointer = { x: e.clientX, y: e.clientY }
+    const target = e.target as Element | null
+    if (target?.closest('a, button, input, textarea, select, video, dialog, label, [data-no-ink]')) return
+    if (window.getSelection()?.toString()) return
+    this.drop(e.clientX, e.clientY, { count: 8, radius: 0.026, ink: 0.85 })
+  }
+
+  /** Drop a run of ink and clear water at a point (css px). */
+  drop(x: number, y: number, o: { count?: number; radius?: number; ink?: number; interval?: number } = {}) {
+    if (this.runs.length > 6) this.runs.shift()
+    this.runs.push({
+      x: x / this.cssW,
+      y: 1 - y / this.cssH,
+      count: o.count ?? 8,
+      done: 0,
+      next: this.time,
+      interval: o.interval ?? 0.075,
+      radius: o.radius ?? 0.025,
+      ink: o.ink ?? 0.8,
+    })
+  }
+
+  setTheme(name: ThemeName) {
+    this.theme = PALETTE[name]
+  }
+
+  /* ── Planes ────────────────────────────────────────────────── */
+
+  register(el: HTMLElement, options: PlaneOptions): () => void {
+    const plane: Plane = {
+      el,
+      opts: {
+        seed: rand(),
+        opacity: 1,
+        duration: options.kind === 'enso' ? 2.2 : 1.6,
+        delay: 0,
+        immediate: false,
+        ...options,
+      },
+      tex: null,
+      imageAspect: 1,
+      ready: options.kind === 'enso',
+      started: false,
+      wait: 0,
+      progress: this.reduced ? 1 : 0,
+      hover: 0,
+      hoverTarget: 0,
+      mouse: [0.5, 0.5],
+      cleanup: () => {},
+    }
+
+    if (options.src) {
+      const image = new Image()
+      image.decoding = 'async'
+      image.src = options.src
+      image
+        .decode()
+        .then(() => {
+          if (!this.planes.has(plane)) return
+          const gl = this.gl
+          const tex = gl.createTexture()!
+          gl.bindTexture(gl.TEXTURE_2D, tex)
+          gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+          gl.generateMipmap(gl.TEXTURE_2D)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+          plane.tex = tex
+          plane.imageAspect = image.naturalWidth / image.naturalHeight
+          plane.ready = true
+        })
+        .catch(() => {
+          // Leave the DOM image visible for this one.
+          el.classList.add('gl-fallback')
+        })
+    }
+
+    if (options.kind === 'photo') {
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect()
+        plane.mouse = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+      }
+      const enter = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return
+        move(e)
+        plane.hoverTarget = 1
+      }
+      const leave = () => (plane.hoverTarget = 0)
+      const hoverRoot = (el.closest('[data-ink-hover]') as HTMLElement | null) ?? el
+      hoverRoot.addEventListener('pointerenter', enter)
+      hoverRoot.addEventListener('pointermove', move)
+      hoverRoot.addEventListener('pointerleave', leave)
+      plane.cleanup = () => {
+        hoverRoot.removeEventListener('pointerenter', enter)
+        hoverRoot.removeEventListener('pointermove', move)
+        hoverRoot.removeEventListener('pointerleave', leave)
+      }
+    }
+
+    this.planes.add(plane)
+    return () => {
+      plane.cleanup()
+      if (plane.tex) this.gl.deleteTexture(plane.tex)
+      this.planes.delete(plane)
+    }
+  }
+
+  /* ── Frame ─────────────────────────────────────────────────── */
+
+  frame(dt: number, scrollY: number, scrollVelocity: number) {
+    if (this.lost) return
+    const gl = this.gl
+    dt = Math.min(dt, 1 / 30)
+    this.time += dt
+    gl.disable(gl.BLEND)
+
+    const flowY = this.reduced ? 0 : Math.max(-2, Math.min(2, (scrollVelocity / this.cssH) * 0.45))
+    if (!this.reduced) {
+      this.applySplats()
+      this.runDrops()
+      this.ambient()
+      this.step(dt, flowY)
+    } else {
+      this.splats = []
+      this.runDrops()
+    }
+
+    this.renderPaper(scrollY)
+    this.renderPlanes(dt)
+  }
+
+  private applySplats() {
+    if (!this.floatTargets) {
+      this.splats = []
+      return
+    }
+    const p = this.programs.splat.use()
+    for (const s of this.splats.splice(0, 16)) {
+      const force = 3200
+      p.f('texelSize', 1 / this.velocity.read.w, 1 / this.velocity.read.h)
+      this.bind(0, this.velocity.read.tex)
+      p.i('uTarget', 0)
+        .f('aspect', this.cssW / this.cssH)
+        .f('point', s.x / this.cssW, 1 - s.y / this.cssH)
+        .f('color', (s.dx / this.cssW) * force, (-s.dy / this.cssH) * force, 0)
+        .f('radius', this.coarse ? 0.0035 : 0.0022)
+      this.draw(this.velocity.write)
+      this.velocity.swap()
+    }
+    this.splats = []
+  }
+
+  private runDrops() {
+    const p = this.programs.drop.use()
+    const aspect = this.cssW / this.cssH
+    for (const run of this.runs) {
+      while (run.done < run.count && this.time >= run.next) {
+        const ink = run.done % 2 === 0 ? run.ink * (0.78 + 0.22 * rand()) : 0
+        const radius = run.radius * (0.8 + 0.4 * rand())
+        this.bind(0, this.dye.read.tex)
+        p.i('uDye', 0)
+          .f('texelSize', 1 / this.dye.read.w, 1 / this.dye.read.h)
+          .f('center', run.x + (rand() - 0.5) * 0.002, run.y + (rand() - 0.5) * 0.002)
+          .f('radius', radius)
+          .f('aspect', aspect)
+          .f('value', ink)
+          .f('soft', 1.4 / this.dye.read.h)
+        this.draw(this.dye.write)
+        this.dye.swap()
+        run.done++
+        run.next += run.interval * (0.8 + 0.4 * rand())
+      }
+    }
+    for (let i = this.runs.length - 1; i >= 0; i--) if (this.runs[i].done >= this.runs[i].count) this.runs.splice(i, 1)
+  }
+
+  /** Areas where text sits; automatic drops stay out of them. */
+  private textAreas: DOMRect[] = []
+
+  setQuietAreas(rects: DOMRect[]) {
+    this.textAreas = rects
+  }
+
+  private ambient() {
+    // A slow, wandering current so the rings drift and marble on their own.
+    if (this.floatTargets && this.time >= this.nextCurrent) {
+      this.nextCurrent = this.time + 0.35
+      const t = this.time * 0.07
+      const x = this.cssW * (0.5 + 0.42 * Math.sin(t * 1.3 + 1.7))
+      const y = this.cssH * (0.5 + 0.4 * Math.cos(t * 0.9))
+      const angle = t * 2.1 + Math.sin(t * 3.7) * 1.5
+      this.splats.push({ x, y, dx: Math.cos(angle) * 2.2, dy: Math.sin(angle) * 2.2 })
+    }
+
+    if (this.time < this.nextAmbient) return
+    this.nextAmbient = this.time + 9 + rand() * 7
+    if (document.hidden) return
+    // Pick a spot clear of the text, if there is one.
+    let x = 0
+    let y = 0
+    for (let tries = 0; tries < 12; tries++) {
+      x = this.cssW * (0.06 + rand() * 0.88)
+      y = this.cssH * (0.1 + rand() * 0.8)
+      const pad = 70
+      const clear = !this.textAreas.some(
+        (r) => x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad,
+      )
+      if (clear) break
+      if (tries === 11) return
+    }
+    this.drop(x, y, {
+      count: 5 + Math.floor(rand() * 4),
+      radius: 0.014 + rand() * 0.01,
+      ink: 0.55 + rand() * 0.25,
+      interval: 0.11,
+    })
+  }
+
+  private step(dt: number, flowY: number) {
+    const gl = this.gl
+    const P = this.programs
+    const vel = this.velocity
+    const simTexel: [number, number] = [1 / vel.read.w, 1 / vel.read.h]
+
+    if (this.floatTargets) {
+      P.curl.use().f('texelSize', ...simTexel)
+      this.bind(0, vel.read.tex)
+      P.curl.i('uVelocity', 0)
+      this.draw(this.curl)
+
+      P.vorticity.use().f('texelSize', ...simTexel)
+      this.bind(0, vel.read.tex)
+      this.bind(1, this.curl.tex)
+      P.vorticity.i('uVelocity', 0).i('uCurl', 1).f('curl', 14).f('dt', dt)
+      this.draw(vel.write)
+      vel.swap()
+
+      P.divergence.use().f('texelSize', ...simTexel)
+      this.bind(0, vel.read.tex)
+      P.divergence.i('uVelocity', 0)
+      this.draw(this.divergence)
+
+      P.scale.use().f('texelSize', ...simTexel)
+      this.bind(0, this.pressure.read.tex)
+      P.scale.i('uTexture', 0).f('value', 0.8)
+      this.draw(this.pressure.write)
+      this.pressure.swap()
+
+      P.pressure.use().f('texelSize', ...simTexel)
+      this.bind(1, this.divergence.tex)
+      P.pressure.i('uDivergence', 1).i('uPressure', 0)
+      for (let i = 0; i < 20; i++) {
+        this.bind(0, this.pressure.read.tex)
+        this.draw(this.pressure.write)
+        this.pressure.swap()
+      }
+
+      P.gradient.use().f('texelSize', ...simTexel)
+      this.bind(0, this.pressure.read.tex)
+      this.bind(1, vel.read.tex)
+      P.gradient.i('uPressure', 0).i('uVelocity', 1)
+      this.draw(vel.write)
+      vel.swap()
+
+      P.advect.use().f('texelSize', ...simTexel)
+      this.bind(0, vel.read.tex)
+      P.advect
+        .i('uVelocity', 0)
+        .i('uSource', 0)
+        .f('velTexel', ...simTexel)
+        .f('flow', 0, 0)
+        .f('dt', dt)
+        .f('dissipation', 0.9)
+      this.draw(vel.write)
+      vel.swap()
+    }
+
+    // Ink: carried by the water, and drifting with the page as it scrolls.
+    P.advect.use().f('texelSize', 1 / this.dye.read.w, 1 / this.dye.read.h)
+    this.bind(0, this.floatTargets ? vel.read.tex : this.blank)
+    this.bind(1, this.dye.read.tex)
+    P.advect
+      .i('uVelocity', 0)
+      .i('uSource', 1)
+      .f('velTexel', ...simTexel)
+      .f('flow', 0, flowY)
+      .f('dt', dt)
+      .f('dissipation', 0.014)
+    this.draw(this.dye.write)
+    this.dye.swap()
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  }
+
+  private renderPaper(scrollY: number) {
+    const t = this.theme
+    const fade = Math.min(1, Math.max(0, scrollY / (this.cssH * 0.8)))
+    const strength = t.dark ? 0.36 - 0.14 * fade : 0.3 - 0.13 * fade
+    const p = this.programs.paper.use()
+    this.bind(0, this.dye.read.tex)
+    this.bind(1, this.fibre)
+    p.i('uDye', 0)
+      .i('uFiber', 1)
+      .f('dyeTexel', 1 / this.dye.read.w, 1 / this.dye.read.h)
+      .f('resolution', this.canvas.width, this.canvas.height)
+      .f('pixelRatio', this.dpr)
+      .f('scroll', scrollY)
+      .f('paper', ...t.paper)
+      .f('ink', ...t.ink)
+      .f('dark', t.dark)
+      .f('strength', strength)
+      .f('time', this.time)
+    this.draw(null)
+  }
+
+  private renderPlanes(dt: number) {
+    const gl = this.gl
+    const t = this.theme
+    const p = this.programs.plane.use()
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    p.f('viewport', this.cssW, this.cssH)
+      .f('paper', ...t.paper)
+      .f('ink', ...t.ink)
+      .f('dark', t.dark)
+      .f('time', this.time)
+      .i('uTex', 0)
+      .i('uVelocity', 1)
+    this.bind(1, this.floatTargets ? this.velocity.read.tex : this.blank)
+
+    const ease = 1 - Math.exp(-dt * 3.2)
+    for (const plane of this.planes) {
+      const r = plane.el.getBoundingClientRect()
+      if (r.width < 2 || r.height < 2) continue
+      const visible = r.bottom > -40 && r.top < this.cssH + 40
+      if (!plane.ready) continue
+
+      // Arrival starts once the plane is well into view.
+      if (!plane.started && (plane.opts.immediate || (r.top < this.cssH * 0.88 && r.bottom > this.cssH * 0.08))) {
+        plane.started = true
+        plane.wait = plane.opts.delay
+      }
+      if (plane.started && plane.progress < 1) {
+        if (plane.wait > 0) plane.wait -= dt
+        else plane.progress = Math.min(1, plane.progress + dt / plane.opts.duration)
+      }
+
+      if (this.coarse && plane.opts.kind === 'photo') {
+        const centre = (r.top + r.bottom) / 2
+        plane.hoverTarget = Math.abs(centre - this.cssH / 2) < this.cssH * 0.22 ? 1 : 0
+        plane.mouse = [0.5, 0.5]
+      }
+      plane.hover += (plane.hoverTarget - plane.hover) * ease
+
+      if (!visible) continue
+      const k = plane.progress
+      const eased = plane.opts.kind === 'enso' ? 1 - Math.pow(1 - k, 2.2) : 1 - Math.pow(1 - k, 3)
+      this.bind(0, plane.tex ?? this.blank)
+      p.f('rect', r.left, r.top, r.width, r.height)
+        .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : 2)
+        .f('aspect', r.width / r.height)
+        .f('imageAspect', plane.imageAspect)
+        .f('reveal', eased)
+        .f('hover', plane.hover)
+        .f('mouse', plane.mouse[0], plane.mouse[1])
+        .f('seed', plane.opts.seed)
+        .f('opacity', plane.opts.opacity)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    }
+    gl.disable(gl.BLEND)
+  }
+
+  destroy() {
+    this.detach()
+    for (const plane of this.planes) plane.cleanup()
+    this.planes.clear()
+    // The context is kept: React StrictMode remounts on the same canvas in dev.
+  }
+}
+
+export function createInkEngine(canvas: HTMLCanvasElement): InkEngine | null {
+  try {
+    return new InkEngine(canvas)
+  } catch (error) {
+    console.warn('[ink] WebGL disabled:', error)
+    return null
+  }
+}
