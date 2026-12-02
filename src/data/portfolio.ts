@@ -119,8 +119,10 @@ export interface Sections {
 /* ── Identity ──────────────────────────────────────────────── */
 
 export const identity = {
-  name: 'Ali Mohsin.',
-  subtitle: 'Software Engineer | AI | Creator | UGC',
+  name: 'Ali Mohsin',
+  /** The same name in Urdu, shown under the English name as calligraphy. */
+  nativeName: 'علی محسن',
+  subtitle: 'Software engineer and creator.',
   pageTitle: 'Ali Mohsin',
   metaDescription:
     'Ali Mohsin — Software Engineer | AI | Creator | UGC.',
