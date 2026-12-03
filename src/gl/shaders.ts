@@ -296,14 +296,18 @@ void main() {
 
 export const PLANE_VERT = /* glsl */ `${HEADER}
 in vec2 aPos;
-uniform vec4 rect;        // css px: left, top, width, height
+uniform vec4 rect;        // css px: centre x, centre y, width, height
+uniform float angle;      // radians, for prints that sit at a slant
 uniform vec2 viewport;    // css px
 out vec2 vUv;             // 0..1, y down (image space)
 out vec2 vScreen;         // 0..1, y up (GL space)
 void main() {
   vec2 a = aPos * 0.5 + 0.5;
   a.y = 1.0 - a.y;
-  vec2 px = rect.xy + a * rect.zw;
+  vec2 local = (a - 0.5) * rect.zw;
+  float c = cos(angle);
+  float s = sin(angle);
+  vec2 px = rect.xy + vec2(c * local.x - s * local.y, s * local.x + c * local.y);
   vUv = a;
   vScreen = vec2(px.x / viewport.x, 1.0 - px.y / viewport.y);
   gl_Position = vec4(px.x / viewport.x * 2.0 - 1.0, 1.0 - px.y / viewport.y * 2.0, 0.0, 1.0);
@@ -329,6 +333,8 @@ uniform vec3 ink;
 uniform float dark;
 uniform float wash;         // 1 = ink-wash print, 0 = natural colour
 uniform vec2 rectSize;      // css px
+uniform float mat;          // paper border, as a share of the short side (0 = none)
+uniform float gentle;       // 1 for photos of people: pixels stay off the middle (faces)
 out vec4 outColor;
 ${NOISE}
 
@@ -376,7 +382,13 @@ void main() {
     return;
   }
 
-  // Photo. A ripple runs out from the pointer like a touch on water.
+  // Photo. A print can have a paper border; the picture sits inside it, whole.
+  vec2 matUv = vec2(mat * min(rectSize.x, rectSize.y)) / rectSize;
+  vec2 pUv = (vUv - matUv) / (1.0 - 2.0 * matUv);
+  float onMat = mat > 0.0 ? 1.0 - step(0.0, pUv.x) * step(0.0, pUv.y) * step(pUv.x, 1.0) * step(pUv.y, 1.0) : 0.0;
+  float innerAspect = (rectSize.x * (1.0 - 2.0 * matUv.x)) / (rectSize.y * (1.0 - 2.0 * matUv.y));
+
+  // A ripple runs out from the pointer like a touch on water.
   vec2 rel = (vUv - mouse) * vec2(aspect, 1.0);
   float md = length(rel);
   float lens = hover * exp(-md * 3.2);
@@ -388,17 +400,21 @@ void main() {
   float band = fract(time * 0.028 + seed * 5.3) * 3.4 - 1.2;
   float idle = smoothstep(0.13, 0.0, abs(dot(vUv - 0.5, vec2(0.62, 0.78)) + 0.5 - band)) * 0.42;
   float near = hover * smoothstep(0.42, 0.0, md);
+  // On people, the tiles keep to the edges and stay small: faces stay whole.
+  float rim2 = smoothstep(0.28, 0.48, max(abs(pUv.x - 0.5), abs(pUv.y - 0.5)));
+  near *= mix(1.0, 0.45 * rim2, gentle);
+  idle *= mix(1.0, rim2, gentle);
   float pix = clamp(max(near * 1.15, idle) * min(1.0, reveal * 1.4), 0.0, 1.0);
   float cellPx = floor(mix(1.0, 26.0, pix * pix) / 2.0) * 2.0;
   vec2 cellUv = max(vec2(cellPx) / rectSize, vec2(1e-4));
-  vec2 cellId = floor(vUv / cellUv);
+  vec2 cellId = floor(pUv / cellUv);
   vec2 cellCentre = (cellId + 0.5) * cellUv;
   // Each tile drifts a little on its own, more where the water moves.
   vec2 jitter = (vec2(hash(cellId + seed), hash(cellId.yx + seed * 3.1)) - 0.5) * cellUv * 0.6 * pix;
-  vec2 sampleUv = cellPx > 1.5 ? cellCentre + jitter + flowOffset * 6.0 * pix : vUv;
-  float gap = cellPx > 9.0 ? step(0.1, fract(vUv.x / cellUv.x)) * step(0.1, fract(vUv.y / cellUv.y)) : 1.0;
+  vec2 sampleUv = cellPx > 1.5 ? cellCentre + jitter + flowOffset * 6.0 * pix : pUv;
+  float gap = cellPx > 9.0 ? step(0.1, fract(pUv.x / cellUv.x)) * step(0.1, fract(pUv.y / cellUv.y)) : 1.0;
 
-  vec2 scale = aspect > imageAspect ? vec2(1.0, imageAspect / aspect) : vec2(aspect / imageAspect, 1.0);
+  vec2 scale = innerAspect > imageAspect ? vec2(1.0, imageAspect / innerAspect) : vec2(innerAspect / imageAspect, 1.0);
   vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - pix);
   vec4 tex = texture(uTex, uv);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
@@ -425,6 +441,12 @@ void main() {
   vec3 color = mix(base, tex.rgb, colourMask * wash);
   // The crest of the ripple catches a little light.
   color += lens * 0.05 * sin(md * 46.0 - time * 5.5);
+  // The paper border: warm, matte, a hair darker toward its outer edge.
+  vec2 edge = min(vUv, 1.0 - vUv) * rectSize;
+  float lip = smoothstep(0.0, 3.0, min(edge.x, edge.y));
+  vec3 matPaper = mix(vec3(0.985, 0.975, 0.95), vec3(0.86, 0.84, 0.8), dark) * (0.94 + 0.06 * lip);
+  color = mix(color, matPaper, onMat);
+  gap = mix(gap, 1.0, onMat);
   color = mix(color, toneLow(), rim * 0.85);
   outColor = vec4(color, m * tex.a * opacity * mix(1.0, gap, 0.4));
 }

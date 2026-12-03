@@ -3,6 +3,7 @@ import { resolveHref, socialHref } from '../lib/links'
 import { readingTime } from '../lib/reading'
 import { InkImage } from './Ink'
 import { MaybeLink } from './links'
+import { Prints } from './Prints'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
 
@@ -36,16 +37,6 @@ export function About() {
           <p className="about__facts">{about.facts}</p>
         </div>
       </div>
-      <div className="life">
-        <p className="life__label">Off the clock</p>
-        <ul className="life__list">
-          {about.life.map((photo, i) => (
-            <li key={photo.src} className="life__item" data-ink-hover>
-              <InkImage {...photo} className="life__img" options={{ tone: 'color', seed: 0.21 + i * 0.17 }} />
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   )
 }
@@ -56,7 +47,7 @@ export function Work() {
   const { title, items } = sections.work
   return (
     <section className="chapter" id="work" aria-labelledby="work-title">
-      <SectionHead mark="一" markLabel="ichi, one" label="Projects" title={title} titleId="work-title" />
+      <SectionHead mark="二" markLabel="ni, two" label="Projects" title={title} titleId="work-title" />
       <ol className="works">
         {items.map((p, i) => (
           <li key={p.name} className={`work ${i % 2 ? 'work--flip' : ''}`}>
@@ -106,7 +97,7 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
   const { title, stats, reels, brands, asOf } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead mark="二" markLabel="ni, two" label="Content" title={title} titleId="content-title" />
+      <SectionHead mark="三" markLabel="san, three" label="Content" title={title} titleId="content-title" />
 
       <dl className="stats">
         {stats.map((s) => (
@@ -165,17 +156,20 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
   )
 }
 
-/* ── 五 Photography ────────────────────────────────────────── */
+/* ── 四 Off the clock: prints of Ali, then his landscapes ───── */
 
-export function Photography() {
+export function Life() {
   const { title, line, photos } = sections.photography
   return (
-    <section className="chapter" id="photography" aria-labelledby="photography-title">
-      <SectionHead mark="五" markLabel="go, five" label="Photos" title={title} intro={line} titleId="photography-title" />
+    <section className="chapter" id="photography" aria-labelledby="life-title">
+      <SectionHead mark="四" markLabel="yon, four" label="Life" title="Off the clock." titleId="life-title" />
+      <Prints photos={about.life} />
+      <h3 className="gallery__title">{title}</h3>
+      <p className="gallery__line">{line}</p>
       <ul className="gallery">
         {photos.map((p, i) => (
-          <li key={p.src} className="gallery__item" style={{ '--i': i } as React.CSSProperties} data-ink-hover>
-            <InkImage src={p.src} alt={p.alt} width={900} height={1600} className="gallery__img" options={{ tone: 'color', seed: 0.11 + i * 0.13 }} />
+          <li key={p.src} className="gallery__item" data-ink-hover>
+            <InkImage src={p.src} alt={p.alt} width={900} height={1600} className="gallery__img" options={{ tone: 'color', gentle: false, seed: 0.11 + i * 0.13 }} />
           </li>
         ))}
       </ul>
@@ -189,7 +183,7 @@ export function Career() {
   const { title, roles, resume } = sections.career
   return (
     <section className="chapter" id="career" aria-labelledby="career-title">
-      <SectionHead mark="三" markLabel="san, three" label="Career" title={title} titleId="career-title" />
+      <SectionHead mark="一" markLabel="ichi, one" label="Career" title={title} titleId="career-title" />
       <ol className="roles">
         {roles.map((r) => (
           <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
@@ -226,7 +220,7 @@ export function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
   const sorted = [...posts].sort((a, b) => toDate(b.date).getTime() - toDate(a.date).getTime())
   return (
     <section className="chapter" id="blog" aria-labelledby="blog-title">
-      <SectionHead mark="四" markLabel="yon, four" label="Blog" title={title} titleId="blog-title" />
+      <SectionHead mark="五" markLabel="go, five" label="Blog" title={title} titleId="blog-title" />
       {sorted.length === 0 ? (
         <p className="posts__empty">The first post is on its way.</p>
       ) : (

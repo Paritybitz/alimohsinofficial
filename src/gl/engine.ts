@@ -33,6 +33,10 @@ export interface PlaneOptions {
   immediate?: boolean
   /** Photos: 'wash' prints them in ink until hover; 'color' keeps people natural. */
   tone?: 'wash' | 'color'
+  /** A paper border around the picture, as a share of the short side (prints). */
+  mat?: number
+  /** Keep the pixel effects off the middle (photos of people). Default: on for tone 'color'. */
+  gentle?: boolean
 }
 
 interface Leaf {
@@ -84,7 +88,7 @@ interface Double {
 
 interface Plane {
   el: HTMLElement
-  opts: Required<Omit<PlaneOptions, 'src'>> & { src?: string }
+  opts: Required<Omit<PlaneOptions, 'src' | 'gentle'>> & { src?: string; gentle?: boolean }
   tex: WebGLTexture | null
   imageAspect: number
   ready: boolean
@@ -169,6 +173,7 @@ class Program {
 }
 
 const rand = Math.random
+const STILL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('still')
 
 export class InkEngine {
   private readonly gl: WebGL2RenderingContext
@@ -479,6 +484,7 @@ export class InkEngine {
         opacity: 1,
         duration: options.kind === 'enso' ? 2.2 : 1.6,
         tone: 'wash',
+        mat: 0,
         delay: 0,
         immediate: false,
         ...options,
@@ -488,7 +494,8 @@ export class InkEngine {
       ready: options.kind === 'enso',
       started: false,
       wait: 0,
-      progress: this.reduced ? 1 : 0,
+      // ?still in the URL shows everything at once (screenshots, slow machines).
+      progress: this.reduced || STILL ? 1 : 0,
       hover: 0,
       hoverTarget: 0,
       mouse: [0.5, 0.5],
@@ -785,7 +792,9 @@ export class InkEngine {
     this.bind(1, this.floatTargets ? this.velocity.read.tex : this.blank)
 
     const ease = 1 - Math.exp(-dt * 3.2)
-    for (const plane of this.planes) {
+    // Prints can stack: draw in the order their element asks for (data-z).
+    const ordered = [...this.planes].sort((a, b) => (Number(a.el.dataset.z) || 0) - (Number(b.el.dataset.z) || 0))
+    for (const plane of ordered) {
       const r = plane.el.getBoundingClientRect()
       if (r.width < 2 || r.height < 2) continue
       const visible = r.bottom > -40 && r.top < this.cssH + 40
@@ -814,9 +823,19 @@ export class InkEngine {
       const k = plane.progress
       const eased = plane.opts.kind === 'enso' ? 1 - Math.pow(1 - k, 2.2) : 1 - Math.pow(1 - k, 3)
       this.bind(0, plane.tex ?? this.blank)
-      p.f('rect', r.left, r.top, r.width, r.height)
+      // A slanted or scaled print reports its own angle and scale; its
+      // untransformed size comes from the layout box.
+      const angle = Number(plane.el.dataset.rot) || 0
+      const scaled = plane.el.dataset.scale !== undefined
+      const k2 = Number(plane.el.dataset.scale) || 1
+      const w = scaled || angle ? plane.el.offsetWidth * k2 : r.width
+      const h = scaled || angle ? plane.el.offsetHeight * k2 : r.height
+      p.f('rect', r.left + r.width / 2, r.top + r.height / 2, w, h)
+        .f('angle', angle)
+        .f('mat', plane.opts.mat)
+        .f('gentle', (plane.opts.gentle ?? plane.opts.tone === 'color') ? 1 : 0)
         .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : 2)
-        .f('aspect', r.width / r.height)
+        .f('aspect', w / h)
         .f('imageAspect', plane.imageAspect)
         .f('reveal', eased)
         .f('hover', plane.hover)
@@ -824,7 +843,7 @@ export class InkEngine {
         .f('seed', plane.opts.seed)
         .f('opacity', plane.opts.opacity)
         .f('wash', plane.opts.tone === 'color' ? 0 : 1)
-        .f('rectSize', r.width, r.height)
+        .f('rectSize', w, h)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       if (plane.opts.kind === 'photo' && plane.tex && !this.reduced) {
         this.stepDust(plane, r, dt, scrollVelocity)
