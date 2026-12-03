@@ -198,6 +198,11 @@ html.gl .ink-img:not(.gl-fallback) {
   -webkit-user-drag: none;
 }
 
+/* Without WebGL: photos get the brand grade through CSS */
+html:not(.gl) .ink-img--photo {
+  filter: saturate(0.84) sepia(0.06) contrast(0.97);
+}
+
 /* Without WebGL, ink drawings follow the theme with a filter */
 html:not(.gl)[data-theme='dark'] .ink-img--ink {
   filter: invert(0.9);
@@ -455,9 +460,11 @@ html:not(.gl) .ink-enso {
 }
 
 .hero__photo .ink-img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
 }
 
 .cue {
@@ -952,6 +959,8 @@ html:not(.gl) .ink-enso {
 }
 
 .lightbox__figure img {
+  /* The brand grade, as close as CSS gets to the WebGL one */
+  filter: saturate(0.84) sepia(0.06) contrast(0.97);
   max-width: 100%;
   max-height: calc(100dvh - 9rem);
   width: auto;

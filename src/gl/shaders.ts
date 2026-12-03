@@ -40,6 +40,22 @@ float fbm(vec2 p) {
 }
 `
 
+const GRADE = /* glsl */ `
+// The brand grade (Ali, 2026-12-03): photos sit on ink-and-paper without
+// looking filtered. A little less colour, warm paper in the highlights,
+// a warm ink in the shadows, a soft film curve.
+vec3 brandGrade(vec3 c) {
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(l), c, 0.84);
+  c = mix(c, smoothstep(0.0, 1.0, c), 0.18);
+  vec3 shadowInk = vec3(0.075, 0.068, 0.06);
+  vec3 highPaper = vec3(0.985, 0.962, 0.915);
+  // Black becomes warm ink, white becomes warm paper.
+  c = mix(shadowInk, highPaper, c);
+  return c;
+}
+`
+
 /* ── Simulation ─────────────────────────────────────────────── */
 
 export const SIM_VERT = /* glsl */ `${HEADER}
@@ -337,6 +353,7 @@ uniform float mat;          // paper border, as a share of the short side (0 = n
 uniform float gentle;       // 1 for photos of people: pixels stay off the middle (faces)
 out vec4 outColor;
 ${NOISE}
+${GRADE}
 
 vec3 toneLow() { return dark > 0.5 ? paper : ink; }
 vec3 toneHigh() { return dark > 0.5 ? ink : paper; }
@@ -417,12 +434,13 @@ void main() {
   vec2 scale = innerAspect > imageAspect ? vec2(1.0, imageAspect / innerAspect) : vec2(innerAspect / imageAspect, 1.0);
   vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - pix);
   vec4 tex = texture(uTex, uv);
+  vec3 graded = brandGrade(tex.rgb);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   float l = smoothstep(0.04, 0.96, lum);
   vec3 inkWash = mix(toneLow(), toneHigh(), l);
   inkWash = mix(inkWash, toneHigh(), 0.06);
   // People stay in natural colour, only a breath of paper over them.
-  vec3 natural = mix(tex.rgb, tex.rgb * (0.94 + 0.06 * paper), 0.5);
+  vec3 natural = graded;
   vec3 base = mix(natural, inkWash, wash);
 
   vec2 q = (vUv - 0.5) * vec2(aspect, 1.0);
@@ -438,7 +456,7 @@ void main() {
   float flood = smoothstep(reach, reach - 0.18, md);
   float colourMask = flood * mix(0.55 + 0.45 * rings, 1.0, smoothstep(0.6, 1.0, hover));
 
-  vec3 color = mix(base, tex.rgb, colourMask * wash);
+  vec3 color = mix(base, graded, colourMask * wash);
   // The crest of the ripple catches a little light.
   color += lens * 0.05 * sin(md * 46.0 - time * 5.5);
   // The paper border: warm, matte, a hair darker toward its outer edge.
@@ -547,13 +565,14 @@ uniform vec3 paper;
 uniform vec3 ink;
 uniform float dark;
 out vec4 outColor;
+${GRADE}
 void main() {
   vec4 tex = texture(uTex, vUv);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   vec3 lo = dark > 0.5 ? paper : ink;
   vec3 hi = dark > 0.5 ? ink : paper;
   vec3 inkTone = mix(lo, hi, smoothstep(0.04, 0.96, lum));
-  vec3 color = mix(tex.rgb, inkTone, wash * (1.0 - hover));
+  vec3 color = mix(brandGrade(tex.rgb), inkTone, wash * (1.0 - hover));
   outColor = vec4(color, vAlpha * tex.a);
 }
 `

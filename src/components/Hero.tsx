@@ -1,5 +1,5 @@
 import { about, identity } from '../data/portfolio'
-import { InkImage, UrduName, Wordmark } from './Ink'
+import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
 
 /**
  * The Cut nib design: the man sitting at the edge of the ink cliff, bottom
@@ -21,9 +21,12 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
       />
       <span className="hero__rule" aria-hidden="true" />
       <figure className="hero__photo" data-ink-hover>
-        <InkImage
-          {...about.studio}
-          eager
+        <InkVideo
+          src="/videos/studio-loop.mp4"
+          poster={about.studio.src}
+          alt={about.studio.alt}
+          width={720}
+          height={960}
           options={{ tone: 'color', immediate: true, delay: 1.6, duration: 2, seed: 0.58 }}
         />
       </figure>

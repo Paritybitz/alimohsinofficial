@@ -44,6 +44,54 @@ export function InkImage({ src, alt, width, height, kind = 'photo', className = 
   )
 }
 
+interface InkVideoProps {
+  src: string
+  poster: string
+  alt: string
+  width: number
+  height: number
+  className?: string
+  options?: Omit<PlaneOptions, 'kind' | 'src'>
+}
+
+/**
+ * A silent looping video treated like the photos: no controls, nothing to
+ * click. It plays in a hidden <video> and the engine draws its frames.
+ */
+export function InkVideo({ src, poster, alt, width, height, className = '', options }: InkVideoProps) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const opts = useRef(options)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.muted = true
+    el.play().catch(() => {})
+    return registerPlane(el, { kind: 'photo', ...opts.current })
+  }, [src])
+
+  return (
+    <video
+      ref={ref}
+      className={`ink-img ink-img--photo ${className}`}
+      src={src}
+      poster={poster}
+      width={width}
+      height={height}
+      aria-label={alt}
+      role="img"
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+      disableRemotePlayback
+      tabIndex={-1}
+    />
+  )
+}
+
 /** One brush stroke drawn round: stands in where a project has no image. */
 export function InkEnso({ seed, className = '', label }: { seed: number; className?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null)

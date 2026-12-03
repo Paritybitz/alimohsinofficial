@@ -102,6 +102,8 @@ interface Plane {
   dust: Float32Array
   dustCount: number
   dustCarry: number
+  /** A playing video whose frames are this plane's texture. */
+  video: HTMLVideoElement | null
   cleanup: () => void
 }
 
@@ -502,10 +504,30 @@ export class InkEngine {
       dust: new Float32Array(DUST_MAX * DUST_STRIDE),
       dustCount: 0,
       dustCarry: 0,
+      video: null,
       cleanup: () => {},
     }
 
-    if (options.src) {
+    if (el instanceof HTMLVideoElement) {
+      // Video: the texture is refreshed from the playing element every frame.
+      const gl = this.gl
+      const tex = gl.createTexture()!
+      gl.bindTexture(gl.TEXTURE_2D, tex)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+      plane.tex = tex
+      plane.video = el
+      const onReady = () => {
+        if (!el.videoWidth) return
+        plane.imageAspect = el.videoWidth / el.videoHeight
+        plane.ready = true
+      }
+      if (el.readyState >= 2) onReady()
+      else el.addEventListener('loadeddata', onReady, { once: true })
+    } else if (options.src) {
       const image = new Image()
       image.decoding = 'async'
       image.src = options.src
@@ -823,6 +845,13 @@ export class InkEngine {
       const k = plane.progress
       const eased = plane.opts.kind === 'enso' ? 1 - Math.pow(1 - k, 2.2) : 1 - Math.pow(1 - k, 3)
       this.bind(0, plane.tex ?? this.blank)
+      const video = plane.video
+      if (video && video.readyState >= 2 && !video.paused) {
+        const gl2 = this.gl
+        gl2.pixelStorei(gl2.UNPACK_FLIP_Y_WEBGL, false)
+        gl2.pixelStorei(gl2.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+        gl2.texImage2D(gl2.TEXTURE_2D, 0, gl2.RGBA, gl2.RGBA, gl2.UNSIGNED_BYTE, video)
+      }
       // A slanted or scaled print reports its own angle and scale; its
       // untransformed size comes from the layout box.
       const angle = Number(plane.el.dataset.rot) || 0
