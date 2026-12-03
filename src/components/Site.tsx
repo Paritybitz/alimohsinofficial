@@ -4,7 +4,7 @@ import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Career, Contact, Content, Work, Writing } from './Chapters'
+import { About, Career, Contact, Content, Photography, Work, Writing } from './Chapters'
 import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -111,6 +111,7 @@ export function Site() {
           <About />
           <Work />
           <Content onWatch={(title, video) => setWatching({ title, video })} />
+          <Photography />
           <Career />
           <Writing onRead={setReading} />
         </main>

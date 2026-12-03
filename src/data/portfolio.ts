@@ -272,6 +272,22 @@ export const sections = {
     ] satisfies Brand[],
   },
 
+  photography: {
+    label: 'Photography',
+    title: 'Photography',
+    line: 'Shot on my phone, wherever I end up.',
+    photos: [
+      { src: '/images/photography/p1.webp', alt: 'A river runs through a green mountain valley under snow peaks' },
+      { src: '/images/photography/p5.webp', alt: 'Sun breaking over a mountain ridge above a stream' },
+      { src: '/images/photography/p11.webp', alt: 'A lighthouse at sunset over calm water' },
+      { src: '/images/photography/p15.webp', alt: 'Rock peaks above a wide valley' },
+      { src: '/images/photography/p3.webp', alt: 'White water over rocks in a mountain river' },
+      { src: '/images/photography/p12.webp', alt: 'The sun touching the sea at dusk' },
+      { src: '/images/photography/p17.webp', alt: 'Snow fields and evergreens under a winter sky' },
+      { src: '/images/photography/p18.webp', alt: 'The Washington Monument after snow' },
+    ],
+  },
+
   career: {
     label: 'Career',
     title: 'Career',

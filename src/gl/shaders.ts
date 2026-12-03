@@ -328,6 +328,7 @@ uniform vec3 paper;
 uniform vec3 ink;
 uniform float dark;
 uniform float wash;         // 1 = ink-wash print, 0 = natural colour
+uniform vec2 rectSize;      // css px
 out vec4 outColor;
 ${NOISE}
 
@@ -382,8 +383,23 @@ void main() {
   vec2 ripple = (rel / max(md, 0.001)) * sin(md * 46.0 - time * 5.5) * 0.0065 * lens;
   ripple.x /= aspect;
 
+  // Living pixels: near the pointer, and in a slow band that travels across
+  // the image, the picture breaks into tiles that the water nudges.
+  float band = fract(time * 0.028 + seed * 5.3) * 3.4 - 1.2;
+  float idle = smoothstep(0.13, 0.0, abs(dot(vUv - 0.5, vec2(0.62, 0.78)) + 0.5 - band)) * 0.42;
+  float near = hover * smoothstep(0.42, 0.0, md);
+  float pix = clamp(max(near * 1.15, idle) * min(1.0, reveal * 1.4), 0.0, 1.0);
+  float cellPx = floor(mix(1.0, 26.0, pix * pix) / 2.0) * 2.0;
+  vec2 cellUv = max(vec2(cellPx) / rectSize, vec2(1e-4));
+  vec2 cellId = floor(vUv / cellUv);
+  vec2 cellCentre = (cellId + 0.5) * cellUv;
+  // Each tile drifts a little on its own, more where the water moves.
+  vec2 jitter = (vec2(hash(cellId + seed), hash(cellId.yx + seed * 3.1)) - 0.5) * cellUv * 0.6 * pix;
+  vec2 sampleUv = cellPx > 1.5 ? cellCentre + jitter + flowOffset * 6.0 * pix : vUv;
+  float gap = cellPx > 9.0 ? step(0.1, fract(vUv.x / cellUv.x)) * step(0.1, fract(vUv.y / cellUv.y)) : 1.0;
+
   vec2 scale = aspect > imageAspect ? vec2(1.0, imageAspect / aspect) : vec2(aspect / imageAspect, 1.0);
-  vec2 uv = (vUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale;
+  vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - pix);
   vec4 tex = texture(uTex, uv);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   float l = smoothstep(0.04, 0.96, lum);
@@ -410,7 +426,7 @@ void main() {
   // The crest of the ripple catches a little light.
   color += lens * 0.05 * sin(md * 46.0 - time * 5.5);
   color = mix(color, toneLow(), rim * 0.85);
-  outColor = vec4(color, m * tex.a * opacity);
+  outColor = vec4(color, m * tex.a * opacity * mix(1.0, gap, 0.4));
 }
 `
 
@@ -478,5 +494,44 @@ void main() {
     a = max(a, smoothstep(0.045, 0.0, abs(p.x)) * step(-1.0, p.y) * step(p.y, -0.55));
   }
   outColor = vec4(ink, a * alpha * shade);
+}
+`
+
+/* ── Pixel dust: pixels that come loose from an image and drift away ── */
+
+export const DUST_VERT = /* glsl */ `${HEADER}
+in vec2 aPos;    // css px
+in vec2 aUv;     // where in the image it came from
+in vec2 aMeta;   // alpha, size (css px)
+uniform vec2 viewport;
+uniform float pixelRatio;
+out vec2 vUv;
+out float vAlpha;
+void main() {
+  vUv = aUv;
+  vAlpha = aMeta.x;
+  gl_PointSize = aMeta.y * pixelRatio;
+  gl_Position = vec4(aPos.x / viewport.x * 2.0 - 1.0, 1.0 - aPos.y / viewport.y * 2.0, 0.0, 1.0);
+}
+`
+
+export const DUST = /* glsl */ `${HEADER}
+in vec2 vUv;
+in float vAlpha;
+uniform sampler2D uTex;
+uniform float wash;
+uniform float hover;
+uniform vec3 paper;
+uniform vec3 ink;
+uniform float dark;
+out vec4 outColor;
+void main() {
+  vec4 tex = texture(uTex, vUv);
+  float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+  vec3 lo = dark > 0.5 ? paper : ink;
+  vec3 hi = dark > 0.5 ? ink : paper;
+  vec3 inkTone = mix(lo, hi, smoothstep(0.04, 0.96, lum));
+  vec3 color = mix(tex.rgb, inkTone, wash * (1.0 - hover));
+  outColor = vec4(color, vAlpha * tex.a);
 }
 `

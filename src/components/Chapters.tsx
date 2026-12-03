@@ -155,6 +155,24 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
   )
 }
 
+/* ── 五 Photography ────────────────────────────────────────── */
+
+export function Photography() {
+  const { title, line, photos } = sections.photography
+  return (
+    <section className="chapter" id="photography" aria-labelledby="photography-title">
+      <SectionHead mark="五" markLabel="go, five" label="Photos" title={title} intro={line} titleId="photography-title" />
+      <ul className="gallery">
+        {photos.map((p, i) => (
+          <li key={p.src} className="gallery__item" style={{ '--i': i } as React.CSSProperties} data-ink-hover>
+            <InkImage src={p.src} alt={p.alt} width={900} height={1600} className="gallery__img" options={{ tone: 'color', seed: 0.11 + i * 0.13 }} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 /* ── 三 Career ─────────────────────────────────────────────── */
 
 export function Career() {

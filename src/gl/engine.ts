@@ -94,8 +94,15 @@ interface Plane {
   hover: number
   hoverTarget: number
   mouse: [number, number]
+  /** Loose pixels: x, y, vx, vy, u, v, life, maxLife, size per particle. */
+  dust: Float32Array
+  dustCount: number
+  dustCarry: number
   cleanup: () => void
 }
+
+const DUST_STRIDE = 9
+const DUST_MAX = 160
 
 interface DropRun {
   x: number
@@ -113,7 +120,7 @@ class Program {
   private readonly locations = new Map<string, WebGLUniformLocation | null>()
   private readonly gl: WebGL2RenderingContext
 
-  constructor(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+  constructor(gl: WebGL2RenderingContext, vertex: string, fragment: string, attributes: Record<string, number> = {}) {
     this.gl = gl
     const compile = (type: number, source: string) => {
       const shader = gl.createShader(type)!
@@ -128,6 +135,7 @@ class Program {
     gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex))
     gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment))
     gl.bindAttribLocation(program, 0, 'aPos')
+    for (const [name, location] of Object.entries(attributes)) gl.bindAttribLocation(program, location, name)
     gl.linkProgram(program)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       throw new Error(gl.getProgramInfoLog(program) ?? 'program link failed')
@@ -232,6 +240,7 @@ export class InkEngine {
       paper: new Program(gl, GLSL.SCREEN_VERT, GLSL.PAPER),
       plane: new Program(gl, GLSL.PLANE_VERT, GLSL.PLANE),
       leaf: new Program(gl, GLSL.LEAF_VERT, GLSL.LEAF),
+      dust: this.dustProgram(gl),
     }
 
     this.blank = this.texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST)
@@ -271,6 +280,29 @@ export class InkEngine {
       document.removeEventListener('pointerleave', onLeave)
       canvas.removeEventListener('webglcontextlost', onLost)
     }
+  }
+
+  private dustVao!: WebGLVertexArrayObject
+  private dustBuffer!: WebGLBuffer
+  private dustUpload = new Float32Array(DUST_MAX * 6)
+  private windX = 30
+
+  private dustProgram(gl: WebGL2RenderingContext) {
+    const prog = new Program(gl, GLSL.DUST_VERT, GLSL.DUST, { aUv: 1, aMeta: 2 })
+    this.dustVao = gl.createVertexArray()!
+    this.dustBuffer = gl.createBuffer()!
+    gl.bindVertexArray(this.dustVao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, this.dustUpload.byteLength, gl.DYNAMIC_DRAW)
+    const stride = 6 * 4
+    gl.enableVertexAttribArray(0)
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, stride, 0)
+    gl.enableVertexAttribArray(1)
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 8)
+    gl.enableVertexAttribArray(2)
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 16)
+    gl.bindVertexArray(null)
+    return prog
   }
 
   get ok() {
@@ -460,6 +492,9 @@ export class InkEngine {
       hover: 0,
       hoverTarget: 0,
       mouse: [0.5, 0.5],
+      dust: new Float32Array(DUST_MAX * DUST_STRIDE),
+      dustCount: 0,
+      dustCarry: 0,
       cleanup: () => {},
     }
 
@@ -548,7 +583,7 @@ export class InkEngine {
       this.updateLeaves(dt, scrollVelocity)
       this.renderLeaves()
     }
-    this.renderPlanes(dt)
+    this.renderPlanes(dt, scrollVelocity)
   }
 
   private applySplats() {
@@ -734,7 +769,7 @@ export class InkEngine {
     this.draw(null)
   }
 
-  private renderPlanes(dt: number) {
+  private renderPlanes(dt: number, scrollVelocity = 0) {
     const gl = this.gl
     const t = this.theme
     const p = this.programs.plane.use()
@@ -767,9 +802,11 @@ export class InkEngine {
       }
 
       if (this.coarse && plane.opts.kind === 'photo') {
+        // No hover on touch: colour comes in at mid-screen and the pixel lens wanders.
         const centre = (r.top + r.bottom) / 2
-        plane.hoverTarget = Math.abs(centre - this.cssH / 2) < this.cssH * 0.22 ? 1 : 0
-        plane.mouse = [0.5, 0.5]
+        plane.hoverTarget = Math.abs(centre - this.cssH / 2) < this.cssH * 0.22 ? 0.75 : 0
+        const w = this.time * 0.35 + plane.opts.seed * 6
+        plane.mouse = [0.5 + 0.32 * Math.sin(w), 0.5 + 0.3 * Math.cos(w * 0.8)]
       }
       plane.hover += (plane.hoverTarget - plane.hover) * ease
 
@@ -787,9 +824,118 @@ export class InkEngine {
         .f('seed', plane.opts.seed)
         .f('opacity', plane.opts.opacity)
         .f('wash', plane.opts.tone === 'color' ? 0 : 1)
+        .f('rectSize', r.width, r.height)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      if (plane.opts.kind === 'photo' && plane.tex && !this.reduced) {
+        this.stepDust(plane, r, dt, scrollVelocity)
+        if (plane.dustCount > 0) {
+          this.drawDust(plane)
+          p.use()
+        }
+      }
     }
     gl.disable(gl.BLEND)
+  }
+
+  /** Pixels come loose from the edges, and fly off where the pointer passes. */
+  private stepDust(plane: Plane, r: DOMRect, dt: number, scrollVelocity: number) {
+    const d = plane.dust
+    const S = DUST_STRIDE
+    const scale: [number, number] =
+      r.width / r.height > plane.imageAspect
+        ? [1, plane.imageAspect / (r.width / r.height)]
+        : [r.width / r.height / plane.imageAspect, 1]
+    const texUv = (u: number, v: number): [number, number] => [(u - 0.5) * scale[0] + 0.5, (v - 0.5) * scale[1] + 0.5]
+
+    const emit = (u: number, v: number, vx: number, vy: number, size: number, life: number) => {
+      if (plane.dustCount >= DUST_MAX) return
+      const i = plane.dustCount++ * S
+      const [tu, tv] = texUv(u, v)
+      d[i] = r.left + u * r.width
+      d[i + 1] = r.top + v * r.height
+      d[i + 2] = vx
+      d[i + 3] = vy
+      d[i + 4] = tu
+      d[i + 5] = tv
+      d[i + 6] = life
+      d[i + 7] = life
+      d[i + 8] = size
+    }
+
+    if (plane.progress > 0.85) {
+      const rate = (this.coarse ? 5 : 9) + plane.hover * (this.coarse ? 18 : 70)
+      plane.dustCarry += rate * dt
+      while (plane.dustCarry >= 1) {
+        plane.dustCarry -= 1
+        if (plane.hover > 0.15 && rand() < plane.hover * 0.85) {
+          // Around the pointer: pixels blown off the picture.
+          const a = rand() * Math.PI * 2
+          const rr = rand() * 0.1
+          const u = Math.min(0.99, Math.max(0.01, plane.mouse[0] + Math.cos(a) * rr * (r.height / r.width)))
+          const v = Math.min(0.99, Math.max(0.01, plane.mouse[1] + Math.sin(a) * rr))
+          const speed = 30 + rand() * 70
+          emit(u, v, Math.cos(a) * speed + this.pointer.vx * 0.08, Math.sin(a) * speed + this.pointer.vy * 0.08, 2.5 + rand() * 4, 1.4 + rand() * 1.6)
+        } else {
+          // Off an edge, carried by the wind.
+          const side = Math.floor(rand() * 4)
+          const t = rand()
+          const u = side === 0 ? 0.005 : side === 1 ? 0.995 : t
+          const v = side === 2 ? 0.005 : side === 3 ? 0.995 : t
+          const nx = side === 0 ? -1 : side === 1 ? 1 : 0
+          const ny = side === 2 ? -1 : side === 3 ? 1 : 0
+          const speed = 8 + rand() * 22
+          emit(u, v, nx * speed, ny * speed, 1.5 + rand() * 2.5, 2 + rand() * 2.5)
+        }
+      }
+    }
+
+    // Move, age and compact.
+    let n = 0
+    for (let k = 0; k < plane.dustCount; k++) {
+      const i = k * S
+      d[i + 6] -= dt
+      if (d[i + 6] <= 0) continue
+      d[i + 2] += (this.windX * 0.8 - d[i + 2]) * 0.9 * dt + Math.sin(this.time * 2 + k) * 10 * dt
+      d[i + 3] += (6 - d[i + 3]) * 0.8 * dt
+      d[i] += d[i + 2] * dt
+      d[i + 1] += d[i + 3] * dt - scrollVelocity * dt
+      if (n !== k) d.copyWithin(n * S, i, i + S)
+      n++
+    }
+    plane.dustCount = n
+  }
+
+  private drawDust(plane: Plane) {
+    const gl = this.gl
+    const d = plane.dust
+    const up = this.dustUpload
+    for (let k = 0; k < plane.dustCount; k++) {
+      const i = k * DUST_STRIDE
+      const o = k * 6
+      const life = d[i + 6] / d[i + 7]
+      up[o] = d[i]
+      up[o + 1] = d[i + 1]
+      up[o + 2] = d[i + 4]
+      up[o + 3] = d[i + 5]
+      up[o + 4] = Math.min(1, life * 1.6) * 0.9
+      up[o + 5] = d[i + 8]
+    }
+    const t = this.theme
+    this.programs.dust
+      .use()
+      .f('viewport', this.cssW, this.cssH)
+      .f('pixelRatio', this.dpr)
+      .f('wash', plane.opts.tone === 'color' ? 0 : 1)
+      .f('hover', plane.hover)
+      .f('paper', ...t.paper)
+      .f('ink', ...t.ink)
+      .f('dark', t.dark)
+      .i('uTex', 0)
+    gl.bindVertexArray(this.dustVao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer)
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, up, 0, plane.dustCount * 6)
+    gl.drawArrays(gl.POINTS, 0, plane.dustCount)
+    gl.bindVertexArray(null)
   }
 
   /* ── Leaves ────────────────────────────────────────────────── */
@@ -824,6 +970,7 @@ export class InkEngine {
     const t = this.time
     // A slow wind with gusts.
     const gust = 0.6 + 0.4 * Math.sin(t * 0.23) + 0.35 * Math.max(0, Math.sin(t * 0.61 + 1.3)) ** 3
+    this.windX = 34 * gust
     const pv = Math.hypot(this.pointer.vx, this.pointer.vy)
     this.pointer.vx *= Math.exp(-dt * 6)
     this.pointer.vy *= Math.exp(-dt * 6)
