@@ -327,6 +327,7 @@ uniform float opacity;
 uniform vec3 paper;
 uniform vec3 ink;
 uniform float dark;
+uniform float wash;         // 1 = ink-wash print, 0 = natural colour
 out vec4 outColor;
 ${NOISE}
 
@@ -374,15 +375,23 @@ void main() {
     return;
   }
 
-  // Photo: printed as an ink wash; colour floods in through rings on hover.
+  // Photo. A ripple runs out from the pointer like a touch on water.
+  vec2 rel = (vUv - mouse) * vec2(aspect, 1.0);
+  float md = length(rel);
+  float lens = hover * exp(-md * 3.2);
+  vec2 ripple = (rel / max(md, 0.001)) * sin(md * 46.0 - time * 5.5) * 0.0065 * lens;
+  ripple.x /= aspect;
+
   vec2 scale = aspect > imageAspect ? vec2(1.0, imageAspect / aspect) : vec2(aspect / imageAspect, 1.0);
-  vec2 uv = (vUv - 0.5) * scale + 0.5 + flowOffset;
+  vec2 uv = (vUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale;
   vec4 tex = texture(uTex, uv);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
   float l = smoothstep(0.04, 0.96, lum);
-  vec3 wash = mix(toneLow(), toneHigh(), l);
-  // Paper shows through a wash.
-  wash = mix(wash, toneHigh(), 0.06);
+  vec3 inkWash = mix(toneLow(), toneHigh(), l);
+  inkWash = mix(inkWash, toneHigh(), 0.06);
+  // People stay in natural colour, only a breath of paper over them.
+  vec3 natural = mix(tex.rgb, tex.rgb * (0.94 + 0.06 * paper), 0.5);
+  vec3 base = mix(natural, inkWash, wash);
 
   vec2 q = (vUv - 0.5) * vec2(aspect, 1.0);
   float d = length(q) / length(vec2(aspect, 1.0) * 0.5);
@@ -392,14 +401,82 @@ void main() {
   float m = smoothstep(front, front - 0.06, shape);
   float rim = smoothstep(0.035, 0.0, abs(shape - front + 0.03)) * (1.0 - smoothstep(0.75, 1.0, reveal));
 
-  float md = length((vUv - mouse) * vec2(aspect, 1.0));
   float reach = hover * (length(vec2(aspect, 1.0)) + 0.2);
   float rings = 0.5 + 0.5 * cos(md * 70.0 - time * 2.4);
   float flood = smoothstep(reach, reach - 0.18, md);
   float colourMask = flood * mix(0.55 + 0.45 * rings, 1.0, smoothstep(0.6, 1.0, hover));
 
-  vec3 color = mix(wash, tex.rgb, colourMask);
+  vec3 color = mix(base, tex.rgb, colourMask * wash);
+  // The crest of the ripple catches a little light.
+  color += lens * 0.05 * sin(md * 46.0 - time * 5.5);
   color = mix(color, toneLow(), rim * 0.85);
   outColor = vec4(color, m * tex.a * opacity);
+}
+`
+
+/* ── Leaves: bamboo and ginkgo, brushed in ink, drifting on the wind ── */
+
+export const LEAF_VERT = /* glsl */ `${HEADER}
+in vec2 aPos;
+uniform vec2 center;     // css px
+uniform float size;      // css px
+uniform float angle;
+uniform float flip;      // -1..1, the leaf turning over
+uniform float stretch;   // length / width of the quad
+uniform vec2 viewport;
+out vec2 vLocal;
+void main() {
+  vLocal = aPos;
+  vec2 p = aPos * vec2(stretch, 1.0) * size * 0.5;
+  p.y *= max(abs(flip), 0.12) * sign(flip + 0.0001);
+  float c = cos(angle);
+  float s = sin(angle);
+  p = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+  vec2 px = center + p;
+  gl_Position = vec4(px.x / viewport.x * 2.0 - 1.0, 1.0 - px.y / viewport.y * 2.0, 0.0, 1.0);
+}
+`
+
+export const LEAF = /* glsl */ `${HEADER}
+in vec2 vLocal;
+uniform int kind;        // 0 bamboo, 1 ginkgo
+uniform float seed;
+uniform float alpha;
+uniform float shade;     // 0.6..1: how much light the turned leaf catches
+uniform vec3 ink;
+out vec4 outColor;
+${NOISE}
+void main() {
+  vec2 p = vLocal;
+  float a = 0.0;
+  if (kind == 0) {
+    // Bamboo leaf: one stroke, pressed at the base, lifted to a sharp tip.
+    float t = p.x * 0.5 + 0.5;
+    float w = 0.92 * sin(3.14159 * pow(clamp(t, 0.0, 1.0), 0.62));
+    w *= 0.9 + 0.18 * noise(vec2(t * 6.0, seed * 13.0));
+    float edge = abs(p.y) - w;
+    a = smoothstep(0.06, -0.04, edge);
+    // Dry brush: streaks along the stroke, more of them toward the tip.
+    float streak = noise(vec2(t * 3.0 + seed, p.y * 9.0 + seed * 7.0));
+    a *= mix(1.0, smoothstep(0.18, 0.5, streak), smoothstep(0.45, 1.0, t) * 0.7);
+    // Ink pools at the base, the tip is a lifted, paler stroke.
+    a *= 0.5 + 0.5 * smoothstep(1.0, 0.05, t);
+    // Hairline stem.
+    a = max(a, smoothstep(0.05, 0.0, abs(p.y)) * step(p.x, -0.86) * step(-1.0, p.x) * 0.8);
+  } else {
+    // Ginkgo: a fan from the stem, split in the middle, veined.
+    vec2 q = vec2(p.x, p.y + 0.62);
+    float r = length(q);
+    float th = atan(q.x, q.y);
+    float notch = 0.16 * exp(-pow(th / 0.09, 2.0));
+    float rim = 0.95 - notch + 0.035 * sin(th * 23.0 + seed * 9.0);
+    float fan = smoothstep(0.02, -0.02, r - rim) * smoothstep(1.02, 0.86, abs(th));
+    float base = smoothstep(0.18, 0.34, r);
+    float veins = 0.82 + 0.18 * smoothstep(0.35, 0.65, abs(fract(th * 9.0 + seed) - 0.5) * 2.0);
+    a = fan * mix(0.6, 1.0, base) * veins;
+    // Stem.
+    a = max(a, smoothstep(0.045, 0.0, abs(p.x)) * step(-1.0, p.y) * step(p.y, -0.55));
+  }
+  outColor = vec4(ink, a * alpha * shade);
 }
 `

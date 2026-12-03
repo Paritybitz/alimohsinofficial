@@ -31,6 +31,29 @@ export interface PlaneOptions {
   delay?: number
   /** Arrive at once, without waiting to be scrolled into view (the hero). */
   immediate?: boolean
+  /** Photos: 'wash' prints them in ink until hover; 'color' keeps people natural. */
+  tone?: 'wash' | 'color'
+}
+
+interface Leaf {
+  x: number
+  y: number
+  depth: number
+  vx: number
+  vy: number
+  angle: number
+  spin: number
+  turn: number
+  turnSpeed: number
+  size: number
+  kind: 0 | 1
+  phase: number
+  seed: number
+  alpha: number
+  /** Fades the leaf while it passes behind text. */
+  clear: number
+  /** Seconds since it settled on the water, or -1 while it is falling. */
+  settled: number
 }
 
 type RGB = [number, number, number]
@@ -159,6 +182,8 @@ export class InkEngine {
   private theme = PALETTE.light
   private readonly planes = new Set<Plane>()
   private readonly runs: DropRun[] = []
+  private readonly leaves: Leaf[] = []
+  private pointer = { x: -9999, y: -9999, vx: 0, vy: 0 }
   private splats: { x: number; y: number; dx: number; dy: number }[] = []
   private lastPointer: { x: number; y: number } | null = null
   private nextAmbient = 6
@@ -206,6 +231,7 @@ export class InkEngine {
       drop: new Program(gl, GLSL.SIM_VERT, GLSL.DROP),
       paper: new Program(gl, GLSL.SCREEN_VERT, GLSL.PAPER),
       plane: new Program(gl, GLSL.PLANE_VERT, GLSL.PLANE),
+      leaf: new Program(gl, GLSL.LEAF_VERT, GLSL.LEAF),
     }
 
     this.blank = this.texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST)
@@ -370,6 +396,12 @@ export class InkEngine {
 
   private onPointerMove(e: PointerEvent) {
     const p = { x: e.clientX, y: e.clientY }
+    if (this.lastPointer) {
+      this.pointer.vx = (p.x - this.lastPointer.x) * 60
+      this.pointer.vy = (p.y - this.lastPointer.y) * 60
+    }
+    this.pointer.x = p.x
+    this.pointer.y = p.y
     if (this.lastPointer && (e.pointerType === 'mouse' || e.pressure > 0 || this.coarse)) {
       const dx = p.x - this.lastPointer.x
       const dy = p.y - this.lastPointer.y
@@ -414,6 +446,7 @@ export class InkEngine {
         seed: rand(),
         opacity: 1,
         duration: options.kind === 'enso' ? 2.2 : 1.6,
+        tone: 'wash',
         delay: 0,
         immediate: false,
         ...options,
@@ -510,6 +543,11 @@ export class InkEngine {
     }
 
     this.renderPaper(scrollY)
+    // Leaves drift between the paper and the images, never over a face.
+    if (!this.reduced) {
+      this.updateLeaves(dt, scrollVelocity)
+      this.renderLeaves()
+    }
     this.renderPlanes(dt)
   }
 
@@ -748,6 +786,116 @@ export class InkEngine {
         .f('mouse', plane.mouse[0], plane.mouse[1])
         .f('seed', plane.opts.seed)
         .f('opacity', plane.opts.opacity)
+        .f('wash', plane.opts.tone === 'color' ? 0 : 1)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    }
+    gl.disable(gl.BLEND)
+  }
+
+  /* ── Leaves ────────────────────────────────────────────────── */
+
+  private spawnLeaf(initial = false): Leaf {
+    const depth = 0.55 + rand() * 0.65
+    const kind: 0 | 1 = rand() < 0.82 ? 0 : 1
+    return {
+      // New leaves ride in from the upper left, the way the wind blows past the cliff.
+      x: initial ? rand() * this.cssW : rand() < 0.6 ? -60 - rand() * 120 : rand() * this.cssW * 0.75,
+      y: initial ? rand() * this.cssH : rand() < 0.6 ? rand() * this.cssH * 0.55 : -60 - rand() * 80,
+      depth,
+      vx: 20 + rand() * 30,
+      vy: 10 + rand() * 20,
+      angle: rand() * Math.PI * 2,
+      spin: (rand() - 0.5) * 1.4,
+      turn: rand() * Math.PI * 2,
+      turnSpeed: 1.2 + rand() * 2.2,
+      size: (kind === 0 ? 14 + rand() * 8 : 30 + rand() * 10) * (0.7 + depth * 0.75) * (this.coarse ? 0.85 : 1),
+      kind,
+      phase: rand() * 100,
+      seed: rand(),
+      alpha: initial ? 1 : 0,
+      clear: 1,
+      settled: -1,
+    }
+  }
+
+  private updateLeaves(dt: number, scrollVelocity: number) {
+    const target = this.coarse ? 6 : 11
+    while (this.leaves.length < target) this.leaves.push(this.spawnLeaf(this.time < 0.5))
+    const t = this.time
+    // A slow wind with gusts.
+    const gust = 0.6 + 0.4 * Math.sin(t * 0.23) + 0.35 * Math.max(0, Math.sin(t * 0.61 + 1.3)) ** 3
+    const pv = Math.hypot(this.pointer.vx, this.pointer.vy)
+    this.pointer.vx *= Math.exp(-dt * 6)
+    this.pointer.vy *= Math.exp(-dt * 6)
+
+    for (let i = 0; i < this.leaves.length; i++) {
+      const L = this.leaves[i]
+      if (L.settled >= 0) {
+        // On the water: still, rings spreading under it, then gone.
+        L.settled += dt
+        L.x += L.vx * dt
+        L.y += L.vy * dt - scrollVelocity * 0.45 * dt
+        L.vx *= Math.exp(-dt * 2.5)
+        L.vy *= Math.exp(-dt * 2.5)
+        L.turn += (Math.PI / 2 - (L.turn % Math.PI)) * dt
+        L.alpha = Math.max(0, 1 - Math.max(0, L.settled - 1.6) / 1.6)
+        if (L.alpha <= 0) this.leaves[i] = this.spawnLeaf()
+        continue
+      }
+      const flutter = Math.sin(t * 1.6 + L.phase) * 26 + Math.sin(t * 0.7 + L.phase * 2) * 12
+      const ax = (34 * gust - L.vx) * 0.9 + flutter * 0.6
+      const ay = (18 + 16 * L.depth - L.vy) * 0.9 + Math.cos(t * 2.1 + L.phase) * 14
+      L.vx += ax * dt
+      L.vy += ay * dt
+      // The pointer pushes leaves it passes close to.
+      const dx = L.x - this.pointer.x
+      const dy = L.y - this.pointer.y
+      const dist = Math.hypot(dx, dy)
+      if (dist < 150 && pv > 30) {
+        const k = (1 - dist / 150) * dt * 3.2
+        L.vx += this.pointer.vx * k * 0.5 + (dx / (dist + 1)) * pv * k * 0.25
+        L.vy += this.pointer.vy * k * 0.5 + (dy / (dist + 1)) * pv * k * 0.25
+        L.spin += (rand() - 0.5) * k * 6
+      }
+      L.x += L.vx * L.depth * dt
+      // Leaves are in the air, nearer than the page: they move a little as it scrolls.
+      L.y += L.vy * L.depth * dt - scrollVelocity * (0.12 + 0.2 * L.depth) * dt
+      L.angle += L.spin * dt + Math.sin(t + L.phase) * 0.4 * dt
+      L.turn += L.turnSpeed * dt
+      L.alpha = Math.min(1, L.alpha + dt * 0.8)
+      const behindText = this.textAreas.some((r) => L.x > r.left - 24 && L.x < r.right + 24 && L.y > r.top - 24 && L.y < r.bottom + 24)
+      L.clear += ((behindText ? 0.08 : 1) - L.clear) * (1 - Math.exp(-dt * 5))
+
+      // Now and then a leaf comes down on the water, away from text.
+      if (L.y > this.cssH * 0.2 && rand() < dt * 0.035) {
+        const clear = !this.textAreas.some((r) => L.x > r.left - 40 && L.x < r.right + 40 && L.y > r.top - 40 && L.y < r.bottom + 40)
+        if (clear) {
+          L.settled = 0
+          L.spin = 0
+          this.drop(L.x, L.y, { count: 4, radius: 0.008 + L.depth * 0.004, ink: 0.42, interval: 0.16 })
+        }
+      }
+      if (L.x > this.cssW + 80 || L.y > this.cssH + 80 || L.y < -220) this.leaves[i] = this.spawnLeaf()
+    }
+  }
+
+  private renderLeaves() {
+    const gl = this.gl
+    const p = this.programs.leaf.use()
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+    p.f('viewport', this.cssW, this.cssH).f('ink', ...this.theme.ink)
+    for (const L of this.leaves) {
+      const flip = Math.cos(L.turn)
+      p.f('center', L.x, L.y)
+        .f('size', L.size)
+        .f('angle', L.angle)
+        .f('flip', flip)
+        .f('stretch', L.kind === 0 ? 3.1 : 1)
+        .i('kind', L.kind)
+        .f('seed', L.seed)
+        .f('alpha', L.alpha * L.clear * (0.2 + 0.42 * L.depth) * (this.theme.dark ? 0.85 : 1))
+        .f('shade', 0.72 + 0.28 * Math.abs(flip))
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     }
     gl.disable(gl.BLEND)

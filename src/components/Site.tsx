@@ -13,7 +13,7 @@ import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const QUIET =
-  '.hero__block, .bar, .head, .about__text, .work__text, .stats, .reel__title, .brands, .roles, .posts, .contact__line, .earlier'
+  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .posts, .contact__text, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,
@@ -56,7 +56,7 @@ export function Site() {
         header.toggleAttribute('data-past', past > 0.5)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
-      if (engine && now - lastQuiet > 500) {
+      if (engine && now - lastQuiet > 120) {
         lastQuiet = now
         const h = window.innerHeight
         engine.setQuietAreas(

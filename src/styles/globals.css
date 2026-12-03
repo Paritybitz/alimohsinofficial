@@ -577,16 +577,17 @@ html:not(.gl) .ink-enso {
 
 .about__grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: start;
+  align-items: end;
 }
 
 .about__portrait {
-  aspect-ratio: 730 / 1100;
+  aspect-ratio: 3 / 4;
 }
 
-.about__portrait .ink-img {
+.about__portrait .ink-img,
+.contact__photo .ink-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -594,58 +595,52 @@ html:not(.gl) .ink-enso {
 
 .about__lead {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
 }
 
-.about__body {
-  max-width: 34em;
-  margin-top: 1.25rem;
-  font-size: 1.0625rem;
-  line-height: 1.7;
-  color: var(--ink-2);
-}
-
-.about__body + .about__body {
-  margin-top: 0.9rem;
-}
-
-.facts {
+.pillars {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 2rem;
-  max-width: 34em;
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-top: clamp(2.25rem, 5vh, 3.5rem);
+  padding-top: 1.5rem;
   border-top: 1px solid var(--hairline);
 }
 
-.facts dt {
-  font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-3);
+.pillar__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
-.facts dd {
-  margin-top: 0.4rem;
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  line-height: 1.2;
+.pillar__text {
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.about__facts {
+  margin-top: 2rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
 }
 
 /* ─── 一 Work ─────────────────────────────────────────────── */
 
 .works {
   display: grid;
-  gap: clamp(6rem, 15vh, 10rem);
+  gap: clamp(5.5rem, 14vh, 9rem);
 }
 
 .work {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(2rem, 4.5vw, 4.5rem);
   align-items: center;
 }
@@ -659,8 +654,7 @@ html:not(.gl) .ink-enso {
   aspect-ratio: 16 / 10.5;
 }
 
-.work__image,
-.work__enso {
+.work__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -668,8 +662,7 @@ html:not(.gl) .ink-enso {
 
 .work__meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
+  gap: 1.25rem;
   font-weight: 500;
   font-size: 0.6875rem;
   letter-spacing: 0.2em;
@@ -683,7 +676,7 @@ html:not(.gl) .ink-enso {
 }
 
 .work__title {
-  margin-top: 0.9rem;
+  margin-top: 0.85rem;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.1rem, 1.5rem + 2vw, 3.25rem);
@@ -691,7 +684,7 @@ html:not(.gl) .ink-enso {
   letter-spacing: -0.015em;
 }
 
-.work__summary {
+.work__line {
   margin-top: 0.75rem;
   font-family: var(--font-serif);
   font-size: clamp(1.2rem, 1.05rem + 0.4vw, 1.45rem);
@@ -699,42 +692,42 @@ html:not(.gl) .ink-enso {
   color: var(--ink-2);
 }
 
-.work__story {
-  margin-top: 1.1rem;
-  padding-left: 1rem;
-  border-left: 1px solid var(--hairline);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.15rem;
-  line-height: 1.35;
-  color: var(--ink);
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  margin-top: 1.75rem;
 }
 
-.work__points {
-  display: grid;
-  gap: 0.6rem;
-  margin-top: 1.3rem;
-  font-size: 0.9375rem;
-  line-height: 1.62;
+.metric {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.3rem;
+  max-width: 10rem;
+}
+
+.metric dd {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.4rem + 1.2vw, 2.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.metric dt {
+  font-size: 0.8125rem;
+  line-height: 1.35;
   color: var(--ink-2);
 }
 
-.work__points li,
-.role__points li {
-  position: relative;
-  padding-left: 1.15rem;
-}
-
-.work__points li::before,
-.role__points li::before {
-  content: '・';
-  position: absolute;
-  left: -0.3rem;
-  color: var(--ink-3);
+.work__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .work__tags {
-  margin-top: 1.3rem;
   font-weight: 500;
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
@@ -742,65 +735,8 @@ html:not(.gl) .ink-enso {
   color: var(--ink-3);
 }
 
-.work__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-top: 1.4rem;
-}
-
-.earlier {
-  margin-top: clamp(6rem, 14vh, 9rem);
-}
-
-.earlier__title {
-  font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.earlier__list {
-  margin-top: 1.25rem;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.earlier__link {
-  display: grid;
-  grid-template-columns: minmax(10rem, 0.8fr) minmax(0, 1.4fr) auto;
-  gap: 1.5rem;
-  align-items: baseline;
-  padding: 1.15rem 0;
-  border-top: 1px solid var(--hairline);
-  transition: padding 300ms var(--ease);
-}
-
-.earlier__name {
-  font-family: var(--font-display);
-  font-size: 1.45rem;
-  line-height: 1.1;
-}
-
-.earlier__note {
-  font-size: 0.9375rem;
-  color: var(--ink-2);
-}
-
-.earlier__arrow {
-  color: var(--ink-3);
-  transition: transform 300ms var(--ease), color 300ms var(--ease);
-}
-
-@media (hover: hover) {
-  .earlier__link:hover {
-    padding-left: 0.75rem;
-  }
-
-  .earlier__link:hover .earlier__arrow {
-    color: var(--ink);
-    transform: translate(2px, -2px);
-  }
+.more {
+  margin-top: clamp(4rem, 10vh, 6rem);
 }
 
 /* ─── 二 Content ──────────────────────────────────────────── */
@@ -832,16 +768,16 @@ html:not(.gl) .ink-enso {
 }
 
 .stats__note {
-  margin-top: 0.9rem;
+  margin-top: 1.5rem;
   font-size: 0.75rem;
   color: var(--ink-3);
 }
 
 .reels {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 2.75rem 1.25rem;
-  margin-top: clamp(3.5rem, 8vh, 5rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 1.5rem;
+  margin-top: clamp(3rem, 7vh, 4.5rem);
 }
 
 .reel__link {
@@ -850,7 +786,7 @@ html:not(.gl) .ink-enso {
 
 .reel__frame {
   display: block;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 9 / 14;
 }
 
 .reel__cover {
@@ -861,23 +797,31 @@ html:not(.gl) .ink-enso {
 
 .reel__title {
   display: block;
-  margin-top: 0.85rem;
+  margin-top: 0.9rem;
   font-family: var(--font-serif);
-  font-size: 1.15rem;
-  line-height: 1.18;
-  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 
 .reel__meta {
   display: block;
-  margin-top: 0.4rem;
+  margin-top: 0.35rem;
   font-size: 0.75rem;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
 
-.brands__title {
-  margin-top: clamp(5rem, 12vh, 7.5rem);
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  margin-top: clamp(3.5rem, 8vh, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.brands__label {
   font-weight: 500;
   font-size: 0.6875rem;
   letter-spacing: 0.24em;
@@ -885,26 +829,25 @@ html:not(.gl) .ink-enso {
   color: var(--ink-3);
 }
 
-.brands {
-  margin-top: 1.25rem;
-  border-bottom: 1px solid var(--hairline);
+.brands__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
 }
 
 .brand {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .brand__logo {
   display: grid;
   place-items: center;
-  width: 3rem;
+  width: 2.25rem;
   aspect-ratio: 1;
-  padding: 0.6rem;
-  border-radius: 0.7rem;
+  padding: 0.45rem;
+  border-radius: 0.55rem;
   background: #fbfaf6;
   box-shadow: 0 0 0 1px var(--hairline);
 }
@@ -916,69 +859,18 @@ html:not(.gl) .ink-enso {
 }
 
 .brand__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.35rem 1rem;
-}
-
-.brand__name .link {
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.6rem;
-  line-height: 1.1;
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 .brand__role {
-  font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
   color: var(--ink-3);
 }
 
-.brand__desc {
-  max-width: 38em;
-  margin-top: 0.6rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
-  color: var(--ink-2);
-}
-
-.brand__videos {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.1rem;
-}
-
 .brand__watch {
-  position: relative;
-  width: 4.5rem;
-  aspect-ratio: 9 / 16;
-  overflow: hidden;
-  border-radius: 0.25rem;
-  background: var(--tile);
-}
-
-.brand__watch img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 400ms var(--ease), opacity 300ms var(--ease);
-}
-
-.brand__watch svg {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: #fff;
-  filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.5));
-}
-
-.brand__watch:hover img {
-  transform: scale(1.04);
+  font-size: 0.8125rem;
 }
 
 /* ─── 三 Career ───────────────────────────────────────────── */
@@ -989,58 +881,57 @@ html:not(.gl) .ink-enso {
 
 .role {
   display: grid;
-  grid-template-columns: minmax(9rem, 0.32fr) minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1.1fr);
   gap: 1.5rem;
-  padding: 1.9rem 0;
+  align-items: baseline;
+  padding: 1.2rem 0;
   border-top: 1px solid var(--hairline);
 }
 
 .role__period {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding-top: 0.45rem;
   font-size: 0.8125rem;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
 
+.role__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.role__org {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+  line-height: 1.1;
+}
+
+.role--next .role__org {
+  font-style: italic;
+}
+
+.role__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
 .role__badge {
-  padding: 0.3rem 0.6rem 0.25rem;
+  padding: 0.2rem 0.5rem 0.15rem;
   border: 1px solid var(--ink);
   border-radius: 999px;
   font-weight: 600;
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink);
 }
 
-.role__title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
-  line-height: 1.1;
-}
-
-.role--next .role__title {
-  font-style: italic;
-}
-
-.role__org {
-  margin-top: 0.35rem;
-  font-size: 0.9375rem;
-  color: var(--ink-2);
-}
-
-.role__points {
-  display: grid;
-  gap: 0.45rem;
-  max-width: 44em;
-  margin-top: 0.9rem;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+.role__note {
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 
@@ -1107,24 +998,12 @@ html:not(.gl) .ink-enso {
 
 .contact__main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(10rem, 22vw, 17rem);
-  grid-template-areas:
-    'line enso'
-    'social enso';
-  align-items: center;
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-}
-
-.contact__enso {
-  grid-area: enso;
-  width: 100%;
-  aspect-ratio: 1;
-  pointer-events: none;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: end;
 }
 
 .contact__line {
-  grid-area: line;
-  position: relative;
   font-family: var(--font-serif);
   font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
   line-height: 1.3;
@@ -1133,13 +1012,13 @@ html:not(.gl) .ink-enso {
 
 .contact__email {
   display: inline-block;
-  margin-top: 0.6rem;
+  margin-top: 0.75rem;
   font-family: var(--font-display);
-  font-size: clamp(1.6rem, 0.8rem + 2.9vw, 3.1rem);
-  line-height: 1.02;
+  font-size: clamp(1.35rem, 0.6rem + 2.4vw, 2.6rem);
+  line-height: 1.04;
   letter-spacing: -0.02em;
   color: var(--ink);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 0 2px;
   background-position: 0 96%;
@@ -1151,13 +1030,15 @@ html:not(.gl) .ink-enso {
   background-size: 100% 2px;
 }
 
+.contact__photo {
+  aspect-ratio: 3 / 4;
+}
+
 .social {
-  grid-area: social;
-  align-self: start;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1.75rem;
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 }
 
 .social__link {
@@ -1397,14 +1278,16 @@ html:not(.gl) .ink-enso {
 /* ─── Tablets ─────────────────────────────────────────────── */
 
 @media (max-width: 64rem) {
-  .reels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pillars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
   }
 }
 
 @media (max-width: 52rem) {
   .work,
-  .about__grid {
+  .about__grid,
+  .contact__main {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1412,8 +1295,17 @@ html:not(.gl) .ink-enso {
     order: 0;
   }
 
-  .about__portrait {
-    width: min(100%, 22rem);
+  .about__portrait,
+  .contact__photo {
+    width: min(100%, 24rem);
+  }
+
+  .role {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .role__note {
+    grid-column: 2;
   }
 }
 
@@ -1488,62 +1380,36 @@ html:not(.gl) .ink-enso {
     writing-mode: horizontal-tb;
   }
 
-  .facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .stats {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
   .reels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 0.75rem;
   }
 
-  .earlier__link {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 1rem;
+  .reels li:nth-child(3) {
+    display: none;
   }
 
-  .earlier__note {
+  .role {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .role__note {
     grid-column: 1;
-    grid-row: 2;
   }
 
-  .earlier__arrow {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    align-self: center;
-  }
-
-  .role,
   .post-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
   }
 
-  .role__period {
-    flex-direction: row;
-    align-items: center;
-    padding-top: 0;
-  }
-
   .post-row__date {
     padding-top: 0;
-  }
-
-  .contact__main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'enso'
-      'line'
-      'social';
-  }
-
-  .contact__enso {
-    width: 9rem;
-    margin-bottom: 1.5rem;
   }
 }
 

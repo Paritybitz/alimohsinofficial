@@ -1,7 +1,7 @@
 import { about, sections, socialLinks, type BlogPost, type ContentVideo, type SocialKey } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { readingTime } from '../lib/reading'
-import { InkEnso, InkImage } from './Ink'
+import { InkImage } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
@@ -21,23 +21,19 @@ export function About() {
       <SectionHead mark="序" markLabel="jo, prelude" label="About" title="Hello." titleId="about-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover>
-          <InkImage {...about.portrait} />
+          <InkImage {...about.portrait} options={{ tone: 'color' }} />
         </figure>
         <div className="about__text">
           <p className="about__lead">{about.lead}</p>
-          {about.body.map((p, i) => (
-            <p key={i} className="about__body">
-              {p}
-            </p>
-          ))}
-          <dl className="facts">
-            {about.facts.map((f) => (
-              <div key={f.label} className="facts__row">
-                <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
-              </div>
+          <ul className="pillars">
+            {about.pillars.map((p) => (
+              <li key={p.title} className="pillar">
+                <h3 className="pillar__title">{p.title}</h3>
+                <p className="pillar__text">{p.text}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
+          <p className="about__facts">{about.facts}</p>
         </div>
       </div>
     </section>
@@ -47,65 +43,49 @@ export function About() {
 /* ── 一 Work ───────────────────────────────────────────────── */
 
 export function Work() {
-  const { title, intro, items, earlier } = sections.work
+  const { title, items } = sections.work
   return (
     <section className="chapter" id="work" aria-labelledby="work-title">
-      <SectionHead mark="一" markLabel="ichi, one" label="Projects" title={title} intro={intro} titleId="work-title" />
+      <SectionHead mark="一" markLabel="ichi, one" label="Projects" title={title} titleId="work-title" />
       <ol className="works">
         {items.map((p, i) => (
           <li key={p.name} className={`work ${i % 2 ? 'work--flip' : ''}`}>
             <div className="work__media" data-ink-hover>
-              {p.image ? (
-                <InkImage {...p.image} className="work__image" />
-              ) : (
-                <InkEnso seed={0.13 + i * 0.29} className="work__enso" label={`Ink circle for ${p.name}`} />
-              )}
+              <InkImage {...p.image} className="work__image" options={{ tone: p.tone ?? 'wash' }} />
             </div>
             <div className="work__text">
               <p className="work__meta">
                 <span className="work__index">{String(i + 1).padStart(2, '0')}</span>
                 <span>{p.year}</span>
-                <span>{p.role}</span>
               </p>
               <h3 className="work__title">{p.name}</h3>
-              <p className="work__summary">{p.summary}</p>
-              {p.story && <p className="work__story">{p.story}</p>}
-              <ul className="work__points">
-                {p.points.map((pt, k) => (
-                  <li key={k}>{pt}</li>
+              <p className="work__line">{p.line}</p>
+              <dl className="metrics">
+                {p.metrics.map((m) => (
+                  <div key={m.label} className="metric">
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
                 ))}
-              </ul>
-              <p className="work__tags">{p.tags.join(' · ')}</p>
-              {p.links.length > 0 && (
-                <p className="work__links">
-                  {p.links.map((l) => (
-                    <a key={l.href} className="link" href={l.href} {...external}>
-                      {l.label}
-                      <span aria-hidden="true"> ↗</span>
-                    </a>
-                  ))}
-                </p>
-              )}
+              </dl>
+              <p className="work__foot">
+                <span className="work__tags">{p.tags.join(' · ')}</span>
+                {p.links.map((l) => (
+                  <a key={l.href} className="link" href={l.href} {...external}>
+                    {l.label}
+                    <span aria-hidden="true"> ↗</span>
+                  </a>
+                ))}
+              </p>
             </div>
           </li>
         ))}
       </ol>
-      <div className="earlier">
-        <h3 className="earlier__title">Earlier, on GitHub</h3>
-        <ul className="earlier__list">
-          {earlier.map((e) => (
-            <li key={e.name}>
-              <a className="earlier__link" href={e.href} {...external}>
-                <span className="earlier__name">{e.name}</span>
-                <span className="earlier__note">{e.note}</span>
-                <span className="earlier__arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <p className="more">
+        <MaybeLink href={socialHref('github')} className="link">
+          More on GitHub<span aria-hidden="true"> ↗</span>
+        </MaybeLink>
+      </p>
     </section>
   )
 }
@@ -113,10 +93,10 @@ export function Work() {
 /* ── 二 Content ────────────────────────────────────────────── */
 
 export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
-  const { title, intro, stats, reels, brands, asOf } = sections.content
+  const { title, stats, reels, brands, asOf } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead mark="二" markLabel="ni, two" label="Content" title={title} intro={intro} titleId="content-title" />
+      <SectionHead mark="二" markLabel="ni, two" label="Content" title={title} titleId="content-title" />
 
       <dl className="stats">
         {stats.map((s) => (
@@ -126,66 +106,51 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
           </div>
         ))}
       </dl>
-      <p className="stats__note">As of {formatDate(asOf, 'long')}.</p>
 
       <ul className="reels">
         {reels.map((r) => (
           <li key={r.href} className="reel">
             <a className="reel__link" href={r.href} {...external} data-ink-hover>
               <span className="reel__frame">
-                <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" />
+                <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
               </span>
               <span className="reel__title">{r.title}</span>
-              <span className="reel__meta">
-                {r.views} views · {formatDate(r.date)}
-                {r.partner && <> · with {r.partner}</>}
-              </span>
+              <span className="reel__meta">{r.views} views</span>
               <span className="visually-hidden"> (opens Instagram)</span>
             </a>
           </li>
         ))}
       </ul>
 
-      <h3 className="brands__title">Brands I make videos for</h3>
-      <ul className="brands">
-        {brands.map((b) => (
-          <li key={b.name} className="brand">
-            <span className="brand__logo" aria-hidden="true">
-              <img src={b.logo} alt="" loading="lazy" />
-            </span>
-            <div className="brand__text">
-              <p className="brand__name">
-                <a className="link" href={b.href} {...external}>
-                  {b.name}
-                </a>
-                <span className="brand__role">{b.role}</span>
-              </p>
-              <p className="brand__desc">{b.description}</p>
-              {b.videos && (
-                <div className="brand__videos">
-                  {b.videos.map((v, i) => (
-                    <button
-                      key={v.src}
-                      type="button"
-                      className="brand__watch"
-                      aria-haspopup="dialog"
-                      onClick={() => onWatch(b.name, v)}
-                    >
-                      <img src={v.poster} alt="" loading="lazy" />
-                      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M9 6.5v11l9-5.5z" />
-                      </svg>
-                      <span className="visually-hidden">
-                        Watch video {i + 1} for {b.name}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="brands">
+        <p className="brands__label">Creator for</p>
+        <ul className="brands__list">
+          {brands.map((b) => (
+            <li key={b.name} className="brand">
+              <span className="brand__logo" aria-hidden="true">
+                <img src={b.logo} alt="" loading="lazy" />
+              </span>
+              <a className="brand__name" href={b.href} {...external}>
+                {b.name}
+              </a>
+              <span className="brand__role">{b.role}</span>
+              {b.videos?.map((v, i) => (
+                <button
+                  key={v.src}
+                  type="button"
+                  className="link brand__watch"
+                  aria-haspopup="dialog"
+                  onClick={() => onWatch(b.name, v)}
+                >
+                  Watch {b.videos && b.videos.length > 1 ? i + 1 : ''}
+                  <span aria-hidden="true"> ▸</span>
+                </button>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="stats__note">Numbers as of {formatDate(asOf, 'long')}.</p>
     </section>
   )
 }
@@ -193,40 +158,24 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
 /* ── 三 Career ─────────────────────────────────────────────── */
 
 export function Career() {
-  const { title, intro, roles, education, resume } = sections.career
+  const { title, roles, resume } = sections.career
   return (
     <section className="chapter" id="career" aria-labelledby="career-title">
-      <SectionHead mark="三" markLabel="san, three" label="Career" title={title} intro={intro} titleId="career-title" />
+      <SectionHead mark="三" markLabel="san, three" label="Career" title={title} titleId="career-title" />
       <ol className="roles">
         {roles.map((r) => (
           <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
-            <p className="role__period">
-              {r.upcoming && <span className="role__badge">Next</span>}
-              {r.period}
-            </p>
-            <div className="role__body">
-              <h3 className="role__title">{r.title}</h3>
-              <p className="role__org">{r.organisation}</p>
-              {r.points.length > 0 && (
-                <ul className="role__points">
-                  {r.points.map((pt, k) => (
-                    <li key={k}>{pt}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <span className="role__period">{r.period}</span>
+            <span className="role__main">
+              <span className="role__org">{r.organisation}</span>
+              <span className="role__title">
+                {r.title}
+                {r.upcoming && <span className="role__badge">Next</span>}
+              </span>
+            </span>
+            {r.note && <span className="role__note">{r.note}</span>}
           </li>
         ))}
-        <li className="role">
-          <p className="role__period">{education.period}</p>
-          <div className="role__body">
-            <h3 className="role__title">{education.school}</h3>
-            <p className="role__org">{education.degree}</p>
-            <ul className="role__points">
-              <li>{education.note}</li>
-            </ul>
-          </div>
-        </li>
       </ol>
       <p className="career__links">
         <a className="link" href={resume.src} target="_blank" rel="noopener">
@@ -245,11 +194,11 @@ export function Career() {
 const toDate = (value: string) => new Date(value.includes('T') ? value : `${value}T12:00:00`)
 
 export function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
-  const { title, intro, posts } = sections.blog
+  const { title, posts } = sections.blog
   const sorted = [...posts].sort((a, b) => toDate(b.date).getTime() - toDate(a.date).getTime())
   return (
     <section className="chapter" id="blog" aria-labelledby="blog-title">
-      <SectionHead mark="四" markLabel="yon, four" label="Blog" title={title} intro={intro} titleId="blog-title" />
+      <SectionHead mark="四" markLabel="yon, four" label="Blog" title={title} titleId="blog-title" />
       {sorted.length === 0 ? (
         <p className="posts__empty">The first post is on its way.</p>
       ) : (
@@ -284,26 +233,33 @@ export function Contact({ onTop }: { onTop: () => void }) {
   const email = socialLinks.email.href
   return (
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
-      <SectionHead mark="結" markLabel="musubi, the knot at the end" label="Contact" title="Say hello." titleId="contact-title" />
+      <SectionHead mark="結" markLabel="musubi, the knot at the end" label="Contact" title="Let’s work together." titleId="contact-title" />
       <div className="contact__main">
-        <InkEnso seed={0.71} className="contact__enso" label="An ink circle" />
-        <p className="contact__line">
-          For work, collaborations or a video:
-          <br />
+        <div className="contact__text">
+          <p className="contact__line">Products, AI tools, or a video for your brand.</p>
           <a className="contact__email" href={resolveHref('email', email)} {...external}>
             {email}
           </a>
-        </p>
-        <ul className="social" aria-label="Elsewhere">
-          {ORDER.map((key) => (
-            <li key={key}>
-              <MaybeLink href={socialHref(key)} className="social__link" title={socialLinks[key].label}>
-                <SocialIcon name={key} />
-                <span className="social__label">{socialLinks[key].label}</span>
-              </MaybeLink>
-            </li>
-          ))}
-        </ul>
+          <ul className="social" aria-label="Elsewhere">
+            {ORDER.map((key) => (
+              <li key={key}>
+                <MaybeLink href={socialHref(key)} className="social__link" title={socialLinks[key].label}>
+                  <SocialIcon name={key} />
+                  <span className="social__label">{socialLinks[key].label}</span>
+                </MaybeLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <figure className="contact__photo" data-ink-hover>
+          <InkImage
+            src="/images/about/bridge.webp"
+            alt="Ali walking across the Brooklyn Bridge at night"
+            width={1050}
+            height={1400}
+            options={{ tone: 'color' }}
+          />
+        </figure>
       </div>
       <div className="colophon">
         <p>© 2026 Ali Mohsin. Ink on paper, drawn live in WebGL.</p>

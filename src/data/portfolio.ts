@@ -3,10 +3,8 @@
  *  PORTFOLIO CONTENT. The only file you need to edit.
  * ─────────────────────────────────────────────────────────────
  *
- *  All text, links and images on the site live here.
- *  Sources (2026-12-02): local repos in ~/Documents/Github, LinkedIn,
- *  Instagram (@aali.mohsin), TikTok (@aali.mohsin), the résumé and the
- *  Ali-Computer vault. Numbers keep the date they were read.
+ *  Rule (Ali, 2026-12-02): keep it short. Write from a business view:
+ *  what Ali delivers, with a number where there is one. No deep detail.
  *
  *  • Images go in /public/images/... and are referenced as '/images/...'.
  *  • A link left as '' renders as plain text.
@@ -27,33 +25,30 @@ export interface Media {
   height: number
 }
 
+export interface Metric {
+  value: string
+  label: string
+}
+
 export interface Project {
   name: string
-  /** e.g. '2026' or '2025 – 2026' */
   year: string
-  role: string
-  /** One line: what it is. */
-  summary: string
-  /** Optional short origin story, shown in italics. */
-  story?: string
-  /** Up to three, with numbers where there are any. */
-  points: string[]
+  /** One line: the value, not the method. */
+  line: string
+  /** Two or three, each a number and a few words. */
+  metrics: Metric[]
   tags: string[]
   links: ExternalLink[]
-  /** A screenshot or frames. Without one, an ink ensō is drawn instead. */
-  image?: Media
-  /** 'contain' for logos and crests. Default: fill the frame. */
-  fit?: 'cover' | 'contain'
+  image: Media
+  /** 'color' for photos of people; 'wash' prints it in ink until hover. */
+  tone?: 'wash' | 'color'
 }
 
 export interface Reel {
   title: string
-  date: string
-  /** As shown on Instagram, with the date it was read (see content.asOf). */
   views: string
   cover: string
   href: string
-  partner?: string
 }
 
 export interface ContentVideo {
@@ -68,16 +63,15 @@ export interface Brand {
   role: string
   href: string
   logo: string
-  description: string
   videos?: ContentVideo[]
 }
 
 export interface CareerRole {
+  period: string
   title: string
   organisation: string
-  period: string
-  points: string[]
-  /** The next role, not started yet. */
+  /** One line of outcome, optional. */
+  note?: string
   upcoming?: boolean
 }
 
@@ -104,26 +98,25 @@ export const identity = {
   nativeName: 'علی محسن',
   subtitle: 'Software engineer and creator.',
   pageTitle: 'Ali Mohsin',
-  metaDescription:
-    'Ali Mohsin, software engineer and creator in Washington, DC. AI tools, products and short videos about getting hired and using AI at work.',
+  metaDescription: 'Ali Mohsin builds AI products that do real work, and makes the videos that explain them.',
 }
 
-/* ── About (first thing under the hero) ─────────────────────── */
+/* ── About ─────────────────────────────────────────────────── */
 
 export const about = {
-  portrait: { src: '/images/about/ali.webp', alt: 'Portrait of Ali Mohsin', width: 730, height: 1100 },
-  lead: 'I build AI tools that people use at work, and I make short videos that show how.',
-  body: [
-    'I study Applied Computer Science at George Mason University and graduate in December 2026. This year I built an AI research platform for auditors at the Federal Reserve Board. In January 2027 I start as a Software Engineering Analyst at Deloitte.',
-    'I applied to 400 jobs before that offer came. Now I share what worked, 30 seconds at a time, cut by an AI editor I built for it.',
-    'On weekends I referee soccer. One of my projects started at halftime.',
+  portrait: {
+    src: '/images/about/ali.webp',
+    alt: 'Ali Mohsin at blue hour by the Potomac, Washington, DC',
+    width: 1051,
+    height: 1400,
+  },
+  lead: 'I build AI that does real work, and I make people want to use it.',
+  pillars: [
+    { title: 'Ship', text: 'AI tools built for real teams, from federal auditors to my own studio.' },
+    { title: 'Fast', text: 'From a ten-minute pitch to a working demo in one week.' },
+    { title: 'Reach', text: '15.7K views on one video. Paid creator for an AI startup.' },
   ],
-  facts: [
-    { label: 'Based', value: 'Washington, DC' },
-    { label: 'Studying', value: 'GMU, B.S. Applied CS, Dec 2026' },
-    { label: 'Next', value: 'Deloitte, Jan 2027' },
-    { label: 'Making', value: '@aali.mohsin' },
-  ],
+  facts: 'Washington, DC · George Mason ’26 · Deloitte, January 2027',
 }
 
 /* ── Social links ──────────────────────────────────────────── */
@@ -152,42 +145,39 @@ export const sections = {
   work: {
     label: 'Projects',
     title: 'Selected work',
-    intro: 'Things I built, what they do, and what they taught me.',
     items: [
       {
         name: 'AI Video Editor',
         year: '2026',
-        role: 'Solo build',
-        summary: 'Claude Code as the editor for my Instagram reels.',
-        points: [
-          'Raw phone takes in, finished vertical reels out: on-device transcription at about 11× real time, cuts for misspeaks and pauses, captions, zooms, B-roll, sound and render.',
-          'Two gates before anything exports: a verbatim check that fails a render with a re-said or clipped word, and an audio check after mastering to −14 LUFS.',
-          'Every note I give becomes a numbered rule the editor follows next time. About 4,600 lines of Python across 18 engine modules.',
+        line: 'Raw phone takes in, finished reels out. My whole edit runs on it.',
+        metrics: [
+          { value: '11×', label: 'faster than real time' },
+          { value: '3', label: 'quality checks before export' },
+          { value: '46', label: 'rules learned from my notes' },
         ],
-        tags: ['Claude Code', 'Python', 'FFmpeg', 'faster-whisper'],
+        tags: ['Claude Code', 'Python', 'FFmpeg'],
         links: [],
         image: {
           src: '/images/work/ai-video-editor.webp',
-          alt: 'Three frames from reels cut by the AI video editor',
-          width: 1440,
-          height: 854,
+          alt: 'Ali at his filming setup: camera rig, monitors and a table',
+          width: 1320,
+          height: 868,
         },
+        tone: 'color',
       },
       {
         name: 'HackFax × PatriotHacks',
-        year: '2025 – 2026',
-        role: 'Lead engineer',
-        summary: "The official site for George Mason University's MLH hackathon and CTF, February 13–15, 2026.",
-        points: [
-          'One page carries the whole event: registration, a live countdown, the three-day schedule across four campus venues, volunteer and judge sign-ups, FAQ and code of conduct.',
-          'Presents 16 sponsors and supporters, including Microsoft, AWS, EY, Peraton and Red Bull.',
-          'Built with Om Jatinchandra Patel while I was CTO of the GMU CS Club.',
+        year: '2026',
+        line: "The official site for George Mason's MLH hackathon. I led the build.",
+        metrics: [
+          { value: '16', label: 'sponsors, incl. Microsoft and AWS' },
+          { value: '3', label: 'days, 4 venues, one page' },
         ],
-        tags: ['Next.js', 'Web', 'MLH'],
-        links: [{ label: 'Visit the site', href: 'https://www.hackfaxpatriothacks.org/' }],
+        tags: ['Next.js', 'MLH'],
+        links: [{ label: 'Visit', href: 'https://www.hackfaxpatriothacks.org/' }],
         image: {
           src: '/images/work/hackfax.webp',
-          alt: 'The HackFax × PatriotHacks homepage with its fox mascot and countdown',
+          alt: 'The HackFax × PatriotHacks homepage',
           width: 1800,
           height: 1125,
         },
@@ -195,157 +185,75 @@ export const sections = {
       {
         name: 'Street2Elite',
         year: '2025',
-        role: 'Product and engineering',
-        summary: 'A platform and operating system for a youth football academy in London.',
-        story:
-          'It started in a ten-minute halftime at a tournament I was refereeing. I mapped the owner’s problems on the spot, and he had a working demo that week.',
-        points: [
-          'Player registration with photo and medical-form uploads, an admin approval workflow, and session booking on an interactive calendar.',
-          'Separate dashboards for admins and parents, updating in real time the moment a player is approved.',
-          'Designed the business around the product: an eight-part operating brief and an AI leadership team of 8 Claude Code agents and 11 skills.',
+        line: 'Runs a youth football academy: sign-ups, approvals and bookings in one place.',
+        metrics: [
+          { value: '1 week', label: 'from a halftime pitch to a demo' },
+          { value: '2', label: 'dashboards: parents and staff' },
         ],
-        tags: ['Next.js 15', 'Supabase', 'PostgreSQL', 'Claude Code'],
+        tags: ['Next.js', 'Supabase'],
         links: [{ label: 'Code', href: 'https://github.com/Paritybitz/street2elite' }],
         image: {
           src: '/images/work/street2elite.webp',
-          alt: 'The Street2Elite landing page: "Elite training. Elite results."',
+          alt: 'The Street2Elite landing page',
           width: 1800,
           height: 1125,
         },
       },
       {
-        name: 'AXON',
-        year: '2026',
-        role: 'Engineering',
-        summary: 'Commerce backend, business systems and a self-hosted payment processor.',
-        points: [
-          'Runs its own payment processor: a self-hosted BTCPay Server with a watch-only wallet, so the server never holds a spendable key.',
-          'Signed (HMAC-SHA256) webhooks feed one idempotent settlement path, with a 15-minute reconciliation job for dropped webhooks. Underpaid payments go to review, never to fulfilment.',
-          'Addresses encrypted per row (AES-256-GCM), two-factor auth for admins, and a back office for orders and inventory: 42 API routes and 30 migrations over 97 commits.',
-        ],
-        tags: ['Next.js 16', 'Supabase', 'BTCPay Server', 'GitHub Actions'],
-        links: [],
-      },
-      {
         name: 'QuickVault',
         year: '2026',
-        role: 'iOS app',
-        summary: 'Budgeting for creators whose income arrives in uneven 1099 payouts.',
-        points: [
-          'Every payout is split in order: a tax reserve (25, 30 or 35%), a baseline for bills, then savings, retirement and investing.',
-          'Estimates 2026 federal and self-employment tax, and coaches without a network: fully offline on SwiftData.',
-          'About 2,000 lines of SwiftUI, covered by unit tests.',
+        line: 'Money for creators paid in uneven chunks: every payout split, taxes set aside.',
+        metrics: [
+          { value: '25–35%', label: 'held for tax, automatically' },
+          { value: '0', label: 'servers: fully on-device' },
         ],
-        tags: ['SwiftUI', 'SwiftData', 'Swift Testing'],
+        tags: ['SwiftUI', 'iOS'],
         links: [],
         image: {
           src: '/images/work/quickvault.webp',
-          alt: 'Three QuickVault screens with sample data: home, splitting a payout, and the tax reserve',
+          alt: 'Three QuickVault screens with sample data',
           width: 1836,
           height: 1320,
         },
       },
-      {
-        name: 'Pantry Chef',
-        year: '2026',
-        role: 'Course project, SWE 432',
-        summary: 'Cook with what you already have.',
-        points: [
-          'Tick the ingredients in your kitchen and it ranks 30 recipes by fit, with key ingredients weighted three times more than extras.',
-          'Plans the fewest items to buy to unlock the next recipe.',
-          'No frameworks: plain JavaScript modules, PHP and PostgreSQL, shipped in Docker on Render.',
-        ],
-        tags: ['JavaScript', 'PHP', 'PostgreSQL', 'Docker'],
-        links: [{ label: 'Try it', href: 'https://pantry-chef-avqd.onrender.com/' }],
-      },
     ] satisfies Project[],
-    /** Older public repositories, listed in one line each. */
-    earlier: [
-      { name: 'FastStack', note: 'Chat with your documents: RAG on Qdrant.', href: 'https://github.com/Paritybitz/faststack' },
-      { name: 'PDF Semantic Search', note: 'Finds the PDF that holds the closest passage.', href: 'https://github.com/Paritybitz/PDF-Semantic-Search-Engine' },
-      { name: 'Financial Analyst', note: 'Live market data, quant analysis and a mobile front end.', href: 'https://github.com/Paritybitz/financial-analyst' },
-      { name: 'Pose Detection', note: 'YOLOv8 and MediaPipe on video.', href: 'https://github.com/Paritybitz/YOLOv8-Mediapipe-Pose-Detection' },
-    ],
   },
 
   content: {
     label: 'Content',
     title: 'Short videos',
-    intro:
-      'Thirty-second videos about getting hired and using AI at work. Filmed on my phone, cut by the editor above.',
     asOf: '2026-12-02',
     stats: [
-      { value: '15.7K', label: 'views on my best reel' },
-      { value: '1,942', label: 'followers on Instagram' },
-      { value: '13.9K', label: 'likes on TikTok' },
+      { value: '15.7K', label: 'views, best reel' },
+      { value: '1,950', label: 'Instagram followers' },
+      { value: '13.9K', label: 'TikTok likes' },
     ],
     reels: [
       {
-        title: 'How I give prompts to Claude as a straight software engineer',
-        date: '2026-11-24',
+        title: 'Prompting Claude like a software engineer',
         views: '15.7K',
         cover: '/images/reels/DgIXqGLx2K3.webp',
         href: 'https://www.instagram.com/reel/DgIXqGLx2K3/',
       },
       {
-        title: 'Learn, learn, learn',
-        date: '2026-11-17',
-        views: '3,177',
-        cover: '/images/reels/Df3W1MkK9Tb.webp',
-        href: 'https://www.instagram.com/reel/Df3W1MkK9Tb/',
-      },
-      {
-        title: 'Your self-development holds up a mirror',
-        date: '2026-11-25',
+        title: 'Your growth holds up a mirror',
         views: '2,743',
         cover: '/images/reels/DgK9aQgRyK3.webp',
         href: 'https://www.instagram.com/reel/DgK9aQgRyK3/',
       },
       {
-        title: 'Jobless? The tech space right now',
-        date: '2026-11-20',
-        views: '2,739',
-        cover: '/images/reels/Df-25D4KMos.webp',
-        href: 'https://www.instagram.com/reel/Df-25D4KMos/',
-      },
-      {
-        title: 'Trillion-dollar mind',
-        date: '2026-11-23',
-        views: '2,670',
-        cover: '/images/reels/DgGsuNAKacQ.webp',
-        href: 'https://www.instagram.com/reel/DgGsuNAKacQ/',
-      },
-      {
-        title: 'How to land a full-time job',
-        date: '2026-11-27',
-        views: '2,660',
-        cover: '/images/reels/DgQ0L9YqrU4.webp',
-        href: 'https://www.instagram.com/reel/DgQ0L9YqrU4/',
-      },
-      {
         title: 'Warming up for 2027',
-        date: '2026-12-01',
         views: '2,351',
         cover: '/images/reels/DgabW0QxEdW.webp',
         href: 'https://www.instagram.com/reel/DgabW0QxEdW/',
-      },
-      {
-        title: 'Do this if you don’t feel like editing your videos',
-        date: '2026-11-26',
-        views: '1,124',
-        cover: '/images/reels/DgOGMapKmnR.webp',
-        href: 'https://www.instagram.com/reel/DgOGMapKmnR/',
-        partner: 'Polar',
       },
     ] satisfies Reel[],
     brands: [
       {
         name: 'Polar',
-        role: 'Paid UGC creator',
+        role: 'Paid creator',
         href: 'https://polarbrowser.com',
         logo: '/images/content/polar.svg',
-        description:
-          'An AI browser that carries out work from plain-language instructions, from quick requests to hours-long research, recruiting and sales tasks.',
         videos: [
           {
             src: '/videos/polar.mp4',
@@ -357,11 +265,9 @@ export const sections = {
       },
       {
         name: 'DevSignal',
-        role: 'UGC creator',
+        role: 'Creator',
         href: 'https://www.devsignal.com',
         logo: '/images/content/devsignal.png',
-        description:
-          'A remote-engineering talent firm that finds, screens and places senior engineers with companies on short notice.',
       },
     ] satisfies Brand[],
   },
@@ -369,70 +275,53 @@ export const sections = {
   career: {
     label: 'Career',
     title: 'Career',
-    intro: 'Three internships and a lead engineering role since 2024, across machine learning, computer vision and AI tooling.',
     roles: [
       {
+        period: '2027',
         title: 'Software Engineering Analyst',
-        organisation: 'Deloitte · Government & Public Services',
-        period: 'From Jan 2027',
-        points: [],
+        organisation: 'Deloitte',
         upcoming: true,
       },
       {
+        period: '2026',
         title: 'Data Analytics Intern',
-        organisation: 'Federal Reserve Board · Office of Inspector General',
-        period: 'May – Nov 2026',
-        points: [
-          'Led a retrieval-augmented AI platform on AWS Bedrock that indexes 500+ audit documents with semantic search and source references, for 20 IT auditors.',
-          'Power BI dashboards across three fraud investigations flagged 15 indicators and sped up auditor decisions by 40%.',
-          'Turned federal guidance on AI use into 24 leading practices and a risk framework for auditors.',
-        ],
+        organisation: 'Federal Reserve Board',
+        note: 'AI research platform for 20 auditors. Fraud dashboards, 40% faster decisions.',
       },
       {
+        period: '2025–26',
         title: 'Lead Engineer',
         organisation: 'HackFax × PatriotHacks',
-        period: 'Sep 2025 – Feb 2026',
-        points: ["Built the official site for George Mason's MLH-backed hackathon."],
       },
       {
-        title: 'AI/ML Software Developer Intern',
-        organisation: 'Network Designs, Inc.',
-        period: 'May – Aug 2025',
-        points: [
-          'Worked on an enterprise iOS and Android app with an AI HR assistant and real-time content for 500+ employees.',
-          'Built its headless Strapi CMS (PostgreSQL, REST, role-based access, Azure AD SSO, Firebase Messaging), cutting content overhead by 60%.',
-          'Designed a code-modernisation blueprint (FastAPI, LangChain, Qdrant) that cut analysis time by 80%, and a YOLOv8 vision prototype at 92% accuracy.',
-        ],
+        period: '2025',
+        title: 'AI/ML Developer Intern',
+        organisation: 'Network Designs',
+        note: 'Content system for 500+ employees, 60% less overhead.',
       },
       {
+        period: '2024',
         title: 'Data Scientist Intern',
-        organisation: 'FiveRivers Technologies · Ballogy',
-        period: 'May – Aug 2024',
-        points: [
-          'YOLOv8 and MediaPipe pose detection on AWS EC2 auto-annotated 2M+ frames for an AI basketball platform used by 100+ coaches.',
-          'An S3 image pipeline with edge detection cut false positives by 94%.',
-        ],
+        organisation: 'FiveRivers Technologies',
+        note: 'Computer vision on 2M+ frames for an AI basketball platform.',
       },
       {
+        period: '2026',
+        title: 'B.S. Applied Computer Science',
+        organisation: 'George Mason University',
+      },
+      {
+        period: 'Since 2021',
         title: 'Referee',
-        organisation: 'U.S. Soccer Federation',
-        period: 'Since Nov 2021',
-        points: ['Weekend matches. A call in two seconds, with fifty parents disagreeing.'],
+        organisation: 'U.S. Soccer',
       },
     ] satisfies CareerRole[],
-    education: {
-      school: 'George Mason University',
-      degree: 'B.S. Applied Computer Science, software engineering',
-      period: 'Graduating Dec 2026',
-      note: 'CTO of the GMU CS Club and the official GMU hackathon.',
-    },
-    resume: { src: '/images/resume.webp', alt: 'Ali Mohsin résumé', width: 1190, height: 1542 },
+    resume: { src: '/images/resume.webp' },
   },
 
   blog: {
     label: 'Blog',
     title: 'Writing',
-    intro: 'Notes on building, creating and seeing.',
     /**
      * Newest first. Add a post, e.g.
      * { title: '…', date: '2026-11-12T14:30:00-05:00', summary: 'One line.', body: ['Paragraph one.'] }
@@ -451,7 +340,7 @@ export const sections = {
         ],
       },
     ],
-  } as { label: string; title: string; intro: string; posts: BlogPost[] },
+  } as { label: string; title: string; posts: BlogPost[] },
 }
 
 export type SectionId = 'work' | 'content' | 'career' | 'blog'

@@ -21,7 +21,7 @@ npm run lint
 |---|---|
 | `src/data/portfolio.ts` | **All content**: about, projects, reels, brands, career, blog posts, links. Edit text here. |
 | `src/data/brandMarks.ts` | The wordmark and Urdu name, traced to vectors from the design (from `scripts/brand/*-traced.svg`). |
-| `src/gl/engine.ts` | The ink engine: one fixed WebGL2 canvas. Paper fibres, a stable-fluids "water" the pointer stirs, suminagashi ink drops (concentric rings that push each other outwards), and planes that draw images, the cliff and ensō circles where their DOM placeholders are. |
+| `src/gl/engine.ts` | The ink engine: one fixed WebGL2 canvas. Paper fibres, a stable-fluids "water" the pointer stirs, suminagashi ink drops (concentric rings that push each other outwards), bamboo and ginkgo leaves on the wind (the pointer pushes them; now and then one lands and rings spread), and planes that draw images and the cliff where their DOM placeholders are. |
 | `src/gl/shaders.ts` | All GLSL. |
 | `src/lib/scroll.ts` | Inertial scroll that moves the page in the same frame the canvas draws, so images never lag text. Native scrolling still drives it. |
 | `src/lib/theme.ts` | Light / dark / system, saved in `localStorage`, spread from the toggle with a View Transition. `index.html` applies it before first paint. |
@@ -31,10 +31,12 @@ npm run lint
 ## How the ink works
 
 - **Images** are real `<img>` elements for layout, screen readers and the
-  no-WebGL fallback; the engine draws over them as an ink-wash print that
-  arrives through an ink-bleed edge. On hover, colour floods in through
-  rings. On phones, colour comes in as an image reaches the middle of the
-  screen.
+  no-WebGL fallback; the engine draws over them, arriving through an
+  ink-bleed edge. Photos of people stay in natural colour (`tone: 'color'`);
+  screenshots print as ink wash until hover. Hover sends a ripple through
+  the image like a touch on water.
+- **Copy rule** (Ali, 2026-12-02): short, business value, a number where
+  there is one. No deep detail.
 - **Water**: tap or click anywhere that is not a link to drop ink. The
   pointer stirs the rings; a slow current marbles them; they fade over about
   a minute. Automatic drops avoid text.
