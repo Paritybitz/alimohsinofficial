@@ -117,6 +117,15 @@ export const about = {
     { title: 'Reach', text: '15.7K views on one video. Paid creator for an AI startup.' },
   ],
   facts: 'Washington, DC · George Mason ’26 · Deloitte, January 2027',
+  /** On the landing page, under the name (Ali's pick, 2026-12-02). */
+  studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
+  /** Off the clock: Ali's own picks from his 👤 Instagram highlight. */
+  life: [
+    { src: '/images/about/life-work.webp', alt: 'Ali in a suit', width: 750, height: 1332 },
+    { src: '/images/about/life-build.webp', alt: 'Ali at a laptop with a friend', width: 750, height: 1332 },
+    { src: '/images/about/life-store.webp', alt: 'Ali in a navy sweater and glasses', width: 750, height: 1332 },
+    { src: '/images/about/life-style.webp', alt: 'Ali in a store', width: 750, height: 1332 },
+  ],
 }
 
 /* ── Social links ──────────────────────────────────────────── */

@@ -954,7 +954,7 @@ export class InkEngine {
       spin: (rand() - 0.5) * 1.4,
       turn: rand() * Math.PI * 2,
       turnSpeed: 1.2 + rand() * 2.2,
-      size: (kind === 0 ? 14 + rand() * 8 : 30 + rand() * 10) * (0.7 + depth * 0.75) * (this.coarse ? 0.85 : 1),
+      size: (kind === 0 ? 7 + rand() * 4 : 15 + rand() * 5) * (0.75 + depth * 0.5) * (this.coarse ? 0.85 : 1),
       kind,
       phase: rand() * 100,
       seed: rand(),

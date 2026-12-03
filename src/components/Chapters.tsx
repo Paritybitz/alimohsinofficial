@@ -36,6 +36,16 @@ export function About() {
           <p className="about__facts">{about.facts}</p>
         </div>
       </div>
+      <div className="life">
+        <p className="life__label">Off the clock</p>
+        <ul className="life__list">
+          {about.life.map((photo, i) => (
+            <li key={photo.src} className="life__item" data-ink-hover>
+              <InkImage {...photo} className="life__img" options={{ tone: 'color', seed: 0.21 + i * 0.17 }} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }

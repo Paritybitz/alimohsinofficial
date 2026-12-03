@@ -1,4 +1,4 @@
-import { identity } from '../data/portfolio'
+import { about, identity } from '../data/portfolio'
 import { InkImage, UrduName, Wordmark } from './Ink'
 
 /**
@@ -29,6 +29,13 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <UrduName className="hero__urdu" />
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
+        <figure className="hero__photo" data-ink-hover>
+          <InkImage
+            {...about.studio}
+            eager
+            options={{ tone: 'color', immediate: true, delay: 1.6, duration: 2, seed: 0.58 }}
+          />
+        </figure>
       </div>
       <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
         Selected work
