@@ -70,13 +70,14 @@ export function Site() {
     }
     raf = requestAnimationFrame(frame)
 
-    // The first ink: rings on the water in front of the man on the cliff.
+    // The first ink: rings spreading out from under the studio photo, as if it rests on water.
     const intro = window.setTimeout(() => {
-      const cliff = document.querySelector('.hero__cliff')
-      if (!engine || !cliff) return
-      const r = cliff.getBoundingClientRect()
-      engine.drop(r.left + r.width * 1.02, r.top + r.height * 0.42, { count: window.innerWidth < 640 ? 11 : 14, radius: window.innerWidth < 640 ? 0.022 : 0.03, ink: 0.9, interval: 0.09 })
-    }, 1100)
+      const photo = document.querySelector('.hero__photo') ?? document.querySelector('.hero__cliff')
+      if (!engine || !photo) return
+      const r = photo.getBoundingClientRect()
+      const small = window.innerWidth < 640
+      engine.drop(r.left + r.width * 0.5, r.bottom - r.height * 0.04, { count: small ? 11 : 14, radius: small ? 0.022 : 0.03, ink: 0.9, interval: 0.09 })
+    }, 2400)
 
     return () => {
       cancelAnimationFrame(raf)

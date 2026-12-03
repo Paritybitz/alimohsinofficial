@@ -20,6 +20,14 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
         options={{ immediate: true, duration: 2.6, delay: 0.1, seed: 0.37 }}
       />
       <span className="hero__rule" aria-hidden="true" />
+      <figure className="hero__photo" data-ink-hover>
+        <InkImage
+          {...about.studio}
+          eager
+          options={{ tone: 'color', immediate: true, delay: 1.6, duration: 2, seed: 0.58 }}
+        />
+      </figure>
+
       <div className="hero__block">
         <h1 className="hero__name">
           <span className="visually-hidden">{identity.name}</span>
@@ -29,13 +37,6 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <UrduName className="hero__urdu" />
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
-        <figure className="hero__photo" data-ink-hover>
-          <InkImage
-            {...about.studio}
-            eager
-            options={{ tone: 'color', immediate: true, delay: 1.6, duration: 2, seed: 0.58 }}
-          />
-        </figure>
       </div>
       <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
         Selected work

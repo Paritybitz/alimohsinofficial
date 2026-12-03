@@ -443,10 +443,15 @@ html:not(.gl) .ink-enso {
   animation: rise 1.2s var(--ease) 1.5s backwards;
 }
 
+/* The studio shot fills the open paper between the cliff and the name
+   (Ali's sketch, 2026-12-02). */
 .hero__photo {
-  width: min(40%, 24svh);
+  position: absolute;
+  top: 50%;
+  left: 28.5%;
+  width: min(30vw, 56svh, 30rem);
   aspect-ratio: 3 / 4;
-  margin-top: clamp(1.5rem, 4svh, 2.75rem);
+  transform: translate(-50%, -47%);
 }
 
 .hero__photo .ink-img {
@@ -1422,9 +1427,11 @@ html:not(.gl) .ink-enso {
   }
 
   .hero__photo {
-    width: 62%;
-    margin-left: auto;
-    margin-top: 1.5rem;
+    top: 44svh;
+    left: auto;
+    right: calc(var(--inset) + 1.95rem);
+    width: 35vw;
+    transform: none;
   }
 
   .life__list {
