@@ -380,6 +380,7 @@ html:not(.gl) .ink-enso {
 /* ─── Hero (the Cut nib design) ───────────────────────────── */
 
 .hero {
+  --photo-w: min(30vw, 56svh, 30rem); /* the studio video; the social row lines up with its bottom */
   position: relative;
   height: 100vh;
   height: 100svh;
@@ -457,45 +458,35 @@ html:not(.gl) .ink-enso {
   animation: rise 1.2s var(--ease) 1.5s backwards;
 }
 
-/* Every account as a glass stone strung down the ink stroke on the right
-   (Ali, 2026-12-05). The water shows through, blurred. Hover stretches the
-   stone to the left into a pill with the name; the icon stays put. */
+/* Every account as a glass stone under the name, its bottom level with the
+   bottom of the studio video (Ali, 2026-12-05). Icons only. The water under
+   each stone answers the pointer in WebGL (Hero.tsx: stir, bloom). The row
+   never comes closer than 1rem to the "Selected work" cue. */
 .socials {
   position: absolute;
-  top: 40.5svh; /* the middle of the ink stroke */
-  right: max(var(--inset), 1.9rem);
+  top: min(calc(50% + var(--photo-w) * 4 / 3 * 0.53), calc(100% - 7.6rem));
+  right: calc(var(--inset) + 2.55rem);
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: clamp(0.55rem, 1.2svh, 0.8rem);
+  gap: clamp(0.55rem, 0.8vw, 0.8rem);
   list-style: none;
-  transform: translate(50%, -50%);
+  transform: translateY(-100%);
 }
 
 .glass {
-  --size: clamp(2.6rem, 2.2rem + 0.7vw, 3rem);
-  position: relative;
-  width: var(--size);
-  height: var(--size);
+  --size: clamp(2.5rem, 2.1rem + 0.6vw, 2.85rem);
   animation:
     rise 1.1s var(--ease) calc(1.7s + var(--i) * 90ms) backwards,
     float 6s ease-in-out calc(var(--i) * -1.1s) infinite;
 }
 
-.glass:hover,
-.glass:focus-within {
-  z-index: 3;
-}
-
-.glass__pill {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  width: max-content; /* an absolute box would stop at the stone's width */
-  height: 100%;
-  border-radius: 999px;
+.glass__stone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
   color: var(--ink-2);
   background: var(--glass-fill);
   border: 1px solid var(--glass-edge);
@@ -503,100 +494,56 @@ html:not(.gl) .ink-enso {
     inset 0 1px 0.5px var(--glass-shine),
     inset 0 -6px 12px -8px rgb(0 0 0 / 0.25),
     var(--glass-shadow);
-  -webkit-backdrop-filter: blur(12px) saturate(1.25);
-  backdrop-filter: blur(12px) saturate(1.25);
+  -webkit-backdrop-filter: blur(5px) saturate(1.25);
+  backdrop-filter: blur(5px) saturate(1.25);
   overflow: hidden;
   transition:
+    transform 500ms var(--ease),
     color 250ms var(--ease),
-    box-shadow 450ms var(--ease);
+    box-shadow 500ms var(--ease);
 }
 
 /* The light caught on the top of the glass */
-.glass__pill::before {
+.glass__stone::before {
   content: '';
   position: absolute;
-  inset: 5% 14% 55%;
-  border-radius: 999px;
+  inset: 6% 18% 54%;
+  border-radius: 50%;
   background: radial-gradient(ellipse at 50% 0%, var(--glass-shine), transparent 70%);
   opacity: 0.5;
   pointer-events: none;
+  transition: opacity 500ms var(--ease);
 }
 
-/* The name: a 0-wide column that opens to the left */
-.glass__text {
-  display: grid;
-  grid-template-columns: 0fr;
-  padding-left: 0;
-  overflow: hidden;
-  transition:
-    grid-template-columns 480ms var(--ease),
-    padding-left 480ms var(--ease);
-}
-
-.glass__text > span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font-weight: 500;
-  font-size: 0.875rem;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  opacity: 0;
-  transform: translateX(0.6rem);
-  transition:
-    opacity 260ms var(--ease),
-    transform 480ms var(--ease);
-}
-
-.glass__icon {
+.glass__stone .icon {
   position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: calc(var(--size) - 2px);
-  height: 100%;
-}
-
-.glass__icon .icon {
   width: 42%;
   height: 42%;
 }
 
 @media (hover: hover) {
-  .glass:hover .glass__pill {
+  .glass:hover .glass__stone {
+    transform: translateY(-3px);
     color: var(--ink);
     box-shadow:
       inset 0 1px 0.5px var(--glass-shine),
       inset 0 -6px 12px -8px rgb(0 0 0 / 0.25),
-      0 16px 30px -14px rgb(0 0 0 / 0.55);
+      0 16px 28px -14px rgb(0 0 0 / 0.55);
   }
 
-  .glass:hover .glass__text {
-    grid-template-columns: 1fr;
-    padding-left: 1.15rem;
-  }
-
-  .glass:hover .glass__text > span {
-    opacity: 1;
-    transform: none;
-    transition-delay: 90ms, 0ms;
+  .glass:hover .glass__stone::before {
+    opacity: 0.85;
   }
 }
 
-.glass__pill:focus-visible {
+.glass__stone:active {
+  transform: scale(0.94);
+}
+
+.glass__stone:focus-visible {
   color: var(--ink);
   outline: 1px solid var(--ink-2);
   outline-offset: 3px;
-}
-
-.glass:has(.glass__pill:focus-visible) .glass__text {
-  grid-template-columns: 1fr;
-  padding-left: 1.15rem;
-}
-
-.glass:has(.glass__pill:focus-visible) .glass__text > span {
-  opacity: 1;
-  transform: none;
 }
 
 @keyframes float {
@@ -611,7 +558,7 @@ html:not(.gl) .ink-enso {
   position: absolute;
   top: 50%;
   left: 28.5%;
-  width: min(30vw, 56svh, 30rem);
+  width: var(--photo-w);
   aspect-ratio: 3 / 4;
   transform: translate(-50%, -47%);
 }
@@ -1644,16 +1591,17 @@ html:not(.gl) .ink-enso {
   }
 
 
-  /* Phone: smaller stones down the ink stroke (23svh to 60svh), just right of
-     the tagline and the studio shot. */
+  /* Phone: one row of small stones right under the studio video
+     (photo top 44svh, 35vw wide, 3:4). */
   .socials {
-    top: 41.5svh;
-    right: calc(var(--inset) + 0.45rem);
-    gap: 0.5rem;
+    top: calc(44svh + 35vw * 4 / 3 + 1rem);
+    right: calc(var(--inset) + 1.95rem);
+    gap: 0.4rem;
+    transform: none;
   }
 
   .glass {
-    --size: 2.15rem;
+    --size: 2.1rem;
   }
 
   .hero__rule {

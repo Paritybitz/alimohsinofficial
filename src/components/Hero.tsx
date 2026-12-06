@@ -11,11 +11,30 @@ import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
  * left; the name, the Urdu name and the tagline on the right, framed by one
  * dry-brush stroke. The water in front of him gets the first ink rings.
  */
-/** Touching a glass stone sends a small ring through the water under it. */
-function ripple(e: PointerEvent<HTMLElement>) {
-  if (e.pointerType !== 'mouse') return
+/**
+ * The water answers the stones (Ali, 2026-12-05: "use WebGL"). Touch one and
+ * a ring of ink falls under it, then the water turns around it like a small
+ * whirlpool and twists the ring into a spiral. Neighbours turn opposite ways.
+ * A press drops a bigger bloom.
+ */
+function stir(e: PointerEvent<HTMLElement>, i: number) {
+  const engine = getEngine()
+  if (!engine) return
   const r = e.currentTarget.getBoundingClientRect()
-  getEngine()?.drop(r.left + r.width / 2, r.top + r.height / 2, { count: 3, radius: 0.012, ink: 0.45, interval: 0.14 })
+  const x = r.left + r.width / 2
+  const y = r.top + r.height / 2
+  engine.drop(x, y, { count: 4, radius: 0.011, ink: 0.55, interval: 0.12 })
+  engine.swirl(x, y, { radius: r.width * 0.62, strength: 7, duration: 1.6, dir: i % 2 ? -1 : 1 })
+}
+
+function bloom(e: PointerEvent<HTMLElement>, i: number) {
+  const engine = getEngine()
+  if (!engine) return
+  const r = e.currentTarget.getBoundingClientRect()
+  const x = r.left + r.width / 2
+  const y = r.top + r.height / 2
+  engine.drop(x, y, { count: 7, radius: 0.02, ink: 0.85, interval: 0.08 })
+  engine.swirl(x, y, { radius: r.width * 0.9, strength: 11, duration: 2.2, dir: i % 2 ? -1 : 1 })
 }
 
 export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
@@ -53,19 +72,19 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
       </div>
-      {/* Every account as a glass stone strung down the ink stroke on the right
-          (Ali, 2026-12-05). Hover: the stone stretches left into a glass pill
-          with the name; the icon stays. Away: back to the icon. */}
+      {/* Every account as a glass stone, under the name, level with the bottom
+          of the studio video (Ali, 2026-12-05). Icons only. */}
       <ul className="socials" aria-label="Find me on">
         {socialOrder.map((key, i) => (
-          <li key={key} className="glass" style={{ '--i': i } as CSSProperties} onPointerEnter={ripple}>
-            <MaybeLink href={socialHref(key)} className="glass__pill">
-              <span className="glass__text">
-                <span>{socialLinks[key].label}</span>
-              </span>
-              <span className="glass__icon">
-                <SocialIcon name={key} />
-              </span>
+          <li
+            key={key}
+            className="glass"
+            style={{ '--i': i } as CSSProperties}
+            onPointerEnter={(e) => e.pointerType === 'mouse' && stir(e, i)}
+            onPointerDown={(e) => bloom(e, i)}
+          >
+            <MaybeLink href={socialHref(key)} className="glass__stone" ariaLabel={socialLinks[key].label}>
+              <SocialIcon name={key} />
             </MaybeLink>
           </li>
         ))}

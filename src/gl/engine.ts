@@ -199,7 +199,8 @@ export class InkEngine {
   private readonly runs: DropRun[] = []
   private readonly leaves: Leaf[] = []
   private pointer = { x: -9999, y: -9999, vx: 0, vy: 0 }
-  private splats: { x: number; y: number; dx: number; dy: number }[] = []
+  private splats: { x: number; y: number; dx: number; dy: number; r?: number }[] = []
+  private readonly swirls: { x: number; y: number; r: number; s: number; t0: number; dur: number; dir: number }[] = []
   private lastPointer: { x: number; y: number } | null = null
   private nextAmbient = 6
   private nextCurrent = 0
@@ -457,6 +458,37 @@ export class InkEngine {
     this.drop(e.clientX, e.clientY, { count: 8, radius: 0.026, ink: 0.85 })
   }
 
+  /**
+   * A small whirlpool at a point (css px): for `duration` seconds a ring of
+   * tangential pushes turns the water around it, so ink rings dropped there
+   * twist into a spiral (suminagashi stirred with a brush tip). dir 1 is
+   * clockwise on screen, -1 the other way.
+   */
+  swirl(x: number, y: number, o: { radius?: number; strength?: number; duration?: number; dir?: number } = {}) {
+    if (!this.floatTargets || this.reduced) return
+    if (this.swirls.length > 5) this.swirls.shift()
+    this.swirls.push({ x, y, r: o.radius ?? 26, s: o.strength ?? 6, t0: this.time, dur: o.duration ?? 1.5, dir: o.dir ?? 1 })
+  }
+
+  private runSwirls() {
+    for (let i = this.swirls.length - 1; i >= 0; i--) {
+      const w = this.swirls[i]
+      const age = this.time - w.t0
+      if (age > w.dur) {
+        this.swirls.splice(i, 1)
+        continue
+      }
+      const k = Math.sin((Math.PI * age) / w.dur) * w.s * w.dir // swells, then lets go
+      for (let j = 0; j < 6; j++) {
+        const a = (j / 6) * Math.PI * 2 + age * 2.2 * w.dir
+        const c = Math.cos(a)
+        const sn = Math.sin(a)
+        // Screen y points down, so (-sin, cos) turns clockwise on screen.
+        this.splats.push({ x: w.x + c * w.r, y: w.y + sn * w.r, dx: -sn * k, dy: c * k, r: 0.0011 })
+      }
+    }
+  }
+
   /** Drop a run of ink and clear water at a point (css px). */
   drop(x: number, y: number, o: { count?: number; radius?: number; ink?: number; interval?: number } = {}) {
     if (this.runs.length > 6) this.runs.shift()
@@ -597,6 +629,7 @@ export class InkEngine {
 
     const flowY = this.reduced ? 0 : Math.max(-2, Math.min(2, (scrollVelocity / this.cssH) * 0.45))
     if (!this.reduced) {
+      this.runSwirls()
       this.applySplats()
       this.runDrops()
       this.ambient()
@@ -621,7 +654,7 @@ export class InkEngine {
       return
     }
     const p = this.programs.splat.use()
-    for (const s of this.splats.splice(0, 16)) {
+    for (const s of this.splats.splice(0, 32)) {
       const force = 3200
       p.f('texelSize', 1 / this.velocity.read.w, 1 / this.velocity.read.h)
       this.bind(0, this.velocity.read.tex)
@@ -629,7 +662,7 @@ export class InkEngine {
         .f('aspect', this.cssW / this.cssH)
         .f('point', s.x / this.cssW, 1 - s.y / this.cssH)
         .f('color', (s.dx / this.cssW) * force, (-s.dy / this.cssH) * force, 0)
-        .f('radius', this.coarse ? 0.0035 : 0.0022)
+        .f('radius', s.r ?? (this.coarse ? 0.0035 : 0.0022))
       this.draw(this.velocity.write)
       this.velocity.swap()
     }
