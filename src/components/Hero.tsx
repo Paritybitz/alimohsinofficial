@@ -1,4 +1,6 @@
+import type { CSSProperties, PointerEvent } from 'react'
 import { about, identity, socialLinks, socialOrder } from '../data/portfolio'
+import { getEngine } from '../gl/store'
 import { socialHref } from '../lib/links'
 import { MaybeLink } from './links'
 import { SocialIcon } from './SocialIcons'
@@ -9,6 +11,13 @@ import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
  * left; the name, the Urdu name and the tagline on the right, framed by one
  * dry-brush stroke. The water in front of him gets the first ink rings.
  */
+/** Touching a glass stone sends a small ring through the water under it. */
+function ripple(e: PointerEvent<HTMLElement>) {
+  if (e.pointerType !== 'mouse') return
+  const r = e.currentTarget.getBoundingClientRect()
+  getEngine()?.drop(r.left + r.width / 2, r.top + r.height / 2, { count: 3, radius: 0.012, ink: 0.45, interval: 0.14 })
+}
+
 export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
   return (
     <section className="hero" id="top" aria-label="Introduction">
@@ -43,18 +52,24 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <UrduName className="hero__urdu" />
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
-        {/* Every account, right under the name (Ali's sketch, 2026-12-05). */}
-        <ul className="hero__social" aria-label="Find me on">
-          {socialOrder.map((key) => (
-            <li key={key}>
-              <MaybeLink href={socialHref(key)} className="hero__social-link" title={socialLinks[key].label}>
-                <SocialIcon name={key} />
-                <span className="hero__social-label">{socialLinks[key].label}</span>
-              </MaybeLink>
-            </li>
-          ))}
-        </ul>
       </div>
+      {/* Every account as a glass stone strung down the ink stroke on the right
+          (Ali, 2026-12-05). Hover: the stone stretches left into a glass pill
+          with the name; the icon stays. Away: back to the icon. */}
+      <ul className="socials" aria-label="Find me on">
+        {socialOrder.map((key, i) => (
+          <li key={key} className="glass" style={{ '--i': i } as CSSProperties} onPointerEnter={ripple}>
+            <MaybeLink href={socialHref(key)} className="glass__pill">
+              <span className="glass__text">
+                <span>{socialLinks[key].label}</span>
+              </span>
+              <span className="glass__icon">
+                <SocialIcon name={key} />
+              </span>
+            </MaybeLink>
+          </li>
+        ))}
+      </ul>
       <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
         Selected work
         <span className="cue__arrow" aria-hidden="true">

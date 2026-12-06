@@ -9,6 +9,11 @@
   --ink-3: rgb(11 11 10 / 0.5);
   --hairline: rgb(11 11 10 / 0.14);
   --tile: rgb(11 11 10 / 0.05);
+  /* Glass: a clear stone resting on the paper water */
+  --glass-fill: linear-gradient(155deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.16) 55%, rgb(255 255 255 / 0.3));
+  --glass-edge: rgb(11 11 10 / 0.1);
+  --glass-shine: rgb(255 255 255 / 0.95);
+  --glass-shadow: 0 10px 22px -14px rgb(11 11 10 / 0.45), 0 1px 2px rgb(11 11 10 / 0.08);
 
   --font-display: 'Brand Display', 'Bodoni 72', Didot, Georgia, serif;
   --font-serif: 'Brand Serif', 'Times New Roman', Georgia, serif;
@@ -35,6 +40,10 @@
   --ink-3: rgb(232 227 213 / 0.5);
   --hairline: rgb(232 227 213 / 0.16);
   --tile: rgb(232 227 213 / 0.06);
+  --glass-fill: linear-gradient(155deg, rgb(232 227 213 / 0.16), rgb(232 227 213 / 0.03) 55%, rgb(232 227 213 / 0.08));
+  --glass-edge: rgb(232 227 213 / 0.14);
+  --glass-shine: rgb(255 255 255 / 0.32);
+  --glass-shadow: 0 12px 26px -12px rgb(0 0 0 / 0.75), 0 1px 2px rgb(0 0 0 / 0.4);
   color-scheme: dark;
 }
 
@@ -448,34 +457,152 @@ html:not(.gl) .ink-enso {
   animation: rise 1.2s var(--ease) 1.5s backwards;
 }
 
-/* Every account under the name, in the open space Ali marked (2026-12-05). */
-.hero__social {
+/* Every account as a glass stone strung down the ink stroke on the right
+   (Ali, 2026-12-05). The water shows through, blurred. Hover stretches the
+   stone to the left into a pill with the name; the icon stays put. */
+.socials {
+  position: absolute;
+  top: 40.5svh; /* the middle of the ink stroke */
+  right: max(var(--inset), 1.9rem);
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.35rem clamp(1rem, 1.6vw, 1.75rem);
-  margin-top: clamp(2.25rem, 5.5svh, 3.5rem);
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--hairline);
+  flex-direction: column;
+  gap: clamp(0.55rem, 1.2svh, 0.8rem);
   list-style: none;
-  animation: rise 1.2s var(--ease) 1.75s backwards;
+  transform: translate(50%, -50%);
 }
 
-.hero__social-link {
-  display: inline-flex;
+.glass {
+  --size: clamp(2.6rem, 2.2rem + 0.7vw, 3rem);
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  animation:
+    rise 1.1s var(--ease) calc(1.7s + var(--i) * 90ms) backwards,
+    float 6s ease-in-out calc(var(--i) * -1.1s) infinite;
+}
+
+.glass:hover,
+.glass:focus-within {
+  z-index: 3;
+}
+
+.glass__pill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0;
-  font-weight: 500;
-  font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem);
-  line-height: 1;
+  width: max-content; /* an absolute box would stop at the stone's width */
+  height: 100%;
+  border-radius: 999px;
   color: var(--ink-2);
-  transition: color 220ms var(--ease);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0.5px var(--glass-shine),
+    inset 0 -6px 12px -8px rgb(0 0 0 / 0.25),
+    var(--glass-shadow);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  overflow: hidden;
+  transition:
+    color 250ms var(--ease),
+    box-shadow 450ms var(--ease);
 }
 
-.hero__social-link:hover,
-.hero__social-link:focus-visible {
+/* The light caught on the top of the glass */
+.glass__pill::before {
+  content: '';
+  position: absolute;
+  inset: 5% 14% 55%;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at 50% 0%, var(--glass-shine), transparent 70%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* The name: a 0-wide column that opens to the left */
+.glass__text {
+  display: grid;
+  grid-template-columns: 0fr;
+  padding-left: 0;
+  overflow: hidden;
+  transition:
+    grid-template-columns 480ms var(--ease),
+    padding-left 480ms var(--ease);
+}
+
+.glass__text > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 500;
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0;
+  transform: translateX(0.6rem);
+  transition:
+    opacity 260ms var(--ease),
+    transform 480ms var(--ease);
+}
+
+.glass__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--size) - 2px);
+  height: 100%;
+}
+
+.glass__icon .icon {
+  width: 42%;
+  height: 42%;
+}
+
+@media (hover: hover) {
+  .glass:hover .glass__pill {
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0.5px var(--glass-shine),
+      inset 0 -6px 12px -8px rgb(0 0 0 / 0.25),
+      0 16px 30px -14px rgb(0 0 0 / 0.55);
+  }
+
+  .glass:hover .glass__text {
+    grid-template-columns: 1fr;
+    padding-left: 1.15rem;
+  }
+
+  .glass:hover .glass__text > span {
+    opacity: 1;
+    transform: none;
+    transition-delay: 90ms, 0ms;
+  }
+}
+
+.glass__pill:focus-visible {
   color: var(--ink);
+  outline: 1px solid var(--ink-2);
+  outline-offset: 3px;
+}
+
+.glass:has(.glass__pill:focus-visible) .glass__text {
+  grid-template-columns: 1fr;
+  padding-left: 1.15rem;
+}
+
+.glass:has(.glass__pill:focus-visible) .glass__text > span {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -2px;
+  }
 }
 
 /* The studio shot fills the open paper between the cliff and the name
@@ -1517,34 +1644,16 @@ html:not(.gl) .ink-enso {
   }
 
 
-  /* Phone: icons only, right under the studio shot (photo top 44svh, 35vw wide, 3:4). */
-  .hero__social {
-    position: absolute;
-    top: calc(44svh - 28.2svh + 35vw * 4 / 3 + 0.9rem);
-    right: 0;
-    flex-wrap: nowrap;
-    gap: 0 0.95rem;
-    margin: 0;
-    padding-top: 0;
-    border-top: 0;
+  /* Phone: smaller stones down the ink stroke (23svh to 60svh), just right of
+     the tagline and the studio shot. */
+  .socials {
+    top: 41.5svh;
+    right: calc(var(--inset) + 0.45rem);
+    gap: 0.5rem;
   }
 
-  .hero__social-link {
-    padding: 0.55rem 0.1rem;
-  }
-
-  .hero__social .icon {
-    width: 1.15rem;
-    height: 1.15rem;
-  }
-
-  .hero__social-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .glass {
+    --size: 2.15rem;
   }
 
   .hero__rule {
@@ -1648,7 +1757,7 @@ html:not(.gl) .ink-enso {
   .hero__wordmark,
   .hero__urdu,
   .hero__tagline,
-  .hero__social,
+  .glass,
   .hero__cue {
     animation: none;
   }
