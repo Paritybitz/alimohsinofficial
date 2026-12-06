@@ -72,18 +72,27 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
       </div>
-      {/* Every account as a glass stone, under the name, level with the bottom
-          of the studio video (Ali, 2026-12-05). Icons only. */}
-      <ul className="socials" aria-label="Find me on">
+      {/* Every account as a small ink mark under the name, its bottom level with
+          the bottom of the studio video (Ali, 2026-12-05: "not like buttons,
+          part of the landing page"). No box: the icons are drawn in the same
+          ink as the name, with rough brush edges (#inkline), and written in
+          one by one. Touching one stirs the water under it (WebGL). */}
+      <svg className="ink-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="inkline" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="4" result="edge" />
+          <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <ul className="marks" aria-label="Find me on">
         {socialOrder.map((key, i) => (
           <li
             key={key}
-            className="glass"
+            className="mark"
             style={{ '--i': i } as CSSProperties}
             onPointerEnter={(e) => e.pointerType === 'mouse' && stir(e, i)}
             onPointerDown={(e) => bloom(e, i)}
           >
-            <MaybeLink href={socialHref(key)} className="glass__stone" ariaLabel={socialLinks[key].label}>
+            <MaybeLink href={socialHref(key)} className="mark__link" ariaLabel={socialLinks[key].label}>
               <SocialIcon name={key} />
             </MaybeLink>
           </li>

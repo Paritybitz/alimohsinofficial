@@ -1,6 +1,7 @@
 import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { readingTime } from '../lib/reading'
+import { Booking } from './Booking'
 import { InkImage } from './Ink'
 import { MaybeLink } from './links'
 import { Prints } from './Prints'
@@ -255,22 +256,7 @@ export function Contact({ onTop }: { onTop: () => void }) {
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
       <SectionHead mark="結" markLabel="musubi, the knot at the end" label="Contact" title="Let’s work together." titleId="contact-title" />
       <div className="contact__main">
-        <div className="contact__text">
-          <p className="contact__line">Products, AI tools, or a video for your brand.</p>
-          <a className="contact__email" href={resolveHref('email', email)} {...external}>
-            {email}
-          </a>
-          <ul className="social" aria-label="Elsewhere">
-            {socialOrder.map((key) => (
-              <li key={key}>
-                <MaybeLink href={socialHref(key)} className="social__link" title={socialLinks[key].label}>
-                  <SocialIcon name={key} />
-                  <span className="social__label">{socialLinks[key].label}</span>
-                </MaybeLink>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Booking />
         <figure className="contact__photo" data-ink-hover>
           <InkImage
             src="/images/about/bridge.webp"
@@ -280,6 +266,23 @@ export function Contact({ onTop }: { onTop: () => void }) {
             options={{ tone: 'color' }}
           />
         </figure>
+      </div>
+      {/* Email and accounts, smaller, under the calendar (Ali, 2026-12-05). */}
+      <div className="contact__text">
+        <p className="contact__line">Or write to me. Products, AI tools, or a video for your brand.</p>
+        <a className="contact__email" href={resolveHref('email', email)} {...external}>
+          {email}
+        </a>
+        <ul className="social" aria-label="Elsewhere">
+          {socialOrder.map((key) => (
+            <li key={key}>
+              <MaybeLink href={socialHref(key)} className="social__link" title={socialLinks[key].label}>
+                <SocialIcon name={key} />
+                <span className="social__label">{socialLinks[key].label}</span>
+              </MaybeLink>
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="colophon">
         <p>© 2026 Ali Mohsin. Ink on paper, drawn live in WebGL.</p>

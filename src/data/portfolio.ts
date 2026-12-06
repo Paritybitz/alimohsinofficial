@@ -152,6 +152,33 @@ export const socialOrder: SocialKey[] = ['linkedin', 'github', 'instagram', 'tik
  */
 export const emailOpensIn: 'gmail' | 'mail-app' = 'gmail'
 
+/* ── Booking (the calendar in the contact section) ─────────── */
+
+/**
+ * The intro call people can book from the site (Ali, 2026-12-05).
+ * Times are in `timezone`. `days`: 0 = Sunday ... 6 = Saturday.
+ * `endpoint`: the Google Apps Script web app URL (scripts/booking/README.md).
+ * While it is empty, a booking opens an email to Ali with the time filled in,
+ * and the hours below are shown as open.
+ */
+export const booking = {
+  title: 'Intro call',
+  minutes: 15,
+  price: 'Free',
+  timezone: 'America/New_York',
+  timezoneLabel: 'Eastern Time',
+  line: 'Your product, your brand, or a video. Fifteen minutes to see if we fit.',
+  days: [1, 2, 3, 4, 5],
+  start: '10:00',
+  end: '17:00',
+  step: 30,
+  /** How far ahead people can book, in days. */
+  horizon: 45,
+  /** Earliest booking, in hours from now. */
+  notice: 12,
+  endpoint: '',
+}
+
 /* ── Sections ──────────────────────────────────────────────── */
 
 export const sections = {
