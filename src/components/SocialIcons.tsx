@@ -23,6 +23,13 @@ const paths: Record<SocialKey, React.JSX.Element> = {
     </>
   ),
   tiktok: <path d="M15.5 3c.35 2.5 1.95 4.05 4.5 4.25v3.15c-1.6 0-3.05-.45-4.4-1.3V15a6 6 0 1 1-6-6v3.2a2.8 2.8 0 1 0 2.8 2.8V3z" />,
+  // The X mark as an outline: the wide stroke as a slanted bar, the thin stroke broken across it.
+  x: (
+    <>
+      <path d="M4 4h4.6L20 20h-4.6z" />
+      <path d="M20 4l-6.65 7.35M10.65 12.65 4 20" />
+    </>
+  ),
   email: (
     <>
       <rect width="20" height="16" x="2" y="4" />

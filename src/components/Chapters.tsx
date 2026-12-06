@@ -1,4 +1,4 @@
-import { about, sections, socialLinks, type BlogPost, type ContentVideo, type SocialKey } from '../data/portfolio'
+import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { readingTime } from '../lib/reading'
 import { InkImage } from './Ink'
@@ -249,8 +249,6 @@ export function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
 
 /* ── 結 Contact ────────────────────────────────────────────── */
 
-const ORDER: SocialKey[] = ['linkedin', 'github', 'instagram', 'tiktok', 'email']
-
 export function Contact({ onTop }: { onTop: () => void }) {
   const email = socialLinks.email.href
   return (
@@ -263,7 +261,7 @@ export function Contact({ onTop }: { onTop: () => void }) {
             {email}
           </a>
           <ul className="social" aria-label="Elsewhere">
-            {ORDER.map((key) => (
+            {socialOrder.map((key) => (
               <li key={key}>
                 <MaybeLink href={socialHref(key)} className="social__link" title={socialLinks[key].label}>
                   <SocialIcon name={key} />

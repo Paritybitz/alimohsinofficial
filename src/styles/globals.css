@@ -448,6 +448,36 @@ html:not(.gl) .ink-enso {
   animation: rise 1.2s var(--ease) 1.5s backwards;
 }
 
+/* Every account under the name, in the open space Ali marked (2026-12-05). */
+.hero__social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem clamp(1rem, 1.6vw, 1.75rem);
+  margin-top: clamp(2.25rem, 5.5svh, 3.5rem);
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--hairline);
+  list-style: none;
+  animation: rise 1.2s var(--ease) 1.75s backwards;
+}
+
+.hero__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  font-weight: 500;
+  font-size: clamp(0.8125rem, 0.78rem + 0.15vw, 0.9375rem);
+  line-height: 1;
+  color: var(--ink-2);
+  transition: color 220ms var(--ease);
+}
+
+.hero__social-link:hover,
+.hero__social-link:focus-visible {
+  color: var(--ink);
+}
+
 /* The studio shot fills the open paper between the cliff and the name
    (Ali's sketch, 2026-12-02). */
 .hero__photo {
@@ -1487,6 +1517,36 @@ html:not(.gl) .ink-enso {
   }
 
 
+  /* Phone: icons only, right under the studio shot (photo top 44svh, 35vw wide, 3:4). */
+  .hero__social {
+    position: absolute;
+    top: calc(44svh - 28.2svh + 35vw * 4 / 3 + 0.9rem);
+    right: 0;
+    flex-wrap: nowrap;
+    gap: 0 0.95rem;
+    margin: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .hero__social-link {
+    padding: 0.55rem 0.1rem;
+  }
+
+  .hero__social .icon {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+
+  .hero__social-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .hero__rule {
     top: 23svh;
     height: 37svh;
@@ -1588,6 +1648,7 @@ html:not(.gl) .ink-enso {
   .hero__wordmark,
   .hero__urdu,
   .hero__tagline,
+  .hero__social,
   .hero__cue {
     animation: none;
   }

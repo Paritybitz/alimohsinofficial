@@ -135,11 +135,15 @@ export const socialLinks = {
   github: { label: 'GitHub', href: 'https://github.com/Paritybitz' },
   instagram: { label: 'Instagram', href: 'https://www.instagram.com/aali.mohsin/' },
   tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali.mohsin' },
+  x: { label: 'X', href: 'https://x.com/aali_motion' },
   /** Use the plain address, e.g. 'hello@example.com'. */
   email: { label: 'Email', href: 'aliugcmohsin@gmail.com' },
 } satisfies Record<string, ExternalLink>
 
 export type SocialKey = keyof typeof socialLinks
+
+/** Order of the social links, on the landing page and in the footer. */
+export const socialOrder: SocialKey[] = ['linkedin', 'github', 'instagram', 'tiktok', 'x', 'email']
 
 /**
  * What the email link opens:

@@ -1,4 +1,7 @@
-import { about, identity } from '../data/portfolio'
+import { about, identity, socialLinks, socialOrder } from '../data/portfolio'
+import { socialHref } from '../lib/links'
+import { MaybeLink } from './links'
+import { SocialIcon } from './SocialIcons'
 import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
 
 /**
@@ -40,6 +43,17 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <UrduName className="hero__urdu" />
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
+        {/* Every account, right under the name (Ali's sketch, 2026-12-05). */}
+        <ul className="hero__social" aria-label="Find me on">
+          {socialOrder.map((key) => (
+            <li key={key}>
+              <MaybeLink href={socialHref(key)} className="hero__social-link" title={socialLinks[key].label}>
+                <SocialIcon name={key} />
+                <span className="hero__social-label">{socialLinks[key].label}</span>
+              </MaybeLink>
+            </li>
+          ))}
+        </ul>
       </div>
       <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
         Selected work
