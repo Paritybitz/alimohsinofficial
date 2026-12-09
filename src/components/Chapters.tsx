@@ -26,7 +26,9 @@ export function About() {
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
         </figure>
         <div className="about__text">
-          <p className="about__lead">{about.lead}</p>
+          <p className="about__lead">
+            <RedWord text={about.lead} word={about.redWord} />
+          </p>
           <ul className="pillars">
             {about.pillars.map((p) => (
               <li key={p.title} className="pillar">
@@ -39,6 +41,19 @@ export function About() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Paints one word of a line in the brand red (one red word per view). */
+function RedWord({ text, word }: { text: string; word?: string }) {
+  const at = word ? text.indexOf(word) : -1
+  if (!word || at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="about__red">{word}</span>
+      {text.slice(at + word.length)}
+    </>
   )
 }
 

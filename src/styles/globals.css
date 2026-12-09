@@ -1,8 +1,12 @@
 /* ─── Tokens ──────────────────────────────────────────────── */
 
-/* "Cut nib" brand look: ink on paper, nothing else. No accent colour.
+/* "Cut nib" brand look: ink on paper, plus ONE red (Ali, 2026-12-09, mood
+   board 2, option C). Red is used big and rarely: one word or one flat field
+   per view, never links, icons or borders. Same red in both themes.
    Dark is the same paper at night: sumi-black paper, pale ink. */
 :root {
+  --red: #c8231e;
+  --paper-light: #f3f0e6;
   --paper: #f3f0e6;
   --ink: #0b0b0a;
   --ink-2: rgb(11 11 10 / 0.74);
@@ -684,6 +688,29 @@ html:not(.gl) .ink-enso {
   font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
+}
+
+/* The one red word on this view (brand red, 2026-12-09). */
+.about__red {
+  color: var(--red);
+}
+
+/* Contact opens on one flat red field, full width, paper letters on it.
+   The paper grain stays on top, so it reads as red ink on the same paper. */
+.contact .head {
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(4.5rem, 13vh, 8.5rem) max(var(--gutter), calc((100vw - 63rem) / 2)) clamp(5rem, 15vh, 9.5rem);
+  background: var(--grain) var(--red);
+  color: var(--paper-light);
+}
+
+.contact .head__mark,
+.contact .head__title {
+  color: var(--paper-light);
+}
+
+.contact .head__label {
+  color: rgb(243 240 230 / 0.72);
 }
 
 .pillars {

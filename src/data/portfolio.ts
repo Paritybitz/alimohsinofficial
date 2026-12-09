@@ -111,6 +111,8 @@ export const about = {
     height: 1400,
   },
   lead: 'I build AI that does real work, and I make people want to use it.',
+  /** The one word of the lead set in the brand red. */
+  redWord: 'real',
   pillars: [
     { title: 'Ship', text: 'AI tools built for real teams, from federal auditors to my own studio.' },
     { title: 'Fast', text: 'From a ten-minute pitch to a working demo in one week.' },
