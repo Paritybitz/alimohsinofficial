@@ -214,8 +214,8 @@ export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: B
           <InkImage
             src="/images/about/cafe-work.webp"
             alt="Ali typing on his laptop at a cafe table"
-            width={665}
-            height={887}
+            width={480}
+            height={640}
             options={{ tone: 'color' }}
           />
         </figure>
