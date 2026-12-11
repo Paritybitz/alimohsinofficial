@@ -14,7 +14,7 @@ import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const QUIET =
-  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .stats, .scene__text, .scene__act, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
+  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,
