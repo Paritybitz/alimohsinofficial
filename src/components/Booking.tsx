@@ -81,6 +81,25 @@ function InkRing() {
   )
 }
 
+/** Tells Ali on his phone that someone booked (ntfy push, no personal details). */
+function pingAli(when: string, name: string) {
+  if (!booking.notifyTopic) return
+  const first = name.split(/\s+/)[0]?.slice(0, 30) || 'Someone'
+  // text/plain keeps it a simple request (no preflight); ntfy reads the JSON.
+  fetch('https://ntfy.sh/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      topic: booking.notifyTopic,
+      title: `New ${booking.title.toLowerCase()} booked`,
+      message: `${first} picked ${when} on alimohsin.com. Their email with the details goes to your UGC inbox.`,
+      tags: ['calendar'],
+      priority: 5,
+    }),
+    keepalive: true,
+  }).catch(() => {})
+}
+
 export function Booking() {
   const now = useMemo(() => zoneNow(), [])
   const today: Ymd = { y: now.y, m: now.m, d: now.d }
@@ -133,6 +152,7 @@ export function Booking() {
     const when = `${longDate(day)} at ${label12(time)} ET`
     setError('')
     if (!live) {
+      pingAli(when, name)
       const body = `Hi Ali,\n\nI would like a ${booking.minutes} minute ${booking.title.toLowerCase()} on ${when}.\n\nName: ${name}\nEmail: ${email}\n\nWhat we are making: ${note || '-'}\n`
       window.open(composeHref(`${booking.title}: ${when}`, body), '_blank', 'noopener,noreferrer')
       setStep('sent')

@@ -179,6 +179,12 @@ export const booking = {
   /** Earliest booking, in hours from now. */
   notice: 12,
   endpoint: '',
+  /**
+   * Push to Ali's phone (ntfy app, topic below) the moment someone books,
+   * even if they never send the email (Ali, 2026-12-11: bookings were missed).
+   * Holds the day, time and first name only: the topic is public in the page.
+   */
+  notifyTopic: 'ali-bookings-pz6hfmhzk1ne81',
 }
 
 /* ── Sections ──────────────────────────────────────────────── */
