@@ -212,10 +212,10 @@ export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: B
         </div>
         <figure className="contact__photo" data-ink-hover>
           <InkImage
-            src="/images/about/bridge.webp"
-            alt="Ali walking across the Brooklyn Bridge at night"
-            width={1050}
-            height={1400}
+            src="/images/about/with-client.webp"
+            alt="Ali at his laptop, talking a friend through what he built"
+            width={750}
+            height={1000}
             options={{ tone: 'color' }}
           />
         </figure>

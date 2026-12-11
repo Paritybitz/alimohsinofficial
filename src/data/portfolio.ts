@@ -130,12 +130,7 @@ export const offer = {
 /* ── About (as on main; Ali, 2026-12-11: "Bring my hello section back") ── */
 
 export const about = {
-  portrait: {
-    src: '/images/about/ali.webp',
-    alt: 'Ali Mohsin at blue hour by the Potomac, Washington, DC',
-    width: 1051,
-    height: 1400,
-  },
+  portrait: { src: '/images/about/at-work.webp', alt: 'Ali building on his laptop at home at night, the city behind him', width: 1050, height: 1400 },
   lead: 'I build AI that does real work, and I make people want to use it.',
   /** The one word of the lead set in the brand red. */
   redWord: 'real',
