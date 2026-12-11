@@ -178,7 +178,7 @@ export const booking = {
   horizon: 45,
   /** Earliest booking, in hours from now. */
   notice: 12,
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbyR-sK7gBrezr5UMLMH0PIAvAsIMvatq5UOmkoi-HdQ-8mMkyjELiazCEA5TNYgkoLZtQ/exec',
   /**
    * Push to Ali's phone (ntfy app, topic below) the moment someone books,
    * even if they never send the email (Ali, 2026-12-11: bookings were missed).
