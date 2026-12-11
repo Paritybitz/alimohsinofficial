@@ -4,7 +4,7 @@ import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Career, Contact, Content, Life, Work, Writing } from './Chapters'
+import { About, Career, Contact, Content, Life, Resources, Work, Writing } from './Chapters'
 import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -13,7 +13,7 @@ import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const QUIET =
-  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .posts, .contact__text, .booking, .colophon'
+  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .posts, .tool__text, .contact__text, .booking, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,
@@ -79,9 +79,27 @@ export function Site() {
       engine.drop(r.left + r.width * 0.5, r.bottom - r.height * 0.04, { count: small ? 11 : 14, radius: small ? 0.022 : 0.03, ink: 0.9, interval: 0.09 })
     }, 2400)
 
+    // A link to a section (alimohsin.com/#resources, or /resources which redirects here) opens on it.
+    // It tries again while images and fonts settle, and stops once the visitor scrolls.
+    const hash = window.location.hash.slice(1)
+    const jumps: number[] = []
+    const stopJumps = () => jumps.forEach((id) => window.clearTimeout(id))
+    if (hash && hash !== 'top' && document.getElementById(hash)) {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+      const jumpTo = () => {
+        const el = document.getElementById(hash)
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scroll.current - 16, behavior: 'instant' as ScrollBehavior })
+      }
+      for (const ms of [60, 400, 1200, 2600]) jumps.push(window.setTimeout(jumpTo, ms))
+      window.addEventListener('wheel', stopJumps, { once: true, passive: true })
+      window.addEventListener('touchstart', stopJumps, { once: true, passive: true })
+      window.addEventListener('keydown', stopJumps, { once: true })
+    }
+
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(intro)
+      stopJumps()
       window.removeEventListener('themechange', onTheme)
       scroll.destroy()
       detachEngine()
@@ -110,6 +128,7 @@ export function Site() {
         <main>
           <Hero onSelectedWork={() => navigate('work')} />
           <About />
+          <Resources />
           <Career />
           <Work />
           <Content onWatch={(title, video) => setWatching({ title, video })} />

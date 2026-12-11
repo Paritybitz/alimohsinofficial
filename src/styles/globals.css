@@ -1,8 +1,10 @@
 /* ─── Tokens ──────────────────────────────────────────────── */
 
 /* "Cut nib" brand look: ink on paper, plus ONE red (Ali, 2026-12-09, mood
-   board 2, option C). Red is used big and rarely: one word or one flat field
-   per view, never links, icons or borders. Same red in both themes.
+   board 2, option C). Ali asked for more red on 2026-12-10: chapter numerals,
+   the Urdu name, the Resources nav link, the calendar ring, link underlines on
+   hover, one red phrase per block. Still one red, no other colours, same red
+   in both themes.
    Dark is the same paper at night: sumi-black paper, pale ink. */
 :root {
   --red: #c8231e;
@@ -234,7 +236,7 @@ html:not(.gl) .ink-enso {
 }
 
 .link:hover {
-  border-color: currentColor;
+  border-color: var(--red);
 }
 
 /* ─── Header ──────────────────────────────────────────────── */
@@ -304,6 +306,11 @@ html:not(.gl) .ink-enso {
   line-height: 1;
   color: var(--ink);
   transition: opacity 260ms var(--ease);
+}
+
+/* Resources: the one nav link in red, so visitors find it (Ali, 2026-12-10). */
+.bar__link--red {
+  color: var(--red);
 }
 
 .bar__link::after {
@@ -436,7 +443,8 @@ html:not(.gl) .ink-enso {
   width: 25%;
   height: auto;
   margin-left: 0.4%;
-  color: var(--ink);
+  /* The Urdu name signs the page in red, like a seal (2026-12-10). */
+  color: var(--red);
   /* Urdu is written right to left */
   -webkit-mask: linear-gradient(270deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
   mask: linear-gradient(270deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
@@ -627,12 +635,13 @@ html:not(.gl) .ink-enso {
   padding-top: 0.35rem;
 }
 
+/* Chapter numerals in red, like the seal on a print (2026-12-10). */
 .head__mark {
   font-family: var(--font-mincho);
   font-weight: 500;
   font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
   line-height: 1;
-  color: var(--ink);
+  color: var(--red);
 }
 
 .head__label {
@@ -693,6 +702,109 @@ html:not(.gl) .ink-enso {
 /* The one red word on this view (brand red, 2026-12-09). */
 .about__red {
   color: var(--red);
+}
+
+/* ─── 資 Resources ───────────────────────────────────────── */
+
+.tools {
+  display: grid;
+  gap: clamp(4rem, 10vh, 7rem);
+}
+
+.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.tool__kicker {
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tool__name {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.3rem, 1.4rem + 2.4vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.tool__line {
+  margin-top: 0.65rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1rem + 0.9vw, 1.85rem);
+  line-height: 1.15;
+}
+
+.tool__body {
+  max-width: 32em;
+  margin-top: 1.2rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* Each point opens on a red ring, the same mark as in the widget. */
+.tool__points {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.tool__points li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.tool__points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.22em;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1.5px solid var(--red);
+  border-radius: 50%;
+}
+
+.tool__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.9rem;
+}
+
+/* The download is the one red call to action. */
+.tool__links .link:first-child {
+  color: var(--red);
+  border-color: rgb(200 35 30 / 0.4);
+}
+
+.tool__needs {
+  max-width: 34em;
+  margin-top: 1.2rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.tool__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* At night the widget is as dark as the paper: a faint paper edge keeps its shape. */
+:root[data-theme='dark'] .tool__media img {
+  filter: drop-shadow(0 0 0.5px rgb(243 240 230 / 0.35));
 }
 
 /* Contact opens on one flat red field, full width, paper letters on it.
@@ -1390,7 +1502,7 @@ html:not(.gl) .ink-enso {
   width: 92%;
   height: 92%;
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--red);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-dasharray: 130;
@@ -1911,6 +2023,11 @@ html:not(.gl) .ink-enso {
 @media (max-width: 40rem) {
   .bar {
     gap: 0.75rem;
+  }
+
+  .tool {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
   }
 
   .bar__home {

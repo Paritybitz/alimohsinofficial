@@ -184,6 +184,38 @@ export const booking = {
 /* ── Sections ──────────────────────────────────────────────── */
 
 export const sections = {
+  resources: {
+    label: 'Resources',
+    title: 'Free tools.',
+    intro: 'Things I built for you to use. Free and open source.',
+    /** Newest first. Short link: alimohsin.com/resources */
+    items: [
+      {
+        name: 'Claude List',
+        kicker: 'Free · Mac widget · Open source',
+        line: 'Everything that needs you, in one list.',
+        /** The words of the line set in the brand red. */
+        redWord: 'one list',
+        body: 'Your own Claude checks your Gmail, Slack, Calendar and other connected apps, and puts only what needs you on your Mac desktop.',
+        points: [
+          'One glance instead of opening every app.',
+          'Read-only checks. Your list stays on your Mac.',
+          'Runs on your own Claude account. No new sign-up.',
+        ],
+        needs: 'Needs macOS 14 or newer, a paid Claude plan and Claude Code. Not made by or affiliated with Anthropic.',
+        links: [
+          { label: 'Download for Mac', href: 'https://github.com/Paritybitz/claude-list/raw/main/Claude-List.dmg', icon: '↓' },
+          { label: 'Code on GitHub', href: 'https://github.com/Paritybitz/claude-list', icon: '↗' },
+        ],
+        image: {
+          src: '/images/resources/claude-list.webp',
+          alt: 'The Claude List widget: four tasks that need you, with a red count',
+          width: 808,
+          height: 420,
+        },
+      },
+    ],
+  },
   work: {
     label: 'Projects',
     title: 'Selected work',
@@ -401,7 +433,10 @@ export const sections = {
   } as { label: string; title: string; posts: BlogPost[] },
 }
 
-export type SectionId = 'work' | 'content' | 'career' | 'blog'
+export type SectionId = 'resources' | 'work' | 'content' | 'career' | 'blog'
 
-/** Navigation order. */
-export const sectionOrder: SectionId[] = ['career', 'work', 'content', 'blog']
+/** Navigation order. Resources first and in red, so it is easy to find (Ali, 2026-12-10). */
+export const sectionOrder: SectionId[] = ['resources', 'career', 'work', 'content', 'blog']
+
+/** Nav links set in the brand red. */
+export const navRed: SectionId[] = ['resources']

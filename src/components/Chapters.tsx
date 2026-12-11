@@ -44,7 +44,7 @@ export function About() {
   )
 }
 
-/** Paints one word of a line in the brand red (one red word per view). */
+/** Paints one word (or phrase) of a line in the brand red. */
 function RedWord({ text, word }: { text: string; word?: string }) {
   const at = word ? text.indexOf(word) : -1
   if (!word || at < 0) return <>{text}</>
@@ -54,6 +54,48 @@ function RedWord({ text, word }: { text: string; word?: string }) {
       <span className="about__red">{word}</span>
       {text.slice(at + word.length)}
     </>
+  )
+}
+
+/* ── 資 Resources ──────────────────────────────────────────── */
+
+export function Resources() {
+  const { title, intro, items } = sections.resources
+  return (
+    <section className="chapter resources" id="resources" aria-labelledby="resources-title">
+      <SectionHead mark="資" markLabel="shi, resources" label="Resources" title={title} intro={intro} titleId="resources-title" />
+      <ul className="tools">
+        {items.map((r) => (
+          <li key={r.name} className="tool">
+            <div className="tool__text">
+              <p className="tool__kicker">{r.kicker}</p>
+              <h3 className="tool__name">{r.name}</h3>
+              <p className="tool__line">
+                <RedWord text={r.line} word={r.redWord} />
+              </p>
+              <p className="tool__body">{r.body}</p>
+              <ul className="tool__points">
+                {r.points.map((pt) => (
+                  <li key={pt}>{pt}</li>
+                ))}
+              </ul>
+              <p className="tool__links">
+                {r.links.map((l) => (
+                  <a key={l.href} className="link" href={l.href} {...external}>
+                    {l.label}
+                    <span aria-hidden="true"> {l.icon}</span>
+                  </a>
+                ))}
+              </p>
+              <p className="tool__needs">{r.needs}</p>
+            </div>
+            <figure className="tool__media">
+              <img src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} loading="lazy" decoding="async" />
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { sectionOrder, sections, type SectionId } from '../data/portfolio'
+import { navRed, sectionOrder, sections, type SectionId } from '../data/portfolio'
 import { Wordmark } from './Ink'
 import { ThemeToggle } from './ThemeToggle'
 
@@ -31,7 +31,7 @@ export const Header = forwardRef<HTMLElement, HeaderProps>(function Header({ onN
           {sectionOrder.map((id) => (
             <li key={id}>
               <a
-                className="bar__link"
+                className={navRed.includes(id) ? 'bar__link bar__link--red' : 'bar__link'}
                 href={`#${id}`}
                 onClick={(e) => {
                   e.preventDefault()
