@@ -254,6 +254,7 @@ export const sections = {
         title: 'Prompting Claude like a software engineer',
         views: '15.7K',
         cover: '/images/reels/DgIXqGLx2K3.webp',
+        loop: '/videos/reel-DgIXqGLx2K3.mp4',
         href: 'https://www.instagram.com/reel/DgIXqGLx2K3/',
       },
       {
@@ -267,6 +268,7 @@ export const sections = {
         title: 'Warming up for 2027',
         views: '2,351',
         cover: '/images/reels/DgabW0QxEdW.webp',
+        loop: '/videos/reel-DgabW0QxEdW.mp4',
         href: 'https://www.instagram.com/reel/DgabW0QxEdW/',
       },
     ] satisfies Reel[],
