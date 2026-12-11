@@ -1,10 +1,10 @@
-import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
+import { about, booking, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { readingTime } from '../lib/reading'
 import { Booking } from './Booking'
+import { Cta, Jump } from './Cta'
 import { InkImage } from './Ink'
 import { MaybeLink } from './links'
-import { Prints } from './Prints'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
 
@@ -15,12 +15,12 @@ const formatDate = (value: string, month: 'long' | 'short' = 'short') =>
     new Date(value.includes('T') ? value : `${value}T12:00:00`),
   )
 
-/* ── 序 About ──────────────────────────────────────────────── */
+/* ── 序 Services: what a business can hire Ali for ─────────── */
 
 export function About() {
   return (
-    <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead mark="序" markLabel="jo, prelude" label="About" title="Hello." titleId="about-title" />
+    <section className="chapter about" id="services" aria-labelledby="services-title">
+      <SectionHead mark="序" markLabel="jo, prelude" label="Services" title="What I build for you." titleId="services-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover>
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
@@ -29,23 +29,41 @@ export function About() {
           <p className="about__lead">
             <RedWord text={about.lead} word={about.redWord} />
           </p>
-          <ul className="pillars">
-            {about.pillars.map((p) => (
-              <li key={p.title} className="pillar">
-                <h3 className="pillar__title">{p.title}</h3>
-                <p className="pillar__text">{p.text}</p>
+          <ol className="services">
+            {about.services.map((sv, i) => (
+              <li key={sv.title} className="service">
+                <span className="service__index">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="service__title">{sv.title}</h3>
+                  <p className="service__text">{sv.text}</p>
+                  <p className="service__proof">{sv.proof}</p>
+                  <Jump to={sv.jump.to} className="service__jump">
+                    {sv.jump.label}
+                  </Jump>
+                </div>
               </li>
             ))}
-          </ul>
+          </ol>
           <p className="about__facts">{about.facts}</p>
+          <Next line="Have a job you want off your plate?" />
         </div>
       </div>
     </section>
   )
 }
 
+/** A call to action between sections: one line, then the red link. */
+function Next({ line }: { line: string }) {
+  return (
+    <div className="next">
+      <p className="next__line">{line}</p>
+      <Cta>Book a free 15-minute call</Cta>
+    </div>
+  )
+}
+
 /** Paints one word (or phrase) of a line in the brand red. */
-function RedWord({ text, word }: { text: string; word?: string }) {
+export function RedWord({ text, word }: { text: string; word?: string }) {
   const at = word ? text.indexOf(word) : -1
   if (!word || at < 0) return <>{text}</>
   return (
@@ -102,10 +120,10 @@ export function Resources() {
 /* ── 一 Work ───────────────────────────────────────────────── */
 
 export function Work() {
-  const { title, items } = sections.work
+  const { title, intro, items } = sections.work
   return (
     <section className="chapter" id="work" aria-labelledby="work-title">
-      <SectionHead mark="二" markLabel="ni, two" label="Projects" title={title} titleId="work-title" />
+      <SectionHead mark="一" markLabel="ichi, one" label="Work" title={title} intro={intro} titleId="work-title" />
       <ol className="works">
         {items.map((p, i) => (
           <li key={p.name} className={`work ${i % 2 ? 'work--flip' : ''}`}>
@@ -145,6 +163,7 @@ export function Work() {
           More on GitHub<span aria-hidden="true"> ↗</span>
         </MaybeLink>
       </p>
+      <Next line="Want something like this for your business?" />
     </section>
   )
 }
@@ -155,7 +174,7 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
   const { title, stats, reels, brands, asOf } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead mark="三" markLabel="san, three" label="Content" title={title} titleId="content-title" />
+      <SectionHead mark="二" markLabel="ni, two" label="Videos" title={title} titleId="content-title" />
 
       <dl className="stats">
         {stats.map((s) => (
@@ -210,27 +229,7 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
         </ul>
       </div>
       <p className="stats__note">Numbers as of {formatDate(asOf, 'long')}.</p>
-    </section>
-  )
-}
-
-/* ── 四 Off the clock: prints of Ali, then his landscapes ───── */
-
-export function Life() {
-  const { title, line, photos } = sections.photography
-  return (
-    <section className="chapter" id="photography" aria-labelledby="life-title">
-      <SectionHead mark="四" markLabel="yon, four" label="Life" title="Off the clock." titleId="life-title" />
-      <Prints photos={about.life} />
-      <h3 className="gallery__title">{title}</h3>
-      <p className="gallery__line">{line}</p>
-      <ul className="gallery">
-        {photos.map((p, i) => (
-          <li key={p.src} className="gallery__item" data-ink-hover>
-            <InkImage src={p.src} alt={p.alt} width={900} height={1600} className="gallery__img" options={{ tone: 'color', gentle: false, seed: 0.11 + i * 0.13 }} />
-          </li>
-        ))}
-      </ul>
+      <Next line="Need a video that shows your product working?" />
     </section>
   )
 }
@@ -241,7 +240,7 @@ export function Career() {
   const { title, roles, resume } = sections.career
   return (
     <section className="chapter" id="career" aria-labelledby="career-title">
-      <SectionHead mark="一" markLabel="ichi, one" label="Career" title={title} titleId="career-title" />
+      <SectionHead mark="三" markLabel="san, three" label="Career" title={title} titleId="career-title" />
       <ol className="roles">
         {roles.map((r) => (
           <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
@@ -269,64 +268,67 @@ export function Career() {
   )
 }
 
-/* ── 四 Writing ────────────────────────────────────────────── */
+/* ── Writing: a short list in the footer (moved there 2026-12-11) ── */
 
 const toDate = (value: string) => new Date(value.includes('T') ? value : `${value}T12:00:00`)
 
-export function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
+function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
   const { title, posts } = sections.blog
   const sorted = [...posts].sort((a, b) => toDate(b.date).getTime() - toDate(a.date).getTime())
+  if (sorted.length === 0) return null
   return (
-    <section className="chapter" id="blog" aria-labelledby="blog-title">
-      <SectionHead mark="五" markLabel="go, five" label="Blog" title={title} titleId="blog-title" />
-      {sorted.length === 0 ? (
-        <p className="posts__empty">The first post is on its way.</p>
-      ) : (
-        <ul className="posts">
-          {sorted.map((post) => (
-            <li key={post.title} className="post-row">
-              <time className="post-row__date" dateTime={post.date}>
-                {formatDate(post.date)}
-              </time>
-              <div>
-                <h3 className="post-row__title">
-                  <button type="button" className="post-row__open" aria-haspopup="dialog" onClick={() => onRead(post)}>
-                    {post.title}
-                  </button>
-                </h3>
-                <p className="post-row__summary">{post.summary}</p>
-                <p className="post-row__meta">{readingTime(post.body)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <div className="notes" id="blog">
+      <p className="notes__label">{title}</p>
+      <ul className="notes__list">
+        {sorted.map((post) => (
+          <li key={post.title}>
+            <button type="button" className="notes__open" aria-haspopup="dialog" onClick={() => onRead(post)}>
+              {post.title}
+            </button>
+            <span className="notes__meta">
+              {formatDate(post.date)} · {readingTime(post.body)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 /* ── 結 Contact ────────────────────────────────────────────── */
 
-export function Contact({ onTop }: { onTop: () => void }) {
+export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: BlogPost) => void }) {
   const email = socialLinks.email.href
   return (
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
       <SectionHead mark="結" markLabel="musubi, the knot at the end" label="Contact" title="Let’s work together." titleId="contact-title" />
       <div className="contact__main">
-        <Booking />
-        <figure className="contact__photo" data-ink-hover>
-          <InkImage
-            src="/images/about/bridge.webp"
-            alt="Ali walking across the Brooklyn Bridge at night"
-            width={1050}
-            height={1400}
-            options={{ tone: 'color' }}
-          />
-        </figure>
+        <div className="contact__book" id="book">
+          <Booking />
+        </div>
+        <div className="contact__side">
+          <div className="call">
+            <p className="call__label">On the call</p>
+            <ol className="call__steps">
+              {booking.steps.map((st) => (
+                <li key={st}>{st}</li>
+              ))}
+            </ol>
+          </div>
+          <figure className="contact__photo" data-ink-hover>
+            <InkImage
+              src="/images/about/bridge.webp"
+              alt="Ali walking across the Brooklyn Bridge at night"
+              width={1050}
+              height={1400}
+              options={{ tone: 'color' }}
+            />
+          </figure>
+        </div>
       </div>
       {/* Email and accounts, smaller, under the calendar (Ali, 2026-12-05). */}
       <div className="contact__text">
-        <p className="contact__line">Or write to me. Products, AI tools, or a video for your brand.</p>
+        <p className="contact__line">Rather write? An AI tool, an app, or a video for your product.</p>
         <a className="contact__email" href={resolveHref('email', email)} {...external}>
           {email}
         </a>
@@ -341,6 +343,7 @@ export function Contact({ onTop }: { onTop: () => void }) {
           ))}
         </ul>
       </div>
+      <Writing onRead={onRead} />
       <div className="colophon">
         <p>© 2026 Ali Mohsin. Ink on paper, drawn live in WebGL.</p>
         <button type="button" className="link" onClick={onTop}>

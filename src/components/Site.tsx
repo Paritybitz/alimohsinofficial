@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BlogPost, ContentVideo, SectionId } from '../data/portfolio'
+import type { BlogPost, ContentVideo } from '../data/portfolio'
 import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
+import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Career, Contact, Content, Life, Resources, Work, Writing } from './Chapters'
+import { About, Career, Contact, Content, Resources, Work } from './Chapters'
 import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -13,7 +14,7 @@ import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const QUIET =
-  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .posts, .tool__text, .contact__text, .booking, .colophon'
+  '.hero__block, .bar, .head__main, .about__lead, .services, .about__facts, .next, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,
@@ -88,7 +89,7 @@ export function Site() {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
       const jumpTo = () => {
         const el = document.getElementById(hash)
-        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scroll.current - 16, behavior: 'instant' as ScrollBehavior })
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scroll.current - (hash === 'book' ? 96 : 16), behavior: 'instant' as ScrollBehavior })
       }
       for (const ms of [60, 400, 1200, 2600]) jumps.push(window.setTimeout(jumpTo, ms))
       window.addEventListener('wheel', stopJumps, { once: true, passive: true })
@@ -108,34 +109,38 @@ export function Site() {
     }
   }, [])
 
-  const navigate = useCallback((id: SectionId | 'top') => {
+  const navigate = useCallback((id: string) => {
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       return
     }
     const el = document.getElementById(id)
-    if (el && scrollRef.current) scrollRef.current.scrollToElement(el, 16)
+    // The calendar sits under a tall red title: land on the calendar itself.
+    if (el && scrollRef.current) scrollRef.current.scrollToElement(el, id === 'book' ? 96 : 16)
   }, [])
+
+  useEffect(() => {
+    setJump(navigate)
+    return () => setJump(null)
+  }, [navigate])
 
   return (
     <>
       <canvas ref={canvasRef} className="ink-canvas" aria-hidden="true" />
-      <a className="skip" href="#work" onClick={(e) => { e.preventDefault(); navigate('work') }}>
-        Skip to the work
+      <a className="skip" href="#book" onClick={(e) => { e.preventDefault(); navigate('book') }}>
+        Skip to booking a call
       </a>
-      <Header ref={headerRef} onNavigate={navigate} />
+      <Header ref={headerRef} />
       <div ref={contentRef} className="scroller">
         <main>
-          <Hero onSelectedWork={() => navigate('work')} />
+          <Hero />
           <About />
-          <Resources />
-          <Career />
           <Work />
           <Content onWatch={(title, video) => setWatching({ title, video })} />
-          <Life />
-          <Writing onRead={setReading} />
+          <Career />
+          <Resources />
         </main>
-        <Contact onTop={() => navigate('top')} />
+        <Contact onTop={() => navigate('top')} onRead={setReading} />
       </div>
 
       <VideoViewer title={watching?.title ?? ''} video={watching?.video ?? null} onClose={() => setWatching(null)} />

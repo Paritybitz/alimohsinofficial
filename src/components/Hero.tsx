@@ -1,9 +1,12 @@
 import type { CSSProperties, PointerEvent } from 'react'
-import { about, identity, socialLinks, socialOrder } from '../data/portfolio'
+import { about, identity, offer, socialLinks, socialOrder } from '../data/portfolio'
 import { getEngine } from '../gl/store'
-import { socialHref } from '../lib/links'
+import { resolveHref, socialHref } from '../lib/links'
 import { MaybeLink } from './links'
 import { SocialIcon } from './SocialIcons'
+import { RedWord } from './Chapters'
+import { Cta } from './Cta'
+import { goTo } from '../lib/nav'
 import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
 
 /**
@@ -37,7 +40,7 @@ function bloom(e: PointerEvent<HTMLElement>, i: number) {
   engine.swirl(x, y, { radius: r.width * 0.9, strength: 11, duration: 2.2, dir: i % 2 ? -1 : 1 })
 }
 
-export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
+export function Hero() {
   return (
     <section className="hero" id="top" aria-label="Introduction">
       <InkImage
@@ -71,6 +74,25 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <UrduName className="hero__urdu" />
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
+        {/* The offer: what a business gets, one way to act on it, and the
+            numbers that make it believable (leads redesign, 2026-12-11). */}
+        <div className="offer">
+          <p className="offer__headline">
+            <RedWord text={offer.headline} word={offer.redWord} />
+          </p>
+          <p className="offer__line">{offer.line}</p>
+          <p className="offer__act">
+            <Cta>{offer.cta}</Cta>
+            <a className="offer__alt" href={resolveHref('email', socialLinks.email.href)} target="_blank" rel="noopener noreferrer">
+              {offer.ctaAlt}
+            </a>
+          </p>
+          <ul className="offer__proof" aria-label="Proof">
+            {offer.proof.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
       </div>
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,
@@ -98,12 +120,19 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
-        Selected work
+      <a
+        className="cue hero__cue"
+        href="#services"
+        onClick={(e) => {
+          e.preventDefault()
+          goTo('services')
+        }}
+      >
+        What I build
         <span className="cue__arrow" aria-hidden="true">
           ↓
         </span>
-      </button>
+      </a>
     </section>
   )
 }

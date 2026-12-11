@@ -101,6 +101,25 @@ export const identity = {
   metaDescription: 'Ali Mohsin builds AI products that do real work, and makes the videos that explain them.',
 }
 
+/* ── The offer (landing page) ──────────────────────────────── */
+
+/**
+ * What a business reads first, under the name (leads redesign, 2026-12-11:
+ * Ali, "redesign my website so that it gets the most amount of leads").
+ * One offer, one call to action, three true numbers. Every number here is
+ * also on the page further down.
+ */
+export const offer = {
+  headline: 'AI tools that do the busywork for your business.',
+  /** The words of the headline set in the brand red. */
+  redWord: 'busywork',
+  line: 'I build agents, automations and apps. I also make short videos that show your product working.',
+  cta: 'Book a free 15-minute call',
+  /** Second, quieter way in. */
+  ctaAlt: 'or email me',
+  proof: ['AI platform for 20 Federal Reserve auditors', '15.7K views on one reel', 'Paid creator for Polar'],
+}
+
 /* ── About ─────────────────────────────────────────────────── */
 
 export const about = {
@@ -113,21 +132,33 @@ export const about = {
   lead: 'I build AI that does real work, and I make people want to use it.',
   /** The one word of the lead set in the brand red. */
   redWord: 'real',
-  pillars: [
-    { title: 'Ship', text: 'AI tools built for real teams, from federal auditors to my own studio.' },
-    { title: 'Fast', text: 'From a ten-minute pitch to a working demo in one week.' },
-    { title: 'Reach', text: '15.7K views on one video. Paid creator for an AI startup.' },
+  /**
+   * What a business can hire Ali for (leads redesign, 2026-12-11). Each one
+   * ends on proof that is already true and on the page. `jump` scrolls to it.
+   */
+  services: [
+    {
+      title: 'AI agents and automations',
+      text: 'An AI that takes a repeat job off your team: research, content, covering shifts.',
+      proof: 'An AI research platform for 20 Federal Reserve auditors. A content system for 500+ employees, 60% less overhead.',
+      jump: { label: 'See the career', to: 'career' as SectionId },
+    },
+    {
+      title: 'Apps and websites',
+      text: 'Sites and apps your customers and staff use: sign-ups, bookings, dashboards.',
+      proof: 'Street2Elite went from a halftime pitch to a working demo in one week.',
+      jump: { label: 'See the work', to: 'work' as SectionId },
+    },
+    {
+      title: 'Short videos',
+      text: 'Short videos that show your product doing its job, in my own style.',
+      proof: 'Paid creator for Polar. 15.7K views on my best reel.',
+      jump: { label: 'See the videos', to: 'content' as SectionId },
+    },
   ],
-  facts: 'Washington, DC · George Mason ’26 · Deloitte, January 2027',
+  facts: 'Washington, DC · B.S. Applied Computer Science, George Mason ’26',
   /** On the landing page, under the name (Ali's pick, 2026-12-02). */
   studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
-  /** Off the clock: Ali's own picks from his 👤 Instagram highlight. */
-  life: [
-    { src: '/images/about/life-work.webp', alt: 'Ali in a suit', width: 750, height: 1332 },
-    { src: '/images/about/life-build.webp', alt: 'Ali at a laptop with a friend', width: 750, height: 1332 },
-    { src: '/images/about/life-store.webp', alt: 'Ali in a navy sweater and glasses', width: 750, height: 1332 },
-    { src: '/images/about/life-style.webp', alt: 'Ali in a store', width: 750, height: 1332 },
-  ],
 }
 
 /* ── Social links ──────────────────────────────────────────── */
@@ -169,7 +200,13 @@ export const booking = {
   price: 'Free',
   timezone: 'America/New_York',
   timezoneLabel: 'Eastern Time',
-  line: 'Your product, your brand, or a video. Fifteen minutes to see if we fit.',
+  line: 'Your product, your process, or a video. Fifteen minutes to see if we fit.',
+  /** What the visitor gets from the call, shown beside the calendar (leads redesign, 2026-12-11). */
+  steps: [
+    'You tell me the job you want done.',
+    'I tell you if I can build it, and how.',
+    'Free, 15 minutes, no sales deck.',
+  ],
   days: [1, 2, 3, 4, 5],
   start: '10:00',
   end: '17:00',
@@ -223,27 +260,26 @@ export const sections = {
     ],
   },
   work: {
-    label: 'Projects',
+    label: 'Work',
     title: 'Selected work',
+    intro: 'Real builds, with the numbers.',
     items: [
       {
-        name: 'AI Video Editor',
-        year: '2026',
-        line: 'Raw phone takes in, finished reels out. My whole edit runs on it.',
+        name: 'Street2Elite',
+        year: '2025',
+        line: 'For a youth football academy: sign-ups, approvals and bookings in one place.',
         metrics: [
-          { value: '11×', label: 'faster than real time' },
-          { value: '3', label: 'quality checks before export' },
-          { value: '46', label: 'rules learned from my notes' },
+          { value: '1 week', label: 'from a halftime pitch to a demo' },
+          { value: '2', label: 'dashboards: parents and staff' },
         ],
-        tags: ['Claude Code', 'Python', 'FFmpeg'],
-        links: [],
+        tags: ['Next.js', 'Supabase'],
+        links: [{ label: 'Code', href: 'https://github.com/Paritybitz/street2elite' }],
         image: {
-          src: '/images/work/ai-video-editor.webp',
-          alt: 'Ali at his filming setup: camera rig, monitors and a table',
-          width: 1320,
-          height: 868,
+          src: '/images/work/street2elite.webp',
+          alt: 'The Street2Elite landing page',
+          width: 1800,
+          height: 1125,
         },
-        tone: 'color',
       },
       {
         name: 'HackFax × PatriotHacks',
@@ -263,21 +299,23 @@ export const sections = {
         },
       },
       {
-        name: 'Street2Elite',
-        year: '2025',
-        line: 'Runs a youth football academy: sign-ups, approvals and bookings in one place.',
+        name: 'AI Video Editor',
+        year: '2026',
+        line: 'Raw phone takes in, finished reels out. My whole edit runs on it.',
         metrics: [
-          { value: '1 week', label: 'from a halftime pitch to a demo' },
-          { value: '2', label: 'dashboards: parents and staff' },
+          { value: '11×', label: 'faster than real time' },
+          { value: '3', label: 'quality checks before export' },
+          { value: '46', label: 'rules learned from my notes' },
         ],
-        tags: ['Next.js', 'Supabase'],
-        links: [{ label: 'Code', href: 'https://github.com/Paritybitz/street2elite' }],
+        tags: ['Claude Code', 'Python', 'FFmpeg'],
+        links: [],
         image: {
-          src: '/images/work/street2elite.webp',
-          alt: 'The Street2Elite landing page',
-          width: 1800,
-          height: 1125,
+          src: '/images/work/ai-video-editor.webp',
+          alt: 'Ali at his filming setup: camera rig, monitors and a table',
+          width: 1320,
+          height: 868,
         },
+        tone: 'color',
       },
       {
         name: 'QuickVault',
@@ -300,12 +338,11 @@ export const sections = {
   },
 
   content: {
-    label: 'Content',
-    title: 'Short videos',
+    label: 'Videos',
+    title: 'Videos people watch.',
     asOf: '2026-12-02',
     stats: [
       { value: '15.7K', label: 'views, best reel' },
-      { value: '1,950', label: 'Instagram followers' },
       { value: '13.9K', label: 'TikTok likes' },
     ],
     reels: [
@@ -352,22 +389,6 @@ export const sections = {
     ] satisfies Brand[],
   },
 
-  photography: {
-    label: 'Photography',
-    title: 'Photography',
-    line: 'Shot on my phone, wherever I end up.',
-    photos: [
-      { src: '/images/photography/p1.webp', alt: 'A river runs through a green mountain valley under snow peaks' },
-      { src: '/images/photography/p5.webp', alt: 'Sun breaking over a mountain ridge above a stream' },
-      { src: '/images/photography/p11.webp', alt: 'A lighthouse at sunset over calm water' },
-      { src: '/images/photography/p15.webp', alt: 'Rock peaks above a wide valley' },
-      { src: '/images/photography/p3.webp', alt: 'White water over rocks in a mountain river' },
-      { src: '/images/photography/p12.webp', alt: 'The sun touching the sea at dusk' },
-      { src: '/images/photography/p17.webp', alt: 'Snow fields and evergreens under a winter sky' },
-      { src: '/images/photography/p18.webp', alt: 'The Washington Monument after snow' },
-    ],
-  },
-
   career: {
     label: 'Career',
     title: 'Career',
@@ -406,11 +427,6 @@ export const sections = {
         title: 'B.S. Applied Computer Science',
         organisation: 'George Mason University',
       },
-      {
-        period: 'Since 2021',
-        title: 'Referee',
-        organisation: 'U.S. Soccer',
-      },
     ] satisfies CareerRole[],
     resume: { src: '/images/resume.webp' },
   },
@@ -439,10 +455,20 @@ export const sections = {
   } as { label: string; title: string; posts: BlogPost[] },
 }
 
-export type SectionId = 'resources' | 'work' | 'content' | 'career' | 'blog'
+export type SectionId = 'services' | 'resources' | 'work' | 'content' | 'career' | 'blog'
 
-/** Navigation order. Resources first and in red, so it is easy to find (Ali, 2026-12-10). */
-export const sectionOrder: SectionId[] = ['resources', 'career', 'work', 'content', 'blog']
+/**
+ * The header (leads redesign, 2026-12-11): what a business needs, in the
+ * order it decides, then one red call to action that is always on screen.
+ * Resources stays in the nav, so it is still easy to find (Ali, 2026-12-10);
+ * alimohsin.com/resources still jumps to it.
+ */
+export const nav: { id: SectionId; label: string; phone?: boolean }[] = [
+  { id: 'services', label: 'Services', phone: false },
+  { id: 'work', label: 'Work' },
+  { id: 'content', label: 'Videos' },
+  { id: 'resources', label: 'Resources' },
+]
 
-/** Nav links set in the brand red. */
-export const navRed: SectionId[] = ['resources']
+/** The one call to action. `book` is the calendar in the contact section. */
+export const navCta = { id: 'book', label: 'Book a call' } as const

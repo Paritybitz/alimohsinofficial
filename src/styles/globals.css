@@ -308,9 +308,14 @@ html:not(.gl) .ink-enso {
   transition: opacity 260ms var(--ease);
 }
 
-/* Resources: the one nav link in red, so visitors find it (Ali, 2026-12-10). */
+/* "Book a call": the one nav link in red, always on screen, its line always
+   drawn (leads redesign, 2026-12-11). */
 .bar__link--red {
   color: var(--red);
+}
+
+.bar__link--red::after {
+  transform: none;
 }
 
 .bar__link::after {
@@ -412,7 +417,8 @@ html:not(.gl) .ink-enso {
 
 .hero__block {
   position: absolute;
-  top: 30.4svh;
+  /* Higher than the design's 30.4svh, to make room for the offer under the name. */
+  top: 19svh;
   right: calc(var(--inset) + 2.55rem);
   width: min(37.4vw, 34rem);
 }
@@ -678,7 +684,8 @@ html:not(.gl) .ink-enso {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: end;
+  /* Face and first line side by side, the services run on below (2026-12-11). */
+  align-items: start;
 }
 
 .about__portrait {
@@ -694,7 +701,7 @@ html:not(.gl) .ink-enso {
 
 .about__lead {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.4rem);
+  font-size: clamp(1.85rem, 1.15rem + 2vw, 2.75rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
 }
@@ -823,30 +830,6 @@ html:not(.gl) .ink-enso {
 
 .contact .head__label {
   color: rgb(243 240 230 / 0.72);
-}
-
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.75rem;
-  margin-top: clamp(2.25rem, 5vh, 3.5rem);
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.pillar__title {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.pillar__text {
-  margin-top: 0.6rem;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--ink-2);
 }
 
 .about__facts {
@@ -1098,108 +1081,6 @@ html:not(.gl) .ink-enso {
   font-size: 0.8125rem;
 }
 
-/* ─── 四 Off the clock: prints on the water ───────────────── */
-
-.prints {
-  position: relative;
-  height: clamp(30rem, 66vh, 40rem);
-}
-
-.print {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: clamp(9.5rem, 19vw, 15.5rem);
-  aspect-ratio: 9 / 16;
-  padding: 0;
-  border-radius: 2px;
-  /* A soft shadow on the water, deeper as the print lifts. The picture
-     itself is drawn in WebGL behind this box. */
-  box-shadow:
-    0 calc(10px + 26px * var(--lift, 0)) calc(24px + 30px * var(--lift, 0)) -14px rgb(0 0 0 / calc(0.28 + 0.2 * var(--lift, 0))),
-    0 1px 2px rgb(0 0 0 / 0.12);
-  cursor: zoom-in;
-  will-change: transform;
-}
-
-.print:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 6px;
-}
-
-.print__img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.gallery__title {
-  margin-top: clamp(5rem, 12vh, 7.5rem);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(1.8rem, 1.3rem + 1.5vw, 2.6rem);
-  line-height: 1;
-}
-
-.gallery__line {
-  margin-top: 0.6rem;
-  margin-bottom: clamp(2rem, 5vh, 3rem);
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  color: var(--ink-2);
-}
-
-/* Full-size view */
-.lightbox .dialog__inner {
-  display: grid;
-  place-items: center;
-  padding:
-    max(4rem, calc(env(safe-area-inset-top) + 3.25rem))
-    var(--gutter)
-    max(2rem, env(safe-area-inset-bottom));
-}
-
-.lightbox__figure img {
-  /* The brand grade, as close as CSS gets to the WebGL one */
-  filter: saturate(0.84) sepia(0.06) contrast(0.97);
-  max-width: 100%;
-  max-height: calc(100dvh - 9rem);
-  width: auto;
-  border: 10px solid #faf8f2;
-  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.45);
-}
-
-.lightbox__caption {
-  margin-top: 0.9rem;
-  text-align: center;
-  font-size: 0.8125rem;
-  color: var(--ink-3);
-}
-
-/* ─── 五 Photography ──────────────────────────────────────── */
-
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.75rem, 1.6vw, 1.5rem);
-}
-
-/* A staggered strip, like a hanging scroll unrolled */
-.gallery__item {
-  aspect-ratio: 9 / 16;
-}
-
-.gallery__item:nth-child(4n + 2),
-.gallery__item:nth-child(4n + 4) {
-  transform: translateY(clamp(1.5rem, 5vw, 4.5rem));
-}
-
-.gallery__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* ─── 三 Career ───────────────────────────────────────────── */
 
 .roles {
@@ -1269,65 +1150,13 @@ html:not(.gl) .ink-enso {
   margin-top: 2rem;
 }
 
-/* ─── 四 Writing ──────────────────────────────────────────── */
-
-.posts {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.post-row {
-  display: grid;
-  grid-template-columns: minmax(9rem, 0.32fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  padding: 1.9rem 0;
-  border-top: 1px solid var(--hairline);
-}
-
-.post-row__date {
-  padding-top: 0.55rem;
-  font-size: 0.8125rem;
-  color: var(--ink-3);
-}
-
-.post-row__open {
-  text-align: left;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
-  line-height: 1.05;
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0 1px;
-  background-position: 0 100%;
-  background-repeat: no-repeat;
-  transition: background-size 500ms var(--ease);
-}
-
-.post-row__open:hover {
-  background-size: 100% 1px;
-}
-
-.post-row__summary {
-  max-width: 36em;
-  margin-top: 0.75rem;
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
-  line-height: 1.3;
-  color: var(--ink-2);
-}
-
-.post-row__meta,
-.posts__empty {
-  margin-top: 0.6rem;
-  font-size: 0.75rem;
-  color: var(--ink-3);
-}
-
 /* ─── 結 Contact ──────────────────────────────────────────── */
 
 .contact__main {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: end;
+  align-items: start;
 }
 
 /* Email and accounts sit under the calendar, smaller (Ali, 2026-12-05). */
@@ -1990,14 +1819,296 @@ html:not(.gl) .ink-enso {
   color: var(--ink);
 }
 
-/* ─── Tablets ─────────────────────────────────────────────── */
+/* ─── Leads redesign (2026-12-11) ────────────────────────────
+   One offer under the name, one red call to action repeated at the right
+   places, proof in numbers. Red ink words, never a glossy button. */
 
-@media (max-width: 64rem) {
-  .pillars {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+/* The offer, under the name in the hero */
+.offer {
+  margin-top: clamp(1.5rem, 3.6svh, 2.4rem);
+  animation: rise 1.2s var(--ease) 1.7s backwards;
+}
+
+.offer__headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 0.9rem + 1.25vw, 2.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.offer__line {
+  max-width: 34em;
+  margin-top: 0.7rem;
+  font-size: clamp(0.875rem, 0.82rem + 0.18vw, 1rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.offer__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.4rem;
+  margin-top: clamp(1rem, 2.4svh, 1.5rem);
+}
+
+.offer__alt {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--hairline);
+  transition: color 220ms var(--ease), border-color 220ms var(--ease);
+}
+
+.offer__alt:hover {
+  color: var(--ink);
+  border-color: var(--red);
+}
+
+.offer__proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: clamp(0.9rem, 2.2svh, 1.35rem);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+/* Each number opens on a small red ring, the same mark as the Resources points. */
+.offer__proof li {
+  position: relative;
+  padding-left: 0.95rem;
+}
+
+.offer__proof li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1.25px solid var(--red);
+  border-radius: 50%;
+}
+
+/* The call to action: red words in the display serif, a brush line under
+   them that thickens on hover, the arrow moves on. */
+.cta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.35rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1rem + 0.55vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--red);
+}
+
+.cta__words {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 0.18em;
+  transition: background-size 300ms var(--ease);
+}
+
+.cta__arrow {
+  display: inline-block;
+  transition: transform 300ms var(--ease);
+}
+
+@media (hover: hover) {
+  .cta:hover .cta__words {
+    background-size: 100% 3px;
+  }
+
+  .cta:hover .cta__arrow {
+    transform: translateX(0.3em);
   }
 }
+
+.cta:focus-visible {
+  outline: 1px solid var(--red);
+  outline-offset: 4px;
+}
+
+/* A call to action between sections */
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.5rem;
+  margin-top: clamp(3rem, 8vh, 4.5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.next__line {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.about__text .next {
+  margin-top: 2.25rem;
+}
+
+/* 序 Services: three things to hire Ali for, each with its proof */
+.services {
+  margin-top: clamp(2rem, 4.5vh, 3rem);
+  border-bottom: 1px solid var(--hairline);
+  list-style: none;
+}
+
+.service {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.service__index {
+  padding-top: 0.45rem;
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+
+.service__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 1.15rem + 0.7vw, 1.8rem);
+  line-height: 1.05;
+}
+
+.service__text {
+  margin-top: 0.45rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.service__proof {
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.service__jump {
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+}
+
+/* 結 Contact: what happens on the call, beside the calendar */
+.contact__side {
+  display: grid;
+  gap: clamp(2rem, 5vh, 3rem);
+  align-self: start;
+}
+
+.call__label {
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.call__steps {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+  list-style: none;
+  counter-reset: step;
+}
+
+.call__steps li {
+  position: relative;
+  padding-left: 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 0.95rem + 0.35vw, 1.25rem);
+  line-height: 1.25;
+  counter-increment: step;
+}
+
+.call__steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.05em;
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--red);
+}
+
+/* Writing: a short list in the footer */
+.notes {
+  margin-top: clamp(3rem, 7vh, 4.5rem);
+}
+
+.notes__label {
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.notes__list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+  list-style: none;
+}
+
+.notes__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.notes__open {
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--ink);
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 500ms var(--ease);
+}
+
+.notes__open:hover {
+  background-size: 100% 1px;
+}
+
+.notes__meta {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+/* Short laptop screens: the numbers are lower on the page too. */
+@media (min-width: 40.01rem) and (max-height: 46rem) {
+  .offer__proof {
+    display: none;
+  }
+}
+
+/* ─── Tablets ─────────────────────────────────────────────── */
 
 @media (max-width: 52rem) {
   .work,
@@ -2031,9 +2142,18 @@ html:not(.gl) .ink-enso {
     order: 0;
   }
 
-  .about__portrait,
-  .contact__photo {
+  .about__portrait {
     width: min(100%, 24rem);
+  }
+
+  /* One column: what happens on the call, then the calendar. The photo
+     would push the calendar down, so it goes. */
+  .contact__photo {
+    display: none;
+  }
+
+  .contact__side {
+    order: -1;
   }
 
   .role {
@@ -2074,11 +2194,50 @@ html:not(.gl) .ink-enso {
     display: none;
   }
 
-  .hero__block {
-    top: 28.2svh;
-    right: calc(var(--inset) + 1.95rem);
-    width: 56vw;
+  /* Phone hero (leads redesign, 2026-12-11): the name moves up and the
+     offer and the call to action sit under it, on the first screen. The
+     name keeps the design's 56vw; the offer gets the full column. */
+  .bar__item--wide {
+    display: none;
   }
+
+  .hero__block {
+    top: 12.5svh;
+    left: var(--inset);
+    right: calc(var(--inset) + 1.95rem);
+    width: auto;
+  }
+
+  .hero__name,
+  .hero__row {
+    width: 56vw;
+    margin-left: auto;
+  }
+
+  .offer {
+    margin-top: 1.5rem;
+  }
+
+  .offer__headline {
+    font-size: 1.55rem;
+  }
+
+  .offer__line {
+    margin-top: 0.55rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .offer__act {
+    margin-top: 0.9rem;
+  }
+
+  .offer__proof {
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.8rem;
+  }
+
 
   .hero__row {
     margin-top: 3.6vw;
@@ -2094,10 +2253,10 @@ html:not(.gl) .ink-enso {
   }
 
   .hero__photo {
-    top: 44svh;
+    top: 66svh;
     left: auto;
     right: calc(var(--inset) + 1.95rem);
-    width: 35vw;
+    width: 26vw;
     transform: none;
   }
 
@@ -2105,7 +2264,7 @@ html:not(.gl) .ink-enso {
   /* Phone: one row of marks right under the studio video
      (photo top 44svh, 35vw wide, 3:4). */
   .marks {
-    top: calc(44svh + 35vw * 4 / 3 + 1.1rem);
+    top: calc(66svh + 26vw * 4 / 3 + 0.9rem);
     right: calc(var(--inset) + 1.95rem);
     justify-content: flex-end;
     gap: 1.05rem;
@@ -2114,13 +2273,13 @@ html:not(.gl) .ink-enso {
   }
 
   .hero__rule {
-    top: 23svh;
-    height: 37svh;
+    top: 12svh;
+    height: 34svh;
     right: calc(var(--inset) + 0.9rem);
   }
 
   .hero__cliff {
-    height: min(57.5svh, 118vw);
+    height: min(44svh, 92vw);
   }
 
   .chapter > :not(.head) {
@@ -2155,23 +2314,6 @@ html:not(.gl) .ink-enso {
     display: none;
   }
 
-  .gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .prints {
-    height: calc(2 * 42vw * 16 / 9 + 4rem);
-  }
-
-  .print {
-    width: 40vw;
-  }
-
-  .gallery__item:nth-child(4n + 2),
-  .gallery__item:nth-child(4n + 4) {
-    transform: translateY(2rem);
-  }
-
   .role {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
@@ -2179,15 +2321,6 @@ html:not(.gl) .ink-enso {
 
   .role__note {
     grid-column: 1;
-  }
-
-  .post-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .post-row__date {
-    padding-top: 0;
   }
 }
 
