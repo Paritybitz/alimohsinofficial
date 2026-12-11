@@ -136,7 +136,7 @@ export const socialLinks = {
   linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/alimohsin05/' },
   github: { label: 'GitHub', href: 'https://github.com/Paritybitz' },
   instagram: { label: 'Instagram', href: 'https://www.instagram.com/aali.motion/' },
-  tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali.mohsin' },
+  tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali.motion' },
   x: { label: 'X', href: 'https://x.com/aali_motion' },
   /** Use the plain address, e.g. 'hello@example.com'. */
   email: { label: 'Email', href: 'aliugcmohsin@gmail.com' },
