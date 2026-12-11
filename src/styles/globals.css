@@ -2113,28 +2113,43 @@ html:not(.gl) .ink-enso {
     display: none;
   }
 
+  /* Phone landing (Ali, 2026-12-11: "the video is too small", "move the
+     name a little higher"). The name sits high under the bar, the studio
+     video is about twice as large under it, then the marks and Book a call.
+     One set of numbers drives every piece: --ph-top (video top) and
+     --ph-w (video width, 3:4). */
+  .hero {
+    --bl-top: 13svh;
+    --ph-top: 30svh;
+    --ph-w: min(60vw, 32svh);
+  }
+
+  .hero__cue {
+    bottom: max(1.75rem, calc(env(safe-area-inset-bottom) + 1rem));
+  }
+
   .hero__block {
-    top: 28.2svh;
+    top: var(--bl-top);
     right: calc(var(--inset) + 1.95rem);
-    width: 56vw;
+    width: 64vw;
   }
 
   /* Book a call: under the social marks, right-aligned (positioned from the
-     block's top, 28.2svh, to just below the marks). */
+     block's top to just below the marks). */
   .hero__book {
     position: absolute;
-    top: calc(44svh + 35vw * 4 / 3 + 3.4rem - 28.2svh);
+    top: calc(var(--ph-top) + var(--ph-w) * 4 / 3 + 3.6rem - var(--bl-top));
     right: 0;
     margin-top: 0;
     white-space: nowrap;
   }
 
   .hero__row {
-    margin-top: 3.6vw;
+    margin-top: 3vw;
   }
 
   .hero__urdu {
-    width: 32%;
+    width: 30%;
   }
 
   .hero__tagline {
@@ -2143,33 +2158,31 @@ html:not(.gl) .ink-enso {
   }
 
   .hero__photo {
-    top: 44svh;
+    top: var(--ph-top);
     left: auto;
     right: calc(var(--inset) + 1.95rem);
-    width: 35vw;
+    width: var(--ph-w);
     transform: none;
   }
 
-
-  /* Phone: one row of marks right under the studio video
-     (photo top 44svh, 35vw wide, 3:4). */
+  /* Phone: one row of marks right under the studio video. */
   .marks {
-    top: calc(44svh + 35vw * 4 / 3 + 1.1rem);
+    top: calc(var(--ph-top) + var(--ph-w) * 4 / 3 + 1.1rem);
     right: calc(var(--inset) + 1.95rem);
     justify-content: flex-end;
-    gap: 1.05rem;
+    gap: 1.2rem;
     width: auto;
     transform: none;
   }
 
   .hero__rule {
-    top: 23svh;
-    height: 37svh;
+    top: calc(var(--bl-top) - 1svh);
+    height: calc(var(--ph-top) - var(--bl-top) + var(--ph-w) * 4 / 3 + 2svh);
     right: calc(var(--inset) + 0.9rem);
   }
 
   .hero__cliff {
-    height: min(57.5svh, 118vw);
+    height: min(42svh, 88vw);
   }
 
   .chapter > :not(.head) {
