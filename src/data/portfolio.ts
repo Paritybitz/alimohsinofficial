@@ -49,6 +49,8 @@ export interface Reel {
   views: string
   cover: string
   href: string
+  /** Silent loop that plays in the tile, like the landing video (Ali, 2026-12-11). */
+  loop?: string
 }
 
 export interface ContentVideo {
@@ -104,7 +106,7 @@ export const identity = {
   name: 'Ali Mohsin',
   /** The same name in Urdu, drawn under the English name. */
   nativeName: 'علی محسن',
-  subtitle: 'From one call to a working AI tool in a week.',
+  subtitle: 'Software engineer and creator.',
   pageTitle: 'Ali Mohsin',
   metaDescription: 'Ali Mohsin builds AI products that do real work, and makes the videos that explain them.',
 }
@@ -258,6 +260,7 @@ export const sections = {
         title: 'An AI agent for Shotted',
         views: '7,061',
         cover: '/images/reels/Dgi12D8KjKl.webp',
+        loop: '/videos/reel-Dgi12D8KjKl.mp4',
         href: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
       },
       {

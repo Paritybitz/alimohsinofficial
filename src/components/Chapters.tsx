@@ -2,7 +2,7 @@ import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentV
 import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { CareerLogo } from './CareerLogo'
-import { InkImage } from './Ink'
+import { InkImage, InkVideo } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
@@ -103,7 +103,11 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
           <li key={r.href} className="reel">
             <a className="reel__link" href={r.href} {...external} data-ink-hover>
               <span className="reel__frame">
-                <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
+                {r.loop ? (
+                  <InkVideo src={r.loop} poster={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
+                ) : (
+                  <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
+                )}
               </span>
               <span className="reel__meta">{r.views} views</span>
               <span className="visually-hidden"> {r.title} (opens Instagram)</span>

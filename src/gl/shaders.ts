@@ -466,7 +466,15 @@ void main() {
   color = mix(color, matPaper, onMat);
   gap = mix(gap, 1.0, onMat);
   color = mix(color, toneLow(), rim * 0.85);
-  outColor = vec4(color, m * tex.a * opacity * mix(1.0, gap, 0.4));
+  // Soft edges (Ali, 2026-12-11: "blended in with the background"). The
+  // picture fades into the paper over about a ninth of its short side, along
+  // an uneven line, like ink that bled into the paper. No hard border.
+  vec2 ePx = min(vUv, 1.0 - vUv) * rectSize;
+  float fw = max(min(rectSize.x, rectSize.y) * 0.11, 12.0);
+  float fx = smoothstep(0.0, 1.0, ePx.x / fw + (fbm(vec2(vUv.y * 5.0, seed * 7.0)) - 0.5) * 0.7);
+  float fy = smoothstep(0.0, 1.0, ePx.y / fw + (fbm(vec2(vUv.x * 5.0, seed * 3.0 + 2.0)) - 0.5) * 0.7);
+  float feather = fx * fy;
+  outColor = vec4(color, m * tex.a * opacity * mix(1.0, gap, 0.4) * feather);
 }
 `
 

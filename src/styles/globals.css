@@ -905,7 +905,7 @@ html:not(.gl) .ink-enso {
 .reels {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5rem 1.5rem;
+  gap: 2.5rem 1.25rem;
   margin-top: clamp(3rem, 7vh, 4.5rem);
 }
 
@@ -2252,4 +2252,25 @@ html:not(.gl) .ink-enso {
   * {
     transition-duration: 1ms !important;
   }
+}
+
+/* Larger reel covers (Ali, 2026-12-11): the row uses the full width of the
+   page, not only the column right of the rail. Covers stay under their own
+   562 px. */
+.chapter > .reels {
+  margin-left: 0;
+  max-width: calc(3 * 562px + 2 * 1.25rem);
+}
+
+/* Soft edges where WebGL does not draw (Ali, 2026-12-11: images "one with
+   the background"). The engine fades its own pictures in the shader. */
+html:not(.gl) .ink-img--photo,
+.ink-img--photo.gl-fallback,
+.tool__media img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
 }
