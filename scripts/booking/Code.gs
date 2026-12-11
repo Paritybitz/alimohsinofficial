@@ -1,11 +1,21 @@
 /**
  * Booking backend for alimohsin.com (Google Apps Script web app).
+ * Deploy it from aliugcmohsin@gmail.com (Ali, 2026-12-11): every call is an
+ * event on that calendar, with a Google Meet link, invites to the guest and to
+ * Ali's main address (accept / decline there), an email to Ali, and a phone push.
+ *
  * GET  ?date=YYYY-MM-DD  -> { slots: ["10:00", ...] }  free times, Eastern Time
- * POST text/plain JSON {date, time, name, email, note} -> { ok: true } or { ok: false, error }
+ * POST text/plain JSON {date, time, name, email, note} -> { ok: true, meet } or { ok: false, error }
+ *
+ * Needs: Services > Google Calendar API (advanced service, id "Calendar") for the Meet link.
  * Keep CONFIG in step with `booking` in src/data/portfolio.ts.
+ * Script properties (Project Settings > Script properties), optional:
+ *   NTFY_TOPIC  ntfy topic for the phone push (kept here, not in the public site)
  */
 const CONFIG = {
-  calendarId: 'primary',
+  calendarId: 'primary', // the account that deploys = aliugcmohsin@gmail.com
+  alsoInvite: ['alimohsin05@gmail.com'], // Ali's main calendar gets an invite to accept or decline
+  notifyEmails: ['aliugcmohsin@gmail.com', 'alimohsin05@gmail.com'],
   timezone: 'America/New_York',
   title: 'Intro call',
   minutes: 15,
@@ -20,6 +30,7 @@ const CONFIG = {
 
 function doGet(e) {
   const date = String((e && e.parameter && e.parameter.date) || '')
+  if (e && e.parameter && e.parameter.ping) return json({ ok: true })
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ slots: [] })
   return json({ slots: freeSlots(date) })
 }
@@ -27,8 +38,9 @@ function doGet(e) {
 function doPost(e) {
   const lock = LockService.getScriptLock()
   lock.waitLock(10000)
+  let b = {}
   try {
-    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}')
+    b = JSON.parse((e && e.postData && e.postData.contents) || '{}')
     const name = clean(b.name, 80)
     const email = clean(b.email, 120)
     const note = clean(b.note, 600)
@@ -38,17 +50,46 @@ function doPost(e) {
     }
     const start = at(b.date, b.time)
     const end = new Date(start.getTime() + CONFIG.minutes * 60000)
-    const cal = CalendarApp.getCalendarById(CONFIG.calendarId) || CalendarApp.getDefaultCalendar()
-    cal.createEvent(`${CONFIG.title}: ${name}`, start, end, {
-      description: `Booked on alimohsin.com\n\nName: ${name}\nEmail: ${email}\n\nWhat we are making: ${note || '-'}`,
-      guests: email,
-      sendInvites: true,
-    })
-    return json({ ok: true })
+    const description = `Booked on alimohsin.com\n\nName: ${name}\nEmail: ${email}\n\nWhat we are making: ${note || '-'}`
+    const event = Calendar.Events.insert(
+      {
+        summary: `${CONFIG.title}: ${name} x Ali Mohsin`,
+        description: description,
+        start: { dateTime: start.toISOString(), timeZone: CONFIG.timezone },
+        end: { dateTime: end.toISOString(), timeZone: CONFIG.timezone },
+        attendees: [{ email: email, displayName: name }].concat(CONFIG.alsoInvite.map((a) => ({ email: a }))),
+        conferenceData: { createRequest: { requestId: Utilities.getUuid(), conferenceSolutionKey: { type: 'hangoutsMeet' } } },
+        reminders: { useDefault: false, overrides: [{ method: 'email', minutes: 60 }, { method: 'popup', minutes: 10 }] },
+      },
+      CONFIG.calendarId,
+      { conferenceDataVersion: 1, sendUpdates: 'all' },
+    )
+    const meet = event.hangoutLink || ''
+    const when = Utilities.formatDate(start, CONFIG.timezone, "EEE, MMM d 'at' h:mm a") + ' ET'
+    notify(`New ${CONFIG.title.toLowerCase()}: ${name}, ${when}`, `${description}\n\nGoogle Meet: ${meet}\nCalendar: ${event.htmlLink}`)
+    return json({ ok: true, meet: meet })
   } catch (err) {
+    // Never lose a booking: tell Ali even when the calendar step fails.
+    try {
+      notify('Booking FAILED, reply by hand', `${String(err)}\n\n${JSON.stringify(b)}`)
+    } catch (ignored) {}
     return json({ ok: false, error: 'Something went wrong. Email me instead.' })
   } finally {
     lock.releaseLock()
+  }
+}
+
+/** Email to Ali's inboxes and a push to his phone. */
+function notify(subject, body) {
+  CONFIG.notifyEmails.forEach((to) => MailApp.sendEmail(to, subject, body))
+  const topic = PropertiesService.getScriptProperties().getProperty('NTFY_TOPIC')
+  if (topic) {
+    UrlFetchApp.fetch('https://ntfy.sh/', {
+      method: 'post',
+      contentType: 'text/plain',
+      payload: JSON.stringify({ topic: topic, title: subject, message: body.slice(0, 1000), tags: ['calendar'], priority: 5 }),
+      muteHttpExceptions: true,
+    })
   }
 }
 
@@ -80,6 +121,11 @@ function at(date, hhmm) {
   const guess = new Date(date + 'T' + hhmm + ':00Z')
   const offset = Utilities.formatDate(guess, CONFIG.timezone, 'XXX') // e.g. -05:00
   return new Date(date + 'T' + hhmm + ':00' + offset)
+}
+
+/** Run once from the editor to grant access and test email + push. */
+function testNotify() {
+  notify('Test: booking alerts work', 'This is a test from the alimohsin.com booking backend.')
 }
 
 function toMin(hhmm) { const p = hhmm.split(':'); return +p[0] * 60 + +p[1] }
