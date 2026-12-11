@@ -4,10 +4,13 @@ import { getEngine } from '../gl/store'
 import { composeHref } from '../lib/links'
 
 /**
- * Book an intro call (Ali, 2026-12-05, after amanzeb.com/book). It is drawn
- * on the paper like the rest of the page, not as a card: plain numerals, an
- * ink ring round the chosen day, times as a list of words, fields as lines.
- * Choosing a day lets a drop of ink fall on the water under it.
+ * Book an intro call. Layout and steps after amanzeb.com/book (Ali,
+ * 2026-12-11: "look how amanzeb.com did it", "keep it my theme"): one card,
+ * the call on the left, the month on the right, the times open beside it
+ * once a day is chosen, then the form takes the calendar's place. Ali's
+ * paper, ink and fonts; hairlines instead of shadows; no glossy buttons.
+ * The card arranges itself by its own width (container queries), so the
+ * same booking sits in Contact and in the full page that "Book a call" opens.
  *
  * With booking.endpoint set (Google Apps Script, scripts/booking/) the times
  * come from Ali's calendar and a booking goes straight onto it. Without it,
@@ -72,14 +75,6 @@ function configSlots(day: Ymd, now: Ymd & { min: number }): string[] {
   return out
 }
 
-/** One stroke round the chosen day, like a brush circling it. */
-function InkRing() {
-  return (
-    <svg className="cal__ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path d="M38.5 12.5C33.6 6.9 24.2 5.2 16.9 8.6 9.1 12.2 5.4 21.1 7.9 29.3c2.6 8.4 11.4 13.2 19.9 11.4 8.9-1.9 14.6-10.4 13.1-19.2-.7-4-2.6-7.4-5.6-9.9" />
-    </svg>
-  )
-}
 
 /** Tells Ali on his phone that someone booked (ntfy push, no personal details). */
 function pingAli(when: string, name: string) {
@@ -100,7 +95,7 @@ function pingAli(when: string, name: string) {
   }).catch(() => {})
 }
 
-export function Booking() {
+export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: string }) {
   const now = useMemo(() => zoneNow(), [])
   const today: Ymd = { y: now.y, m: now.m, d: now.d }
   const last = addDays(today, booking.horizon)
@@ -180,60 +175,73 @@ export function Booking() {
   const loading = live && day && !remote[keyOf(day)]
 
   return (
-    <div className="booking">
-      <div className="booking__about">
-        <p className="booking__kicker">
-          {booking.title} · {booking.minutes} min · {booking.price} · {booking.timezoneLabel}
-        </p>
-        <p className="booking__line">{booking.line}</p>
-      </div>
-
-      {step === 'date' && (
-        <div className="booking__pick">
-          <div className="cal">
-            <div className="cal__head">
-              <p className="cal__month" aria-live="polite">
-                {monthName(view.y, view.m)}
-              </p>
-              <button type="button" className="cal__nav" onClick={() => shift(-1)} disabled={!canBack} aria-label="Previous month">
-                ←
-              </button>
-              <button type="button" className="cal__nav" onClick={() => shift(1)} disabled={!canNext} aria-label="Next month">
-                →
-              </button>
+    <div className="bk" data-step={step} data-day={day ? '' : undefined}>
+      {/* data-content: a click on the card never closes the booking page. */}
+      <div className="bk__card" data-content>
+        <aside className="bk__info">
+          <p className="bk__who">Ali Mohsin</p>
+          <h3 className="bk__title" id={titleId}>
+            {booking.title}
+          </h3>
+          <p className="bk__meta">
+            {booking.minutes} min · {booking.price} · {booking.timezoneLabel}
+          </p>
+          {booking.line && <p className="bk__line">{booking.line}</p>}
+          {day && (
+            <div className="bk__picked">
+              <p>{longDate(day)}</p>
+              {time && step !== 'date' && <p>{label12(time)} ET</p>}
             </div>
-            <div className="cal__grid" role="grid" aria-label={`Days in ${monthName(view.y, view.m)}`}>
-              {WEEK.map((w, i) => (
-                <span key={i} className="cal__dow" aria-hidden="true">
-                  {w}
-                </span>
-              ))}
-              {cells.map((c, i) =>
-                c ? (
-                  <button
-                    key={i}
-                    type="button"
-                    className={`cal__day ${day && keyOf(day) === keyOf(c) ? 'is-on' : ''} ${keyOf(c) === keyOf(today) ? 'is-today' : ''}`}
-                    disabled={!open(c)}
-                    aria-pressed={!!day && keyOf(day) === keyOf(c)}
-                    aria-label={longDate(c)}
-                    onClick={(e) => choose(c, e)}
-                  >
-                    <span>{c.d}</span>
-                    {day && keyOf(day) === keyOf(c) && <InkRing />}
-                  </button>
-                ) : (
-                  <span key={i} aria-hidden="true" />
-                ),
-              )}
-            </div>
-          </div>
+          )}
+          {onBack && (
+            <button type="button" className="bk__back" onClick={onBack}>
+              <span aria-hidden="true">← </span>Back to site
+            </button>
+          )}
+        </aside>
 
-          <div className="times" ref={timesRef} tabIndex={-1} aria-live="polite">
-            {!day ? (
-              <p className="times__hint">Pick a day.</p>
-            ) : (
-              <>
+        {step === 'date' && (
+          <div className="bk__pick">
+            <div className="cal">
+              <div className="cal__head">
+                <p className="cal__month" aria-live="polite">
+                  {monthName(view.y, view.m)}
+                </p>
+                <button type="button" className="cal__nav" onClick={() => shift(-1)} disabled={!canBack} aria-label="Previous month">
+                  ‹
+                </button>
+                <button type="button" className="cal__nav" onClick={() => shift(1)} disabled={!canNext} aria-label="Next month">
+                  ›
+                </button>
+              </div>
+              <div className="cal__grid" role="grid" aria-label={`Days in ${monthName(view.y, view.m)}`}>
+                {WEEK.map((w, i) => (
+                  <span key={i} className="cal__dow" aria-hidden="true">
+                    {w}
+                  </span>
+                ))}
+                {cells.map((c, i) =>
+                  c ? (
+                    <button
+                      key={i}
+                      type="button"
+                      className={`cal__day ${day && keyOf(day) === keyOf(c) ? 'is-on' : ''} ${keyOf(c) === keyOf(today) ? 'is-today' : ''}`}
+                      disabled={!open(c)}
+                      aria-pressed={!!day && keyOf(day) === keyOf(c)}
+                      aria-label={longDate(c)}
+                      onClick={(e) => choose(c, e)}
+                    >
+                      {c.d}
+                    </button>
+                  ) : (
+                    <span key={i} aria-hidden="true" />
+                  ),
+                )}
+              </div>
+            </div>
+
+            {day && (
+              <div className="times" ref={timesRef} tabIndex={-1} aria-live="polite">
                 <p className="times__day">{longDate(day)}</p>
                 {loading ? (
                   <p className="times__hint">Reading my calendar…</p>
@@ -257,43 +265,56 @@ export function Booking() {
                     ))}
                   </ul>
                 )}
-              </>
+              </div>
             )}
           </div>
-        </div>
-      )}
+        )}
 
-      {step === 'form' && day && time && (
-        <form className="book-form" onSubmit={submit}>
-          <p className="book-form__when">
-            {longDate(day)}, {label12(time)} <span>ET</span>
-            <button type="button" className="book-form__change" onClick={() => setStep('date')}>
-              Change
+        {step === 'form' && day && time && (
+          <form className="bk__form" onSubmit={submit}>
+            <button type="button" className="bk__back bk__change" onClick={() => setStep('date')}>
+              <span aria-hidden="true">← </span>Change time
             </button>
-          </p>
-          <label className="field">
-            <span className="field__label">Name</span>
-            <input name="name" required autoComplete="name" placeholder="Your name" />
-          </label>
-          <label className="field">
-            <span className="field__label">Email</span>
-            <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" />
-          </label>
-          <label className="field field--wide">
-            <span className="field__label">What are we making?</span>
-            <textarea name="note" rows={2} placeholder="A product, a launch, a video. Short is fine." />
-          </label>
-          <button type="submit" className="book-form__send" disabled={busy}>
-            {busy ? 'Booking…' : live ? 'Book it' : 'Request this time'}
-            <span aria-hidden="true"> →</span>
-          </button>
-          {error && (
-            <p className="book-form__error" role="alert">
-              {error}
-            </p>
-          )}
-        </form>
-      )}
+            <label className="field">
+              <span className="field__label">Name *</span>
+              <input name="name" required autoComplete="name" placeholder="Your name" />
+            </label>
+            <label className="field">
+              <span className="field__label">Email *</span>
+              <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" />
+            </label>
+            <label className="field field--wide">
+              <span className="field__label">What are we making?</span>
+              <textarea name="note" rows={3} placeholder="A product, a launch, a video. Short is fine." />
+            </label>
+            <button type="submit" className="bk__send" disabled={busy}>
+              {busy ? 'Booking…' : live ? 'Book it' : 'Request this time'}
+              <span aria-hidden="true"> →</span>
+            </button>
+            {error && (
+              <p className="bk__error" role="alert">
+                {error}
+              </p>
+            )}
+          </form>
+        )}
+
+        {step === 'sent' && !live && day && time && (
+          <div className="bk__done" role="status">
+            <p className="bk__done-line">Almost there. Send the email that just opened.</p>
+            <button
+              type="button"
+              className="bk__back bk__change"
+              onClick={() => {
+                setStep('date')
+                setTime(null)
+              }}
+            >
+              Pick another time
+            </button>
+          </div>
+        )}
+      </div>
 
       {step === 'sent' && live && day && time && (
         <dialog
@@ -321,27 +342,6 @@ export function Booking() {
         </dialog>
       )}
 
-      {step === 'sent' && !live && day && time && (
-        <div className="booked" role="status">
-          <InkRing />
-          <p className="booked__line">
-            Almost there. {longDate(day)}, {label12(time)} ET.
-          </p>
-          <p className="booked__note">
-            Send the email that just opened. I will confirm the time.
-          </p>
-          <button
-            type="button"
-            className="book-form__change"
-            onClick={() => {
-              setStep('date')
-              setTime(null)
-            }}
-          >
-            Pick another time
-          </button>
-        </div>
-      )}
     </div>
   )
 }

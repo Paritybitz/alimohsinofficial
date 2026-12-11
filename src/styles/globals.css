@@ -1116,165 +1116,194 @@ html:not(.gl) .ink-enso {
   aspect-ratio: 3 / 4;
 }
 
-/* ─── Booking: drawn on the paper, not a card ───────────────
-   (Ali, 2026-12-05: "part of the website, not a component of its own").
-   No boxes or fills: numerals, a brush ring round the chosen day, times as
-   words, fields as lines. Ink colours only. */
-.booking {
-  align-self: start;
+/* ─── Booking (after amanzeb.com/book, Ali's theme, 2026-12-11) ──
+   One card with hairline edges on the paper: the call on the left, the
+   month on the right, the times beside it once a day is chosen, then the
+   form in the calendar's place. Open days sit in faint ink squares, the
+   chosen day is solid ink. Flat, no shadows, no gloss. The card lays itself
+   out by its own width, so it works in Contact and in the full page. */
+.bk {
+  --bk-cell: color-mix(in srgb, var(--ink) 7%, transparent);
+  --bk-cell-hover: color-mix(in srgb, var(--ink) 14%, transparent);
+  --bk-line: color-mix(in srgb, var(--ink) 22%, transparent);
+  container-type: inline-size;
+  width: 100%;
 }
 
-.booking__kicker {
-  font-weight: 500;
-  font-size: 0.6875rem;
-  letter-spacing: 0.22em;
+.bk__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--bk-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.bk__info {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6rem 1.6rem 1.4rem;
+  border-bottom: 1px solid var(--bk-line);
+}
+
+.bk__who {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
-.booking__line {
-  max-width: 30ch;
+.bk__title {
   margin-top: 0.7rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
-  line-height: 1.25;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.5rem + 0.6vw, 2.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
   color: var(--ink);
 }
 
-.booking__pick {
+.bk__meta {
+  margin-top: 0.6rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.bk__line {
+  margin-top: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.bk__picked {
+  margin-top: 1.25rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--bk-line);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.bk__back {
+  align-self: flex-start;
+  margin-top: 1.5rem;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  transition: color 200ms var(--ease);
+}
+
+.bk__back:hover {
+  color: var(--ink);
+}
+
+.bk__pick,
+.bk__form,
+.bk__done {
+  padding: 1.6rem;
+}
+
+.bk__pick {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(7.5rem, 0.42fr);
-  gap: clamp(1.5rem, 3.5vw, 3.25rem);
-  margin-top: clamp(2rem, 4vh, 2.75rem);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
 }
 
 .cal__head {
   display: flex;
-  align-items: baseline;
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.4rem;
   margin-bottom: 1.1rem;
 }
 
 .cal__month {
   flex: 1;
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   color: var(--ink);
 }
 
 .cal__nav {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.95rem;
-  color: var(--ink-2);
-  transition: color 200ms var(--ease), opacity 200ms var(--ease);
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--ink);
+  border: 1px solid var(--bk-line);
+  border-radius: 2px;
+  transition: border-color 200ms var(--ease), opacity 200ms var(--ease);
 }
 
-.cal__nav:hover {
-  color: var(--ink);
+.cal__nav:hover:not(:disabled) {
+  border-color: var(--ink);
 }
 
 .cal__nav:disabled {
-  opacity: 0.25;
+  opacity: 0.35;
   cursor: default;
 }
 
 .cal__grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  row-gap: 0.15rem;
+  gap: 4px;
 }
 
 .cal__dow {
-  padding-bottom: 0.6rem;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  padding-bottom: 0.4rem;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
   text-align: center;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .cal__day {
-  position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  max-height: 2.9rem;
+  height: 2.9rem;
   font-family: var(--font-serif);
-  font-size: clamp(1rem, 0.9rem + 0.3vw, 1.2rem);
+  font-size: 1.1rem;
   color: var(--ink);
+  border-radius: 2px;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
 }
 
-.cal__day span {
-  position: relative;
-}
-
-/* A small ink dot under the day you could take */
-.cal__day:not(:disabled) span::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -0.32em;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
-  transform: translateX(-50%) scale(0.6);
-  transition: transform 300ms var(--ease), opacity 300ms var(--ease);
+.cal__day:not(:disabled) {
+  background: var(--bk-cell);
 }
 
 @media (hover: hover) {
-  .cal__day:not(:disabled):hover span::after {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.3);
+  .cal__day:not(:disabled):not(.is-on):hover {
+    background: var(--bk-cell-hover);
   }
 }
 
 .cal__day:disabled {
   color: var(--ink-3);
-  opacity: 0.45;
   cursor: default;
 }
 
-.cal__day.is-today span {
+.cal__day.is-today {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-underline-offset: 0.25em;
 }
 
-.cal__day.is-on span::after {
-  opacity: 0;
-}
-
-.cal__ring {
-  position: absolute;
-  inset: 4%;
-  width: 92%;
-  height: 92%;
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 130;
-  stroke-dashoffset: 130;
-  filter: url('#inkline');
-  animation: ring-draw 650ms cubic-bezier(0.5, 0, 0.2, 1) forwards;
-  pointer-events: none;
-}
-
-@keyframes ring-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.cal__day:focus-visible,
-.cal__nav:focus-visible,
-.times__slot:focus-visible,
-.book-form__change:focus-visible,
-.book-form__send:focus-visible {
-  outline: 1px solid var(--ink-3);
-  outline-offset: 2px;
+.cal__day.is-on {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .times {
@@ -1282,99 +1311,64 @@ html:not(.gl) .ink-enso {
 }
 
 .times__day {
-  padding-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
+  font-weight: 700;
   font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .times__hint {
   font-family: var(--font-serif);
   font-size: 1.05rem;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .times__list {
-  max-height: 17rem;
-  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.45rem;
   list-style: none;
-  scrollbar-width: none;
-  -webkit-mask: linear-gradient(#000 85%, transparent);
-  mask: linear-gradient(#000 85%, transparent);
 }
 
 .times__slot {
-  position: relative;
   width: 100%;
-  padding: 0.5rem 0;
+  padding: 0.65rem 0.5rem;
   font-family: var(--font-serif);
-  font-size: 1.1rem;
-  text-align: left;
-  color: var(--ink-2);
-  border-bottom: 1px solid var(--hairline);
-  transition: color 220ms var(--ease), padding 300ms var(--ease);
+  font-size: 1rem;
+  text-align: center;
+  color: var(--ink);
+  border: 1px solid var(--bk-line);
+  border-radius: 2px;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
 }
 
 @media (hover: hover) {
   .times__slot:hover {
-    padding-left: 0.6rem;
-    color: var(--ink);
+    border-color: var(--ink);
+    background: var(--bk-cell);
   }
 }
 
-.times__slot::after {
-  content: '→';
-  position: absolute;
-  right: 0;
-  opacity: 0;
-  transition: opacity 220ms var(--ease);
-}
-
-.times__slot:hover::after {
-  opacity: 1;
-}
-
-.book-form {
+.bk__form {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem 2rem;
-  margin-top: clamp(2rem, 4vh, 2.75rem);
-  max-width: 36rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  align-content: start;
 }
 
-.book-form__when {
+.bk__change {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 1rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
-  color: var(--ink);
-}
-
-.book-form__when > span {
-  color: var(--ink-3);
-}
-
-.book-form__change {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  transition: color 200ms var(--ease);
-}
-
-.book-form__change:hover {
-  color: var(--ink);
+  justify-self: start;
+  margin-top: 0;
+  margin-bottom: 0.3rem;
 }
 
 .field {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .field--wide {
@@ -1382,67 +1376,139 @@ html:not(.gl) .ink-enso {
 }
 
 .field__label {
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .field input,
 .field textarea {
   width: 100%;
-  padding: 0.35rem 0 0.5rem;
+  padding: 0.75rem 0.9rem;
   font: inherit;
-  font-family: var(--font-serif);
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
+  background: var(--paper);
+  border: 1px solid var(--bk-line);
+  border-radius: 2px;
   resize: none;
   outline: none;
-  transition: border-color 250ms var(--ease);
+  transition: border-color 200ms var(--ease);
 }
 
 .field input::placeholder,
 .field textarea::placeholder {
   color: var(--ink-3);
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .field input:focus,
 .field textarea:focus {
-  border-bottom-color: var(--ink);
+  border-color: var(--ink);
 }
 
-.book-form__send {
+.bk__send {
   grid-column: 1 / -1;
-  justify-self: start;
-  padding: 0.3rem 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
-  color: var(--ink);
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 100% 1px;
-  background-position: 0 92%;
-  background-repeat: no-repeat;
-  transition: background-size 500ms var(--ease), opacity 200ms var(--ease);
+  padding: 1rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 2px;
+  transition: opacity 200ms var(--ease);
 }
 
-.book-form__send:hover {
-  background-size: 0 1px;
-  background-position: 100% 92%;
+.bk__send:hover {
+  opacity: 0.86;
 }
 
-.book-form__send:disabled {
+.bk__send:disabled {
   opacity: 0.5;
 }
 
-.book-form__error {
+.bk__error {
   grid-column: 1 / -1;
   font-size: 0.875rem;
+  color: var(--ink);
+}
+
+.bk__done-line {
+  margin-bottom: 1rem;
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.cal__day:focus-visible,
+.cal__nav:focus-visible,
+.times__slot:focus-visible,
+.bk__back:focus-visible,
+.bk__send:focus-visible {
+  outline: 1px solid var(--ink-2);
+  outline-offset: 2px;
+}
+
+/* Room for two columns: the call on the left, the rest on the right. */
+@container (min-width: 44rem) {
+  .bk__card {
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    min-height: 31rem;
+  }
+
+  .bk__info {
+    border-bottom: 0;
+    border-right: 1px solid var(--bk-line);
+  }
+
+  .bk__back {
+    margin-top: auto;
+    padding-top: 2rem;
+  }
+
+  .bk__picked + .bk__back,
+  .bk__line + .bk__back {
+    padding-top: 2rem;
+  }
+}
+
+/* Room for the times beside the month. */
+@container (min-width: 34rem) {
+  .bk[data-day] .bk__pick {
+    grid-template-columns: minmax(0, 1fr) 8.5rem;
+  }
+
+  .bk[data-day] .times__list {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 20rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .bk__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The full booking page that "Book a call" opens. */
+.bookpage .dialog__inner {
+  display: grid;
+  place-items: center;
+  padding: clamp(4.5rem, 10vh, 7rem) var(--gutter) 3rem;
+}
+
+.bookpage .bk {
+  max-width: 58rem;
+}
+
+.booked-pop button {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--ink-2);
 }
 
@@ -1467,31 +1533,6 @@ html:not(.gl) .ink-enso {
 
 .booked-pop form {
   margin-top: 1.25rem;
-}
-
-.booked-pop .book-form__change {
-  margin-left: 0;
-}
-
-.booked {
-  position: relative;
-  margin-top: clamp(2rem, 4vh, 2.75rem);
-  padding-left: 4.25rem;
-  min-height: 3.5rem;
-}
-
-.booked .cal__ring {
-  inset: auto;
-  top: -0.3rem;
-  left: 0;
-  width: 3.25rem;
-  height: 3.25rem;
-}
-
-.booked__line {
-  font-family: var(--font-serif);
-  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem);
-  color: var(--ink);
 }
 
 .booked__note {
@@ -1794,11 +1835,6 @@ html:not(.gl) .ink-enso {
   outline-offset: 4px;
 }
 
-/* Above the calendar: the empty line goes (Booking keeps its markup). */
-.booking__line:empty {
-  display: none;
-}
-
 /* Video: the reels open the block (the stats line was cut) */
 .reels--first {
   margin-top: 0;
@@ -1918,114 +1954,6 @@ html:not(.gl) .ink-enso {
   --ink-62: rgb(232 227 213 / 0.62);
 }
 
-.booking__kicker {
-  font-size: 0.8125rem;
-  letter-spacing: 0.18em;
-  color: var(--ink-2);
-}
-
-.cal__head {
-  margin-bottom: 1.25rem;
-}
-
-.cal__month {
-  font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.6rem);
-}
-
-.cal__nav {
-  padding: 0.35rem 0.6rem;
-  font-size: 1.3rem;
-  color: var(--ink);
-}
-
-.cal__nav:disabled {
-  color: var(--ink-3);
-  opacity: 1;
-}
-
-.cal__dow {
-  padding-bottom: 0.75rem;
-  font-size: 0.8125rem;
-  letter-spacing: 0.12em;
-  color: var(--ink-2);
-}
-
-.cal__day {
-  max-height: 3.4rem;
-  font-size: clamp(1.2rem, 1rem + 0.5vw, 1.5rem);
-}
-
-.cal__day:not(:disabled) span::after {
-  width: 4px;
-  height: 4px;
-  bottom: -0.36em;
-  opacity: 1;
-  transform: translateX(-50%);
-}
-
-@media (hover: hover) {
-  .cal__day:not(:disabled):hover span::after {
-    transform: translateX(-50%) scale(1.5);
-  }
-}
-
-.cal__day:disabled {
-  color: var(--ink-3);
-  opacity: 1;
-}
-
-.cal__day.is-on span::after {
-  opacity: 0;
-}
-
-.times__day {
-  font-size: 0.8125rem;
-  letter-spacing: 0.14em;
-  color: var(--ink-2);
-}
-
-.times__hint {
-  font-size: 1.25rem;
-  color: var(--ink-62);
-}
-
-.times__slot {
-  padding: 0.6rem 0;
-  font-size: 1.25rem;
-  color: var(--ink);
-  border-bottom-color: var(--ink-3);
-}
-
-.book-form__when > span,
-.book-form__change {
-  color: var(--ink-2);
-}
-
-.book-form__change {
-  font-size: 0.8125rem;
-}
-
-.field__label {
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  color: var(--ink-2);
-}
-
-.field input,
-.field textarea {
-  font-size: 1.25rem;
-  border-bottom-color: var(--ink-3);
-}
-
-.field input::placeholder,
-.field textarea::placeholder {
-  color: var(--ink-62);
-  opacity: 1;
-}
-
-.book-form__error {
-  color: var(--ink);
-}
 
 /* ─── Tablets ─────────────────────────────────────────────── */
 
@@ -2042,26 +1970,6 @@ html:not(.gl) .ink-enso {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .booking__pick {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .times__list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.4rem;
-    max-height: none;
-    -webkit-mask: none;
-    mask: none;
-  }
-
-  .times__slot {
-    width: auto;
-  }
-
-  .book-form {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   .about__portrait {
     width: min(100%, 24rem);

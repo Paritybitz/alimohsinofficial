@@ -6,6 +6,7 @@ import { SmoothScroll } from '../lib/scroll'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
 import { About, Career, Contact, Content, Resources } from './Chapters'
+import { Booking } from './Booking'
 import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -29,6 +30,8 @@ export function Site() {
   const scrollRef = useRef<SmoothScroll | null>(null)
   const [watching, setWatching] = useState<{ title: string; video: ContentVideo } | null>(null)
   const [reading, setReading] = useState<BlogPost | null>(null)
+  // "Book a call" opens the booking as its own page, like amanzeb.com/book (Ali, 2026-12-11).
+  const [booking, setBooking] = useState(false)
 
   useEffect(() => {
     const root = document.documentElement
@@ -89,7 +92,8 @@ export function Site() {
     const hash = anchorAlias[raw] ?? raw
     const jumps: number[] = []
     const stopJumps = () => jumps.forEach((id) => window.clearTimeout(id))
-    if (hash && hash !== 'top' && document.getElementById(hash)) {
+    if (hash === 'book') setBooking(true)
+    else if (hash && hash !== 'top' && document.getElementById(hash)) {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
       const jumpTo = () => {
         const el = document.getElementById(hash)
@@ -115,6 +119,10 @@ export function Site() {
 
   const navigate = useCallback((target: string) => {
     const id = anchorAlias[target] ?? target
+    if (id === 'book') {
+      setBooking(true)
+      return
+    }
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       return
@@ -149,6 +157,9 @@ export function Site() {
 
       <VideoViewer title={watching?.title ?? ''} video={watching?.video ?? null} onClose={() => setWatching(null)} />
       <PostReader post={reading} onClose={() => setReading(null)} />
+      <Dialog open={booking} onClose={() => setBooking(false)} labelledBy="bookpage-title" className="bookpage">
+        {booking && <Booking onBack={() => setBooking(false)} titleId="bookpage-title" />}
+      </Dialog>
     </>
   )
 }
