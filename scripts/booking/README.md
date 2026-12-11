@@ -17,6 +17,7 @@ The calendar on the Contact section works in two modes:
 - Book one test call on the site with your own email. Expect an event in Google Calendar and an invite email. Delete the test event.
 
 ## Notes
+- Phone push: the site sends it (`booking.notifyTopic`). Leave the script property `NTFY_TOPIC` unset: calls from Apps Script to ntfy.sh hang for over a minute (seen 2026-12-11) and would freeze the visitor's booking.
 - Keep `CONFIG` in `Code.gs` the same as `booking` in `src/data/portfolio.ts` (days, hours, step, notice, horizon).
 - A change to `Code.gs` needs Deploy > Manage deployments > edit > New version, or the old code keeps running.
 - Events marked "Free" in Google Calendar do not block times. `buffer` keeps 10 min free around other events.

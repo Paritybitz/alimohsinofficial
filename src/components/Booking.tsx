@@ -92,7 +92,7 @@ function pingAli(when: string, name: string) {
     body: JSON.stringify({
       topic: booking.notifyTopic,
       title: `New ${booking.title.toLowerCase()} booked`,
-      message: `${first} picked ${when} on alimohsin.com. Their email with the details goes to your UGC inbox.`,
+      message: `${first} picked ${when} on alimohsin.com. The details are in your email.`,
       tags: ['calendar'],
       priority: 5,
     }),
@@ -167,6 +167,7 @@ export function Booking() {
       })
       const j = (await r.json()) as { ok?: boolean; error?: string }
       if (!j.ok) throw new Error(j.error || 'That time was just taken. Pick another one.')
+      pingAli(when, name)
       setStep('sent')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Email me instead.')
