@@ -6,6 +6,7 @@ import { InkImage } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
+import { Scenes } from './Scenes'
 
 /*
  * Ali, 2026-12-11: "Too much text." Below About (kept as on main), each
@@ -93,26 +94,14 @@ export function Resources() {
 /* ── 一 Content ──────────────────────────────────────────────── */
 
 export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
-  const { title, reels, brands } = sections.content
+  const { title, brands } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
       <SectionHead mark="一" markLabel="ichi, one" label="Content" title={title} titleId="content-title" />
 
-      <ul className="reels reels--first">
-        {reels.map((r) => (
-          <li key={r.href} className="reel">
-            <a className="reel__link" href={r.href} {...external} data-ink-hover>
-              <span className="reel__frame">
-                <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
-              </span>
-              <span className="reel__meta">{r.views} views</span>
-              <span className="visually-hidden"> {r.title} (opens Instagram)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Scenes onWatch={onWatch} />
 
-      {/* Brands, then their videos. No role labels, no date line (Ali, 2026-12-11). */}
+      {/* Brands under the scenes: logo and name. Their films are scenes above. */}
       <div className="brands">
         <ul className="brands__list">
           {brands.map((b) => (
@@ -123,18 +112,6 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
               <a className="brand__name" href={b.href} {...external}>
                 {b.name}
               </a>
-              {b.videos?.map((v, i) => (
-                <button
-                  key={v.src}
-                  type="button"
-                  className="link brand__watch"
-                  aria-haspopup="dialog"
-                  onClick={() => onWatch(b.name, v)}
-                >
-                  Watch {b.videos && b.videos.length > 1 ? i + 1 : ''}
-                  <span aria-hidden="true"> ▸</span>
-                </button>
-              ))}
             </li>
           ))}
         </ul>
