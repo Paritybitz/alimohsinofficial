@@ -135,7 +135,7 @@ export const about = {
 export const socialLinks = {
   linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/alimohsin05/' },
   github: { label: 'GitHub', href: 'https://github.com/Paritybitz' },
-  instagram: { label: 'Instagram', href: 'https://www.instagram.com/aali.mohsin/' },
+  instagram: { label: 'Instagram', href: 'https://www.instagram.com/aali.motion/' },
   tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali.mohsin' },
   x: { label: 'X', href: 'https://x.com/aali_motion' },
   /** Use the plain address, e.g. 'hello@example.com'. */
@@ -310,10 +310,10 @@ export const sections = {
         href: 'https://www.instagram.com/reel/DgIXqGLx2K3/',
       },
       {
-        title: 'Your growth holds up a mirror',
-        views: '2,743',
-        cover: '/images/reels/DgK9aQgRyK3.webp',
-        href: 'https://www.instagram.com/reel/DgK9aQgRyK3/',
+        title: 'An AI agent for Shotted',
+        views: '7,061',
+        cover: '/images/reels/Dgi12D8KjKl.webp',
+        href: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
       },
       {
         title: 'Warming up for 2027',
