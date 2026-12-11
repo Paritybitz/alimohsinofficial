@@ -1804,9 +1804,67 @@ html:not(.gl) .ink-enso {
   margin-top: 0;
 }
 
-/* Career: years and names only */
+/* Career: year, the company's mark, the name (marks: Ali, 2026-12-11).
+   Every mark sits in the same slot, in ink, so all read on both papers. */
 .roles--short .role {
-  grid-template-columns: 6.5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem 5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.role__mark {
+  display: flex;
+  align-items: center;
+  height: 2rem;
+  color: var(--ink);
+}
+
+.role__logo {
+  display: block;
+  max-width: 100%;
+}
+
+.role__logo--deloitte {
+  width: 4.6rem;
+  height: auto;
+}
+
+.role__logo--mask {
+  height: min(1.7rem, calc(4.6rem / var(--aspect)));
+  aspect-ratio: var(--aspect);
+  background: currentColor;
+  -webkit-mask: var(--logo) left center / contain no-repeat;
+  mask: var(--logo) left center / contain no-repeat;
+}
+
+.role__logo--img {
+  width: 1.9rem;
+  height: 1.9rem;
+  filter: grayscale(1);
+}
+
+.role__logo--initials {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--ink-2);
+  border-radius: 50%;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 0.5625rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+@media (max-width: 40rem) {
+  .roles--short .role {
+    grid-template-columns: 3.75rem 4.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .role__logo--deloitte {
+    width: 3.9rem;
+  }
 }
 
 /* Writing: post titles in the footer */
@@ -1844,6 +1902,129 @@ html:not(.gl) .ink-enso {
 
 .notes__open:hover {
   background-size: 100% 1px;
+}
+
+/* ─── Calendar contrast (Ali, 2026-12-11: "barely visible... make it a
+   little bit higher contrast"). Larger type; every word at least 4.5:1 on
+   the paper in both themes (ink-2 about 8:1, --ink-62 about 5.3:1 light and
+   6.4:1 dark); closed days at --ink-3 with no extra fade (3.5:1 light,
+   4.5:1 dark) so they still read as closed; open days in full ink with a
+   clear dot. Same ink on paper, no boxes. Behaviour unchanged. */
+:root {
+  --ink-62: rgb(11 11 10 / 0.62);
+}
+
+:root[data-theme='dark'] {
+  --ink-62: rgb(232 227 213 / 0.62);
+}
+
+.booking__kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-2);
+}
+
+.cal__head {
+  margin-bottom: 1.25rem;
+}
+
+.cal__month {
+  font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.6rem);
+}
+
+.cal__nav {
+  padding: 0.35rem 0.6rem;
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+
+.cal__nav:disabled {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.cal__dow {
+  padding-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+
+.cal__day {
+  max-height: 3.4rem;
+  font-size: clamp(1.2rem, 1rem + 0.5vw, 1.5rem);
+}
+
+.cal__day:not(:disabled) span::after {
+  width: 4px;
+  height: 4px;
+  bottom: -0.36em;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+@media (hover: hover) {
+  .cal__day:not(:disabled):hover span::after {
+    transform: translateX(-50%) scale(1.5);
+  }
+}
+
+.cal__day:disabled {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+.cal__day.is-on span::after {
+  opacity: 0;
+}
+
+.times__day {
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  color: var(--ink-2);
+}
+
+.times__hint {
+  font-size: 1.25rem;
+  color: var(--ink-62);
+}
+
+.times__slot {
+  padding: 0.6rem 0;
+  font-size: 1.25rem;
+  color: var(--ink);
+  border-bottom-color: var(--ink-3);
+}
+
+.book-form__when > span,
+.book-form__change {
+  color: var(--ink-2);
+}
+
+.book-form__change {
+  font-size: 0.8125rem;
+}
+
+.field__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+}
+
+.field input,
+.field textarea {
+  font-size: 1.25rem;
+  border-bottom-color: var(--ink-3);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--ink-62);
+  opacity: 1;
+}
+
+.book-form__error {
+  color: var(--ink);
 }
 
 /* ─── Tablets ─────────────────────────────────────────────── */

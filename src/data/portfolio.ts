@@ -73,6 +73,14 @@ export interface CareerRole {
   /** One line of outcome, optional. */
   note?: string
   upcoming?: boolean
+  /**
+   * The small mark beside the entry (Ali, 2026-12-11: "add icons for each of
+   * the companies"). 'deloitte' = the real Deloitte logo (inline SVG);
+   * `mask` = a logo from the official site drawn in ink (both themes);
+   * `src` = a picture; `initials` = a ring with letters, used where the
+   * official mark is restricted or the official site could not be confirmed.
+   */
+  logo?: { deloitte: true } | { mask: string; aspect: number } | { src: string } | { initials: string }
 }
 
 export interface BlogPost {
@@ -232,8 +240,8 @@ export const sections = {
     ],
   },
   content: {
-    label: 'Video',
-    title: 'Video.',
+    label: 'Content',
+    title: 'Content.',
     asOf: '2026-12-02',
     stats: [
       { value: '15.7K', label: 'views, best reel' },
@@ -291,35 +299,41 @@ export const sections = {
         period: '2027',
         title: 'Software Engineering Analyst',
         organisation: 'Deloitte',
+        logo: { deloitte: true },
         upcoming: true,
       },
       {
         period: '2026',
         title: 'Data Analytics Intern',
         organisation: 'Federal Reserve Board',
+        logo: { initials: 'FRB' },
         note: 'AI research platform for 20 auditors. Fraud dashboards, 40% faster decisions.',
       },
       {
         period: '2025–26',
         title: 'Lead Engineer',
         organisation: 'HackFax × PatriotHacks',
+        logo: { src: '/images/career/hackfax.png' },
       },
       {
         period: '2025',
         title: 'AI/ML Developer Intern',
         organisation: 'Network Designs',
+        logo: { initials: 'ND' },
         note: 'Content system for 500+ employees, 60% less overhead.',
       },
       {
         period: '2024',
         title: 'Data Scientist Intern',
         organisation: 'FiveRivers Technologies',
+        logo: { mask: '/images/career/fiverivers.png', aspect: 520 / 99 },
         note: 'Computer vision on 2M+ frames for an AI basketball platform.',
       },
       {
         period: '2026',
         title: 'B.S. Applied Computer Science',
         organisation: 'George Mason University',
+        logo: { mask: '/images/career/gm.png', aspect: 200 / 114 },
       },
     ] satisfies CareerRole[],
     resume: { src: '/images/resume.webp' },
@@ -352,7 +366,7 @@ export const sections = {
 export type SectionId = 'about' | 'resources' | 'content' | 'career' | 'blog'
 
 /**
- * The header: the original order (Resources, Career, Video; Projects and
+ * The header: the original order (Resources, Career, Content; Projects and
  * Blog left with their sections), then one red call to action that is
  * always on screen. No "Services" link (Ali, 2026-12-11). Resources stays in the nav, so it is still easy
  * to find (Ali, 2026-12-10). The Work section was removed (Ali, 2026-12-11:
@@ -361,7 +375,7 @@ export type SectionId = 'about' | 'resources' | 'content' | 'career' | 'blog'
 export const nav: { id: SectionId; label: string }[] = [
   { id: 'resources', label: 'Resources' },
   { id: 'career', label: 'Career' },
-  { id: 'content', label: 'Video' },
+  { id: 'content', label: 'Content' },
 ]
 
 /** The one call to action. `book` is the calendar in the contact section. */

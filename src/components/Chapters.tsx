@@ -1,6 +1,7 @@
 import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
+import { CareerLogo } from './CareerLogo'
 import { InkImage } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
@@ -89,13 +90,13 @@ export function Resources() {
   )
 }
 
-/* ── 一 Video ──────────────────────────────────────────────── */
+/* ── 一 Content ──────────────────────────────────────────────── */
 
 export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
   const { title, reels, brands } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead mark="一" markLabel="ichi, one" label="Video" title={title} titleId="content-title" />
+      <SectionHead mark="一" markLabel="ichi, one" label="Content" title={title} titleId="content-title" />
 
       <ul className="reels reels--first">
         {reels.map((r) => (
@@ -153,6 +154,7 @@ export function Career() {
         {roles.map((r) => (
           <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
             <span className="role__period">{r.period}</span>
+            <span className="role__mark">{r.logo && <CareerLogo logo={r.logo} name={r.organisation} />}</span>
             <span className="role__org">{r.organisation}</span>
           </li>
         ))}
