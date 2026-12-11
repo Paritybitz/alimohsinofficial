@@ -13,6 +13,8 @@ import { Hero } from './Hero'
 import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
+const NO_INTRO_INK = true
+
 const QUIET =
   '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
 
@@ -71,10 +73,10 @@ export function Site() {
     }
     raf = requestAnimationFrame(frame)
 
-    // The first ink: rings spreading out from under the studio photo, as if it rests on water.
+    // The first ink rings under the studio photo are off (Ali, 2026-12-11: "too much going on").
     const intro = window.setTimeout(() => {
       const photo = document.querySelector('.hero__photo') ?? document.querySelector('.hero__cliff')
-      if (!engine || !photo) return
+      if (!engine || !photo || NO_INTRO_INK) return
       const r = photo.getBoundingClientRect()
       const small = window.innerWidth < 640
       engine.drop(r.left + r.width * 0.5, r.bottom - r.height * 0.04, { count: small ? 11 : 14, radius: small ? 0.022 : 0.03, ink: 0.9, interval: 0.09 })

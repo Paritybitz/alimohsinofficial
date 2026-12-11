@@ -18,6 +18,10 @@ import { makeFibreCanvas } from './paper'
  * no WebGL2 → the DOM images and CSS paper stay visible.
  */
 
+/** Calm page (2026-12-11): no leaves, no ink rings unless touched. */
+const SHOW_LEAVES = false
+const NO_AUTO_INK = true
+
 export type PlaneKind = 'photo' | 'ink' | 'enso'
 
 export interface PlaneOptions {
@@ -641,7 +645,8 @@ export class InkEngine {
 
     this.renderPaper(scrollY)
     // Leaves drift between the paper and the images, never over a face.
-    if (!this.reduced) {
+    // Falling leaves are off (Ali, 2026-12-11: "too much going on").
+    if (SHOW_LEAVES && !this.reduced) {
       this.updateLeaves(dt, scrollVelocity)
       this.renderLeaves()
     }
@@ -711,7 +716,9 @@ export class InkEngine {
       this.splats.push({ x, y, dx: Math.cos(angle) * 2.2, dy: Math.sin(angle) * 2.2 })
     }
 
-    if (this.time < this.nextAmbient) return
+    // No ink rings on their own (Ali, 2026-12-11: "too much going on"). Rings
+    // come only from a touch.
+    if (NO_AUTO_INK || this.time < this.nextAmbient) return
     this.nextAmbient = this.time + 9 + rand() * 7
     if (document.hidden) return
     // Pick a spot clear of the text, if there is one.
