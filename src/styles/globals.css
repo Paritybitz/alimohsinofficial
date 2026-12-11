@@ -1696,6 +1696,33 @@ html:not(.gl) .ink-enso {
   color: var(--ink-2);
 }
 
+.booked-pop {
+  margin: auto;
+  width: min(26rem, calc(100vw - 2.5rem));
+  padding: 2rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.booked-pop::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.booked-pop__title {
+  font-size: 1.6rem;
+  line-height: 1.25;
+  margin-bottom: 0.75rem;
+}
+
+.booked-pop form {
+  margin-top: 1.25rem;
+}
+
+.booked-pop .book-form__change {
+  margin-left: 0;
+}
+
 .booked {
   position: relative;
   margin-top: clamp(2rem, 4vh, 2.75rem);

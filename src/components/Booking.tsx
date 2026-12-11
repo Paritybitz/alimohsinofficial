@@ -294,14 +294,40 @@ export function Booking() {
         </form>
       )}
 
-      {step === 'sent' && day && time && (
+      {step === 'sent' && live && day && time && (
+        <dialog
+          className="booked-pop"
+          ref={(el) => {
+            if (el && !el.open) el.showModal()
+          }}
+          onClose={() => {
+            setStep('date')
+            setDay(null)
+            setTime(null)
+            setRemote({})
+          }}
+          aria-labelledby="booked-title"
+        >
+          <p className="booked-pop__title" id="booked-title">
+            Booked. Check your email.
+          </p>
+          <p className="booked__note">
+            {longDate(day)}, {label12(time)} ET. Your invite has the Google Meet link.
+          </p>
+          <form method="dialog">
+            <button className="book-form__change">Done</button>
+          </form>
+        </dialog>
+      )}
+
+      {step === 'sent' && !live && day && time && (
         <div className="booked" role="status">
           <InkRing />
           <p className="booked__line">
-            {live ? 'Booked.' : 'Almost there.'} {longDate(day)}, {label12(time)} ET.
+            Almost there. {longDate(day)}, {label12(time)} ET.
           </p>
           <p className="booked__note">
-            {live ? 'The invite is in your inbox.' : 'Send the email that just opened. I will confirm the time.'}
+            Send the email that just opened. I will confirm the time.
           </p>
           <button
             type="button"
