@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BlogPost, ContentVideo } from '../data/portfolio'
+import { anchorAlias, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Career, Contact, Content, Resources, Work } from './Chapters'
+import { About, Career, Contact, Content, Resources } from './Chapters'
 import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -14,7 +14,7 @@ import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const QUIET =
-  '.hero__block, .bar, .head__main, .about__lead, .services, .about__facts, .next, .work__text, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
+  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,
@@ -82,7 +82,9 @@ export function Site() {
 
     // A link to a section (alimohsin.com/#resources, or /resources which redirects here) opens on it.
     // It tries again while images and fonts settle, and stops once the visitor scrolls.
-    const hash = window.location.hash.slice(1)
+    // Old links to removed sections (#work) land on Services.
+    const raw = window.location.hash.slice(1)
+    const hash = anchorAlias[raw] ?? raw
     const jumps: number[] = []
     const stopJumps = () => jumps.forEach((id) => window.clearTimeout(id))
     if (hash && hash !== 'top' && document.getElementById(hash)) {
@@ -109,7 +111,8 @@ export function Site() {
     }
   }, [])
 
-  const navigate = useCallback((id: string) => {
+  const navigate = useCallback((target: string) => {
+    const id = anchorAlias[target] ?? target
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       return
@@ -133,9 +136,8 @@ export function Site() {
       <Header ref={headerRef} />
       <div ref={contentRef} className="scroller">
         <main>
-          <Hero />
+          <Hero onSelectedWork={() => navigate('about')} />
           <About />
-          <Work />
           <Content onWatch={(title, video) => setWatching({ title, video })} />
           <Career />
           <Resources />

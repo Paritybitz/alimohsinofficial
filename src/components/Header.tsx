@@ -28,7 +28,7 @@ export const Header = forwardRef<HTMLElement>(function Header(_props, ref) {
       <nav className="bar__nav" aria-label="Sections">
         <ul className="bar__list">
           {nav.map((item) => (
-            <li key={item.id} className={item.phone === false ? 'bar__item bar__item--wide' : 'bar__item'}>
+            <li key={item.id} className="bar__item">
               <a
                 className="bar__link"
                 href={`#${item.id}`}
