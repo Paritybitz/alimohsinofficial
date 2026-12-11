@@ -104,7 +104,7 @@ export const identity = {
   name: 'Ali Mohsin',
   /** The same name in Urdu, drawn under the English name. */
   nativeName: 'علی محسن',
-  subtitle: 'Software engineer and creator.',
+  subtitle: 'From one call to a working AI tool in a week.',
   pageTitle: 'Ali Mohsin',
   metaDescription: 'Ali Mohsin builds AI products that do real work, and makes the videos that explain them.',
 }
