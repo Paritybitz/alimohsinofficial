@@ -1,5 +1,5 @@
 import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
-import { resolveHref, socialHref } from '../lib/links'
+import { composeHref, resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { CareerLogo } from './CareerLogo'
 import { InkImage, InkVideo } from './Ink'
@@ -20,7 +20,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 export function About() {
   return (
     <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead mark="序" markLabel="jo, prelude" label="About" title="Hello." titleId="about-title" />
+      <SectionHead mark="序" markLabel="jo, prelude" label="About" title="What I do." titleId="about-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover>
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
@@ -93,10 +93,19 @@ export function Resources() {
 /* ── 一 Content ──────────────────────────────────────────────── */
 
 export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
-  const { title, reels, brands } = sections.content
+  const { title, reels, brands, stats, partner } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
       <SectionHead mark="一" markLabel="ichi, one" label="Content" title={title} titleId="content-title" />
+
+      {/* The numbers a brand manager looks for, in one line. */}
+      <p className="content__stats">
+        {stats.map((st) => (
+          <span key={st.label}>
+            <strong>{st.value}</strong> {st.label}
+          </span>
+        ))}
+      </p>
 
       <ul className="reels reels--first">
         {reels.map((r) => (
@@ -142,6 +151,14 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
             </li>
           ))}
         </ul>
+        <a
+          className="link brands__partner"
+          href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')}
+          {...external}
+        >
+          {partner.label}
+          <span aria-hidden="true"> →</span>
+        </a>
       </div>
     </section>
   )
