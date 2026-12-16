@@ -2182,3 +2182,23 @@ html:not(.gl) .ink-img--photo,
     linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
   mask-composite: intersect;
 }
+
+/* Clarity redesign (2026-12-16): the reach numbers under the Content title,
+   and a quiet way in for brands at the end of the brand row. */
+.content__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-bottom: 1.5rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.content__stats strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.brands__partner {
+  margin-left: auto;
+}

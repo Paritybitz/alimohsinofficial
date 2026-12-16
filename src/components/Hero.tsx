@@ -1,5 +1,5 @@
 import type { CSSProperties, PointerEvent } from 'react'
-import { about, identity, socialLinks, socialOrder } from '../data/portfolio'
+import { about, identity, offer, socialLinks, socialOrder } from '../data/portfolio'
 import { getEngine } from '../gl/store'
 import { socialHref } from '../lib/links'
 import { MaybeLink } from './links'
@@ -73,7 +73,7 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           <p className="hero__tagline">{identity.subtitle}</p>
         </div>
         {/* The one addition to the design (Ali, 2026-12-11): book a call. */}
-        <Cta className="hero__book">Book a call</Cta>
+        <Cta className="hero__book">{offer.cta}</Cta>
       </div>
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,

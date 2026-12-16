@@ -106,9 +106,9 @@ export const identity = {
   name: 'Ali Mohsin',
   /** The same name in Urdu, drawn under the English name. */
   nativeName: 'علی محسن',
-  subtitle: 'Software engineer and creator.',
+  subtitle: 'AI engineer you can hire.',
   pageTitle: 'Ali Mohsin',
-  metaDescription: 'Ali Mohsin builds AI products that do real work, and makes the videos that explain them.',
+  metaDescription: 'Hire Ali Mohsin to build AI that saves your team hours. Book a free 15-minute call.',
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
@@ -122,7 +122,7 @@ export const offer = {
   headline: 'as a service.',
   /** The word set in the brand red. */
   redWord: 'service',
-  cta: 'Book a call',
+  cta: 'Book a free call',
   /** Second, quieter way in. */
   ctaAlt: 'Email',
 }
@@ -131,13 +131,17 @@ export const offer = {
 
 export const about = {
   portrait: { src: '/images/about/at-work.webp', alt: 'Ali building on his laptop at home at night, the city behind him', width: 1050, height: 1400 },
-  lead: 'I build AI that does real work, and I make people want to use it.',
+  /**
+   * Clarity redesign (2026-12-16): one plain line a tired stranger gets at once,
+   * what Ali is and why it helps them. Proof, not adjectives, in the pillars.
+   */
+  lead: 'Companies hire me to build AI that saves their team hours.',
   /** The one word of the lead set in the brand red. */
-  redWord: 'real',
+  redWord: 'hours',
   pillars: [
-    { title: 'Ship', text: 'AI tools built for real teams, from federal auditors to my own studio.' },
-    { title: 'Fast', text: 'From a ten-minute pitch to a working demo in one week.' },
-    { title: 'Reach', text: '15.7K views on one video. Paid creator for an AI startup.' },
+    { title: 'Results', text: 'An AI research tool for 20 Federal Reserve auditors. Decisions 40% faster.' },
+    { title: 'Fast', text: 'From a first call to a working demo in one week.' },
+    { title: 'Trusted', text: 'Paid creator for Polar. 15.7K views on one video.' },
   ],
   facts: 'Washington, DC · George Mason ’26 · Deloitte, January 2027',
   /** On the landing page, under the name (Ali's pick, 2026-12-02). */
@@ -184,7 +188,7 @@ export const booking = {
   timezone: 'America/New_York',
   timezoneLabel: 'Eastern Time',
   /** Empty: the line above the calendar is hidden (Ali, 2026-12-11: less text). */
-  line: '',
+  line: 'Free, 15 minutes. Tell me the problem and leave with a plan.',
   days: [1, 2, 3, 4, 5],
   start: '10:00',
   end: '17:00',
@@ -267,6 +271,8 @@ export const sections = {
         href: 'https://www.instagram.com/reel/DgabW0QxEdW/',
       },
     ] satisfies Reel[],
+    /** A quiet way in for brand managers (clarity redesign, 2026-12-16). */
+    partner: { label: 'Partner with me', subject: 'Brand partnership' },
     brands: [
       {
         name: 'Polar',
