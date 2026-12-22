@@ -836,6 +836,10 @@ html:not(.gl) .ink-enso {
   filter: drop-shadow(0 0 0.5px rgb(243 240 230 / 0.35));
 }
 
+:root[data-theme='dark'] .tool:not(:hover, :focus-within) .tool__media--wash img {
+  filter: grayscale(1) drop-shadow(0 0 0.5px rgb(243 240 230 / 0.35));
+}
+
 /* Contact opens on one flat red field, full width, paper letters on it.
    The paper grain stays on top, so it reads as red ink on the same paper. */
 .contact .head {
