@@ -44,6 +44,22 @@ export interface Project {
   tone?: 'wash' | 'color'
 }
 
+/** One tile in Resources. */
+export interface Tool {
+  name: string
+  kicker: string
+  line?: string
+  redWord?: string
+  body?: string
+  points?: string[]
+  needs?: string
+  /** The first link is the red one. */
+  links: (ExternalLink & { icon: string })[]
+  image: Media
+  /** 'wash' prints a colourful picture in ink until hover. */
+  tone?: 'wash'
+}
+
 export interface Reel {
   title: string
   views: string
@@ -212,8 +228,27 @@ export const sections = {
   resources: {
     label: 'Resources',
     title: 'Free tools.',
-    /** Newest first. Short link: alimohsin.com/resources */
+    /**
+     * Newest first. Short link: alimohsin.com/resources
+     * To add a tool: copy one entry. The kicker says what it does in a few
+     * words, the picture shows it working (808x420, dark, rounded corners).
+     * A tool that runs without Claude goes in public/tools/<name>/index.html.
+     * While the first link is '', the tool stays off the page.
+     */
     items: [
+      {
+        name: 'Monthly Budget',
+        kicker: 'Free · Budget planner',
+        links: [{ label: 'Plan your month', href: '/tools/budget/', icon: '↗' }],
+        needs: 'Your numbers stay in your browser.',
+        image: {
+          src: '/images/resources/budget.webp',
+          alt: 'The budget planner: money left over, and a ring of monthly costs',
+          width: 808,
+          height: 420,
+        },
+        tone: 'wash',
+      },
       {
         name: 'Claude List',
         kicker: 'Free · Mac widget',
@@ -238,7 +273,7 @@ export const sections = {
           height: 420,
         },
       },
-    ],
+    ] satisfies Tool[] as Tool[],
   },
   content: {
     label: 'Content',

@@ -711,16 +711,29 @@ html:not(.gl) .ink-enso {
 
 /* ─── 資 Resources ───────────────────────────────────────── */
 
+/* A grid, two or three to a row (Ali, 2026-12-22), so the page stays short as
+   tools are added. Picture on top, the same ink links under it. */
 .tools {
   display: grid;
-  gap: clamp(4rem, 10vh, 7rem);
+  gap: clamp(3rem, 7vh, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.tools--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tools--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .tool {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: clamp(2rem, 4vw, 3.5rem);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tool__media {
+  order: -1;
 }
 
 .tool__kicker {
@@ -735,7 +748,7 @@ html:not(.gl) .ink-enso {
   margin-top: 0.9rem;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.3rem, 1.4rem + 2.4vw, 3.6rem);
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.3rem);
   line-height: 1;
   letter-spacing: -0.015em;
 }
@@ -783,8 +796,8 @@ html:not(.gl) .ink-enso {
 .tool__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.75rem;
-  margin-top: 1.9rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.3rem;
 }
 
 /* The download is the one red call to action. */
@@ -805,6 +818,17 @@ html:not(.gl) .ink-enso {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* Colourful pictures are printed in ink and flood with colour on hover. */
+.tool__media--wash img {
+  filter: grayscale(1);
+  transition: filter 500ms var(--ease);
+}
+
+.tool:hover .tool__media--wash img,
+.tool:focus-within .tool__media--wash img {
+  filter: none;
 }
 
 /* At night the widget is as dark as the paper: a faint paper edge keeps its shape. */
@@ -1999,9 +2023,17 @@ html:not(.gl) .ink-enso {
     gap: 0.75rem;
   }
 
+  .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+
   .tool {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 1rem;
+  }
+
+  .tool__kicker {
+    letter-spacing: 0.08em;
   }
 
   .bar__home {

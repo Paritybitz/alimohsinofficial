@@ -60,11 +60,14 @@ function RedWord({ text, word }: { text: string; word?: string }) {
 /* ── 資 Resources ──────────────────────────────────────────── */
 
 export function Resources() {
-  const { title, items } = sections.resources
+  const { title } = sections.resources
+  const items = sections.resources.items.filter((r) => r.links[0]?.href)
+  // Rows of three, or of two when three would leave one tile alone.
+  const columns = items.length === 2 || items.length === 4 ? 2 : 3
   return (
     <section className="chapter resources" id="resources" aria-labelledby="resources-title">
       <SectionHead mark="資" markLabel="shi, resources" label="Resources" title={title} titleId="resources-title" />
-      <ul className="tools">
+      <ul className={`tools tools--${columns}`}>
         {items.map((r) => (
           <li key={r.name} className="tool">
             <div className="tool__text">
@@ -78,9 +81,9 @@ export function Resources() {
                   </a>
                 ))}
               </p>
-              <p className="tool__needs">{r.needs}</p>
+              {r.needs && <p className="tool__needs">{r.needs}</p>}
             </div>
-            <figure className="tool__media">
+            <figure className={`tool__media ${r.tone === 'wash' ? 'tool__media--wash' : ''}`}>
               <img src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} loading="lazy" decoding="async" />
             </figure>
           </li>

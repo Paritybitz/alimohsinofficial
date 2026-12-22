@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monthly budget planner</title>
+<meta name="description" content="Set each monthly cost and see what is left. Your numbers stay in your browser.">
+<link rel="canonical" href="https://alimohsin.com/tools/budget/">
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--band:light-dark(#234a9f,#17306b);--hatch:light-dark(#3159b0,#1e3a7c);--bg:light-dark(#fff,#0d1220);--card:light-dark(#fff,#141a2b);
+--ink:light-dark(#141b2d,#eef1f8);--soft:light-dark(#56607a,#a5aec4);--line:light-dark(#d5dbe8,#2c3550);--act:light-dark(#234a9f,#8fb0ff);--bad:light-dark(#b3261e,#ff8d84);--left:light-dark(#c3cad8,#47506a);
+--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#6a4ce2,#9887ef);--c6:light-dark(#008a17,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1160px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:repeating-linear-gradient(45deg,transparent 0 9px,var(--hatch) 9px 11px),repeating-linear-gradient(-45deg,transparent 0 9px,var(--hatch) 9px 11px),var(--band);padding-block:clamp(20px,3vw,36px) clamp(28px,4vw,48px)}
+h1{display:inline-block;margin:0 0 18px;padding:6px 14px 8px;background:var(--band);color:#fff;border-radius:6px;font-size:clamp(30px,4.6vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.env{background:var(--card);border-radius:14px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px)}
+label,dt{font-weight:600}
+.money{display:flex;align-items:center;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+.money:focus-within{border-color:var(--act)}
+.money span{padding-left:10px;color:var(--soft)}
+input,select,button{font:inherit;color:inherit}
+input[type=number]{width:100%;min-height:44px;border:0;background:none;padding:0 8px;text-align:right;outline:0;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.take{margin-top:6px;border-color:var(--act)}
+.take span,.take input{font-size:34px;font-weight:800}
+.take input{text-align:left;min-height:60px}
+small{display:block;font-size:14px;color:var(--soft)}
+dl{margin:18px 0 0}
+dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+dd{margin:0;font-size:22px;font-weight:800;white-space:nowrap}
+#bufRow dd{font-size:34px;line-height:1.2}
+.bad{color:var(--bad)}
+.pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center}
+.donut{position:relative;max-width:300px;width:100%;margin:auto}
+svg{display:block;width:100%}
+svg circle{fill:none;stroke-width:26;cursor:pointer}
+.mid{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;line-height:1.2;font-size:14px;color:var(--soft)}
+.mid b{font-size:clamp(20px,2.4vw,26px);color:var(--ink)}
+#key{list-style:none;margin:0;padding:0}
+#key button{width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:0;display:grid;grid-template-columns:14px minmax(0,1fr) auto 3.2em;gap:8px;align-items:center;text-align:left;font-size:15px;line-height:1.2;cursor:pointer}
+#key button:hover{background:color-mix(in srgb,var(--act) 9%,transparent)}
+#key span:nth-child(n+3){text-align:right}#key span:last-child{color:var(--soft)}
+i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+.strip{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.strip .in{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:12px}
+.strip b{font-weight:800}
+.tools{margin:0 auto;padding-block:20px 4px;display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--act);border-radius:8px;background:none;color:var(--act);font-weight:600;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--act) 12%,transparent)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}.money input:focus-visible{outline:0}
+#cats{columns:2;column-gap:48px;padding-block:12px 40px}
+details{break-inside:avoid;padding-bottom:20px}
+summary{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:2px solid var(--ink);cursor:pointer;font-size:20px;font-weight:800;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{flex:1;line-height:1.2}
+summary::after{content:"";width:9px;height:9px;margin:0 4px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+details[open] summary::after{transform:rotate(45deg)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:0 14px;padding:10px 0 4px;border-bottom:1px solid var(--line);align-items:center}
+.row input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:linear-gradient(to right,var(--c) var(--f,0%),var(--line) 0) center/100% 6px no-repeat;cursor:pointer}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--soft)}
+input::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--soft)}
+.row>div:first-child{line-height:1.3}
+.row .money{grid-row:span 2}
+.row .more{grid-column:1/-1;padding:2px 0 8px}
+.name{width:100%;min-height:44px;border:0;border-bottom:1px dashed var(--soft);background:none;font-weight:600;padding:0}
+.del{justify-self:end;border:0;background:none;color:var(--soft);min-height:44px;font-size:14px;text-decoration:underline;cursor:pointer}
+.opt{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.opt label{font-size:14px;flex:1 1 190px}
+select,.opt .money{display:flex;width:100%;min-height:44px;margin-top:4px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.opt .money{padding:0 8px 0 0}
+.add{border:0;background:none;color:var(--act);font-weight:600;min-height:44px;padding:0;cursor:pointer}
+footer{border-top:1px solid var(--line);padding-block:20px 48px;color:var(--soft);font-size:14px}footer p{max-width:75ch;margin:0 0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 16px;min-height:52px}
+#toast button{border:0;background:none;font-weight:800;text-decoration:underline;min-height:44px;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:860px){.env{grid-template-columns:minmax(0,1fr)}#cats{columns:1}}
+@media(max-width:520px){.pic{grid-template-columns:minmax(0,1fr)}.donut{max-width:230px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Monthly budget</h1>
+<div class="env">
+ <div>
+  <label for="take">Monthly take-home pay</label>
+  <div class="money take"><span>$</span><input id="take" type="number" min="0" step="any" inputmode="decimal"></div>
+  <small>What reaches your bank account after tax.</small>
+  <dl>
+   <div id="bufRow"><dt id="bufName">Unallocated buffer</dt><dd id="buf"></dd></div>
+   <div><dt>Monthly outflows</dt><dd id="out"></dd></div>
+   <div><dt id="pctName">Buffer, share of take-home</dt><dd id="pct"></dd></div>
+  </dl>
+  <small id="sample">These are made-up example numbers. Change them to yours.</small>
+ </div>
+ <div class="pic">
+  <div class="donut"><svg id="ring" viewBox="0 0 200 200" role="img" aria-label="Donut chart of outflows by category. The list beside it has the same figures."></svg><div class="mid"><span id="midA"></span><b id="midB"></b><span id="midC"></span></div></div>
+  <ul id="key"></ul>
+ </div>
+</div></div></header>
+<div class="strip"><div class="in"><span><span id="sName">Unallocated buffer</span> <b id="sBuf"></b></span><span>Outflows <b id="sOut"></b></span></div></div>
+<main class="in">
+ <div class="tools">
+  <button class="btn" id="zero">Start from zero</button>
+  <button class="btn" id="reset">Reset to defaults</button>
+  <button class="btn" id="save" hidden>Download CSV</button>
+  <button class="btn" id="copy">Copy as CSV</button>
+ </div>
+ <div id="cats"></div>
+</main>
+<footer><div class="in">
+ <p>Your numbers are saved in this browser only, so they won't follow you to another device.</p>
+ <p>Contribution limits are the <a href="https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500" style="color:inherit">IRS figures</a> for the year shown. High earners may have a lower Roth IRA limit. This is a planning aid, not tax or financial advice.</p>
+</div></footer>
+<div id="toast" role="status" hidden><span id="msg"></span><button id="undo">Undo</button></div>
+<script>
+{
+// IRS yearly limits. Add a year here each November; the page picks the current one.
+const LIMITS={
+ 2026:{k:24500,k50:8000,k60:11250,ira:7500,ira50:1100},
+ 2027:{k:25500,k50:8500,k60:11750,ira:7500,ira50:1100}};
+const YEAR=Math.min(Math.max(new Date().getFullYear(),2026),Math.max(...Object.keys(LIMITS)));
+// Categories: [id, name, [[line id, name, example amount, slider top, hint]]]
+const CATS=[
+ ['ret','Retirement',[['k401','401(k)',300],['roth','Roth IRA',200]]],
+ ['house','Housing',[['rent','Rent',1400,4000],['util','Utilities and renters insurance',160,600]]],
+ ['car','Transportation',[['pay','Car payment',320,1200],['cins','Car insurance',130,500],['ptax','Vehicle property tax',20,200,'Yearly bill divided by 12. Not charged everywhere.'],['gas','Gas, tolls and maintenance',160,600]]],
+ ['food','Food',[['groc','Groceries',420,1500],['dine','Dining out',180,1000]]],
+ ['me','Personal',[['phone','Phone',50,200],['gym','Gym',35,250],['subs','Subscriptions',40,250],['wear','Clothing and care',70,500],['fun','Hobbies and travel',150,1500]]],
+ ['home','Household and gifts',[['fam','Family contribution',100,2000],['gift','Gifts and donations',50,1000]]],
+ ['debt','Debt and medical',[['loan','Student loans',220,1500],['odebt','Other debt',75,1500],['copay','Medical copays',40,500]]]];
+const KEY='monthly-budget-v1',$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=x=>{x=parseFloat(x);return x>0&&isFinite(x)?Math.round(x*100)/100:0};
+const usd=n=>{const c=Math.round(Math.abs(n)*100)/100;return(n<0&&c?'-':'')+'$'+c.toLocaleString('en-US',{minimumFractionDigits:c%1?2:0,maximumFractionDigits:2})};
+const share=(a,b)=>b?(Math.round(a/b*1000)/10)+'%':'n/a';
+const fresh=()=>({take:4500,age:'u50',mode:'in',rate:22,vals:Object.fromEntries(CATS.flatMap(c=>c[2].map(l=>[l[0],l[2]]))),extra:[],shut:[],sample:true});
+let S=fresh(),before=null,hover=null,timer;
+
+const load=d=>{const f=fresh();if(!d||typeof d!=='object')return f;return{...f,...d,vals:{...f.vals,...d.vals},extra:Array.isArray(d.extra)?d.extra:[],shut:Array.isArray(d.shut)?d.shut:[]}};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const lines=c=>[...c[2],...S.extra.filter(e=>e.cat===c[0]).map(e=>[e.id,e.name,0,1000,,true])];
+const cap=id=>{const L=LIMITS[YEAR];return id==='roth'?L.ira+(S.age==='u50'?0:L.ira50):L.k+(S.age==='u50'?0:S.age==='60'?L.k60:L.k50)};
+const isRet=id=>id==='k401'||id==='roth';
+// What a line takes out of take-home pay. Only the 401(k) can differ from the amount entered.
+const cost=id=>{const v=S.vals[id]||0;if(id!=='k401'||S.mode==='roth')return v;return S.mode==='in'?0:Math.round(v*(100-S.rate))/100};
+const total=c=>lines(c).reduce((a,l)=>a+cost(l[0]),0);
+const top=l=>Math.max(isRet(l[0])?Math.floor(cap(l[0])/12):l[3],Math.ceil(S.vals[l[0]]||0));
+
+function build(){
+ $('take').value=S.take;
+ $('cats').innerHTML=CATS.map((c,i)=>`<details id="cat-${c[0]}" style="--c:var(--c${i})" ${S.shut.includes(c[0])?'':'open'}><summary><i style="background:var(--c)"></i><span>${c[1]}</span><b id="sum-${c[0]}"></b></summary>`+
+ lines(c).map(l=>{const id=l[0],n=esc(l[1]);return`<div class="row"><div>${l[5]?`<input class="name" id="name-${id}" data-name="${id}" value="${n}" aria-label="Line name" maxlength="60">`:`<label for="n-${id}">${n}</label>`}${l[4]?`<small>${l[4]}</small>`:''}</div>
+ <div class="money"><span>$</span><input type="number" min="0" step="any" inputmode="decimal" id="n-${id}" data-id="${id}" value="${S.vals[id]||0}" aria-label="${n}, dollars a month"></div>
+ <input type="range" min="0" max="${top(l)}" step="5" id="r-${id}" data-id="${id}" value="${S.vals[id]||0}" aria-label="${n} slider">
+ ${isRet(id)?`<div class="more"><small id="cap-${id}"></small>${id==='k401'?`<div class="opt"><label>Your age this year<select id="age"><option value="u50">Under 50</option><option value="50">50 to 59, or 64 and over</option><option value="60">60 to 63</option></select></label><label>How it is paid<select id="mode"><option value="in">Already out of my take-home</option><option value="pre">Still to come out, pre-tax</option><option value="roth">Still to come out, Roth</option></select></label><label id="rateBox">Top tax rate, %<div class="money"><input id="rate" type="number" min="0" max="60" step="any" inputmode="decimal"></div></label></div><small id="note"></small>`:''}</div>`:''}
+ ${l[5]?`<button class="del" data-del="${id}" style="grid-column:1/-1">Remove line</button>`:''}</div>`}).join('')+`<button class="add" data-add="${c[0]}">Add a line</button></details>`).join('');
+ $('age').value=S.age;$('mode').value=S.mode;$('rate').value=S.rate;
+ $('key').innerHTML=CATS.map((c,i)=>`<li><button data-go="${c[0]}"><i style="background:var(--c${i})"></i><span>${c[1]}</span><span id="k-${c[0]}"></span><span id="p-${c[0]}"></span></button></li>`).join('');
+ paint();
+}
+
+function paint(){
+ const sums=CATS.map(total),out=Math.round(sums.reduce((a,b)=>a+b,0)*100)/100,buf=Math.round((S.take-out)*100)/100,over=buf<0;
+ const word=over?'Over budget by':'Unallocated buffer';
+ $('bufName').textContent=$('sName').textContent=word;
+ $('buf').textContent=$('sBuf').textContent=usd(Math.abs(buf));
+ for(const i of['buf','sBuf','pct'])$(i).classList.toggle('bad',over);
+ $('out').textContent=$('sOut').textContent=usd(out);
+ $('pct').textContent=share(buf,S.take);
+ $('sample').hidden=!S.sample;
+ CATS.forEach((c,i)=>{$('sum-'+c[0]).textContent=$('k-'+c[0]).textContent=usd(sums[i]);$('p-'+c[0]).textContent=S.take?Math.round(sums[i]/S.take*100)+'%':''});
+ for(const e of document.querySelectorAll('[type=range]'))e.style.setProperty('--f',e.value/e.max*100+'%');
+ const whole=Math.max(S.take,out),R=86,C=2*Math.PI*R;let at=0;
+ const parts=[...CATS.map((c,i)=>({id:c[0],name:c[1],v:sums[i],col:`var(--c${i})`})),{id:'left',name:'Unallocated buffer',v:Math.max(0,buf),col:'var(--left)'}].filter(p=>p.v>0);
+ $('ring').innerHTML=(parts.length?parts:[{id:'',v:1,col:'var(--line)'}]).map(p=>{const len=p.v/(whole||1)*C,gap=parts.length>1?Math.min(2,len/3):0,s=`<circle cx="100" cy="100" r="${R}" data-h="${p.id}" transform="rotate(-90 100 100)" style="stroke:${p.col}" stroke-dasharray="${len-gap} ${C}" stroke-dashoffset="${-at}"/>`;at+=len;return s}).join('');
+ const h=parts.find(p=>p.id===hover);
+ $('midA').textContent=h?h.name:'Outflows';
+ $('midB').textContent=usd(h?h.v:out);
+ $('midC').textContent=S.take?share(h?h.v:out,S.take)+' of pay':'';
+ for(const id of['k401','roth']){const y=S.vals[id]*12,m=cap(id),e=$('cap-'+id),o=y>m+.5;e.textContent=`${usd(y)} a year. The ${YEAR} limit is ${usd(m)}${o?`, so this is ${usd(y-m)} too much.`:'.'}`;e.classList.toggle('bad',o)}
+ $('rateBox').hidden=S.mode!=='pre';
+ $('note').textContent={in:'Not counted in outflows, because your take-home is already lower by this amount.',pre:`Costs you about ${usd(cost('k401'))} of take-home, because it also lowers your income tax.`,roth:'Paid after tax, so the full amount comes out of take-home.'}[S.mode];
+}
+const changed=()=>{S.sample=false;paint();keep()};
+const slider=(id,setVal)=>{const l=CATS.flatMap(lines).find(l=>l[0]===id),r=$('r-'+id);r.max=top(l);if(setVal)r.value=S.vals[id]};
+
+document.addEventListener('input',e=>{const t=e.target,id=t.dataset.id;
+ if(t.id==='take')S.take=num(t.value);
+ else if(id){S.vals[id]=num(t.value);if(t.type==='range')$('n-'+id).value=S.vals[id];else slider(id,true)}
+ else if(t.dataset.name){const x=S.extra.find(x=>x.id===t.dataset.name);x.name=t.value;$('n-'+x.id).ariaLabel=t.value+', dollars a month';$('r-'+x.id).ariaLabel=t.value+' slider'}
+ else if(t.id==='age'){S.age=t.value;slider('k401',true);slider('roth',true)}
+ else if(t.id==='mode')S.mode=t.value;
+ else if(t.id==='rate')S.rate=Math.min(60,num(t.value));
+ else return;
+ changed()});
+document.addEventListener('focusin',e=>{if(e.target.type==='number')e.target.select()});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.type!=='number')return;t.value=t.id==='take'?S.take:t.id==='rate'?S.rate:S.vals[t.dataset.id]??0});
+document.addEventListener('toggle',e=>{const id=e.target.id?.slice(4);if(e.target.tagName!=='DETAILS'||!e.target.isConnected)return;S.shut=S.shut.filter(x=>x!==id);if(!e.target.open)S.shut.push(id);keep()},true);
+
+const toast=(m,undo)=>{$('msg').textContent=m;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,undo?10000:4000)};
+const swap=(next,m)=>{before=structuredClone(S);S=next;build();keep();toast(m,true)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go){const x=$('cat-'+d.go);x.open=true;x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ else if(d.add){const id='x'+Date.now().toString(36);S.extra.push({id,cat:d.add,name:'New line'});S.vals[id]=0;S.sample=false;build();keep();$('name-'+id).focus();$('name-'+id).select()}
+ else if(d.del){const n=structuredClone(S);n.extra=n.extra.filter(x=>x.id!==d.del);delete n.vals[d.del];swap(n,'Line removed.')}
+ else if(b.id==='reset')swap(fresh(),'Back to the example numbers.');
+ else if(b.id==='zero'){const n=structuredClone(S);n.take=0;n.sample=false;for(const k in n.vals)n.vals[k]=0;swap(n,'Everything is at zero.');$('take').focus()}
+ else if(b.id==='undo'&&before){S=before;before=null;build();keep();$('toast').hidden=true}
+ else if(b.id==='copy')navigator.clipboard.writeText(csv()).then(()=>toast('Copied. Paste it into a spreadsheet or a .csv file.'),()=>toast('Your browser blocked the copy.'));
+ else if(b.id==='save')save()});
+const over=e=>{const id=e.target.dataset?.h||e.target.closest?.('[data-go]')?.dataset.go||null;if(id!==hover){hover=id;paint()}};
+document.querySelector('.pic').addEventListener('pointerover',over);
+document.querySelector('.pic').addEventListener('focusin',over);
+document.querySelector('.pic').addEventListener('pointerleave',()=>{hover=null;paint()});
+document.querySelector('.pic').addEventListener('focusout',()=>{hover=null;paint()});
+
+function csv(){
+ // A leading = + - @ would run as a formula in a spreadsheet, so typed names get a quote mark in front.
+ const q=x=>typeof x==='number'?x:'"'+String(x).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
+ const r2=x=>Math.round(x*100)/100,out=r2(CATS.reduce((a,c)=>a+total(c),0)),buf=r2(S.take-out);
+ return[['Category','Line','Monthly amount','Out of take-home','Yearly amount'],
+ ...CATS.flatMap(c=>lines(c).map(l=>[c[1],l[1],S.vals[l[0]]||0,cost(l[0]),r2((S.vals[l[0]]||0)*12)])),
+ ['Summary','Monthly take-home pay',S.take,'',r2(S.take*12)],['Summary','Monthly outflows',out,out,r2(out*12)],['Summary','Unallocated buffer',buf,'',r2(buf*12)],['Summary','Buffer, percent of take-home',S.take?Math.round(buf/S.take*1000)/10:'n/a','','']].map(r=>r.map(q).join(',')).join('\r\n');
+}
+let dl=null;
+async function save(){
+ const name='monthly-budget.csv',data=csv();
+ if(dl){try{await dl.save({filename:name,data})}catch{toast('The file was not saved. You can use Copy as CSV instead.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+// Hosted on claude.ai the download needs its capability; opened as a plain file the browser does it.
+if(window.claude?.use)claude.use('downloads').then(d=>{dl=d;$('save').hidden=!d},()=>{});
+else $('save').hidden=window.self!==window.top;
+
+const start=d=>{let s=d?.S;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S=load(s);build()};
+const hot=window.claude?.hot;
+build();
+hot?.snapshot?.(()=>({S}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
