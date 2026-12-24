@@ -273,6 +273,22 @@ export const sections = {
           height: 420,
         },
       },
+      {
+        name: 'Sleepy Mac',
+        kicker: 'Free · Keeps Mac awake',
+        links: [
+          { label: 'Download for Mac', href: 'https://github.com/Paritybitz/sleepy-mac/raw/main/Sleepy-Mac.dmg', icon: '↓' },
+          { label: 'Code on GitHub', href: 'https://github.com/Paritybitz/sleepy-mac', icon: '↗' },
+        ],
+        needs: 'Not affiliated with Apple.',
+        image: {
+          src: '/images/resources/sleepy-mac.webp',
+          alt: 'A little MacBook asleep on a couch, and the same MacBook running with a coffee',
+          width: 808,
+          height: 420,
+        },
+        tone: 'wash',
+      },
     ] satisfies Tool[] as Tool[],
   },
   content: {
