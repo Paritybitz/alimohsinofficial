@@ -283,7 +283,7 @@ export const sections = {
         needs: 'Not affiliated with Apple.',
         image: {
           src: '/images/resources/sleepy-mac.webp',
-          alt: 'A little MacBook asleep on a couch, and the same MacBook running with a coffee',
+          alt: 'A pixel MacBook fast asleep, and the same MacBook running with a coffee',
           width: 808,
           height: 420,
         },
