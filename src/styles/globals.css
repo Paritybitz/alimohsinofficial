@@ -2605,14 +2605,10 @@ html:not(.gl) .wave-field {
   background: var(--grain) var(--field);
 }
 
-/* The story runs straight into the calendar, navy into navy. */
+/* The calendar follows the story directly: no title band (Ali, 2026-12-28: "this space looks like a waste"). */
 .contact {
   margin-top: 0;
-  padding-top: 0;
-}
-
-.contact .head {
-  min-height: min(22rem, 46svh);
+  padding-top: clamp(3rem, 8vh, 5rem);
 }
 
 .partner__title {

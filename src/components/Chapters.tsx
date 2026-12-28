@@ -3,7 +3,6 @@ import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { InkImage } from './Ink'
 import { MaybeLink } from './links'
-import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
 
 /* The page is for one visitor, a business owner (Ali, 2026-12-28). Very little text. */
@@ -58,10 +57,9 @@ export function Contact({ onTop, onTools }: { onTop: () => void; onTools: () => 
   const email = socialLinks.email.href
   return (
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
-      <SectionHead label="Contact" title="Book a call." titleId="contact-title" onField />
       <div className="contact__main">
         <div className="contact__book" id="book">
-          <Booking />
+          <Booking title="Book a call." titleId="contact-title" />
         </div>
         <figure className="contact__photo" data-ink-hover>
           <InkImage

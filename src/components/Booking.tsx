@@ -140,7 +140,7 @@ function TimePicker({ slots, onPick }: { slots: string[]; onPick: (time: string)
   )
 }
 
-export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: string }) {
+export function Booking({ onBack, title = booking.title, titleId }: { onBack?: () => void; title?: string; titleId?: string }) {
   const now = useMemo(() => zoneNow(), [])
   const today: Ymd = { y: now.y, m: now.m, d: now.d }
   const last = addDays(today, booking.horizon)
@@ -232,7 +232,7 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
         <aside className="bk__info">
           <p className="bk__who">Ali Mohsin</p>
           <h3 className="bk__title" id={titleId}>
-            {booking.title}
+            {title}
           </h3>
           <p className="bk__meta">
             {booking.minutes} min · {booking.price} · {booking.timezoneLabel}

@@ -47,7 +47,6 @@ export function Site() {
     const hero = document.querySelector<HTMLElement>('.hero')
     const stage = document.querySelector<HTMLElement>('.hero__stage')
     const story = document.querySelector<HTMLElement>('.story')
-    const band = document.querySelector<HTMLElement>('.contact .head')
     const scene = document.querySelector<HTMLElement>('.story__stage')
 
     const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
@@ -82,8 +81,7 @@ export function Site() {
           story.dataset.go = place.toFixed(4)
           story.dataset.step = into < h * -0.35 ? '' : String(Math.min(3, Math.floor(Math.max(0, place) + 0.48)))
         }
-        // The calendar's title band is the same navy, right under the story.
-        onStory = into < story.offsetHeight + (band?.offsetHeight ?? 0) - 40
+        onStory = into < story.offsetHeight - 40
       }
       const header = headerRef.current
       if (header) {
