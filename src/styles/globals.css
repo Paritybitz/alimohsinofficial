@@ -642,13 +642,24 @@ html:not(.gl) .ink-enso {
   padding-top: 0.35rem;
 }
 
-/* Chapter numerals in red, like the seal on a print (2026-12-10). */
-.head__mark {
-  font-family: var(--font-mincho);
-  font-weight: 500;
-  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);
-  line-height: 1;
-  color: var(--red);
+/* The playhead at the start of each clip. */
+.head__play {
+  position: relative;
+  width: 2px;
+  height: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  margin-left: 5px;
+  background: var(--red);
+}
+
+.head__play::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 12px;
+  height: 15px;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
 }
 
 .head__label {
@@ -668,6 +679,13 @@ html:not(.gl) .ink-enso {
   line-height: 0.96;
   letter-spacing: -0.02em;
   color: var(--ink);
+  /* Room for the tails of the letters in the drawn version. */
+  padding: 0.12em 0.04em 0.16em 0;
+  margin-block: -0.12em -0.16em;
+}
+
+html.gl .head__title.is-drawn {
+  color: transparent;
 }
 
 .head__intro {
@@ -851,9 +869,13 @@ html:not(.gl) .ink-enso {
   color: var(--paper-light);
 }
 
-.contact .head__mark,
 .contact .head__title {
   color: var(--paper-light);
+}
+
+.contact .head__play,
+.contact .head__play::before {
+  background: var(--second);
 }
 
 .contact .head__label {
@@ -2315,11 +2337,83 @@ html.still .mark {
   animation-duration: 1ms !important;
 }
 
+/* The page as a timeline: one clip per section, a playhead for the scroll. */
+.timeline {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0 var(--gutter) max(0.35rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 88%, transparent) 55%);
+  pointer-events: none;
+}
+
+.timeline__time {
+  font: 500 0.6875rem/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+
+.timeline__track {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+
+.timeline__clip {
+  flex-basis: 0;
+  min-width: 0;
+  height: 1.75rem;
+  pointer-events: auto;
+}
+
+.timeline__clip::before {
+  content: '';
+  display: block;
+  height: 6px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+  transition: background-color 200ms var(--ease);
+}
+
+.timeline__clip:hover::before {
+  background: color-mix(in srgb, var(--ink) 48%, transparent);
+}
+
+.timeline__clip[aria-current]::before {
+  background: var(--second);
+}
+
+.timeline__head {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 20px;
+  margin: -10px 0 0 -1px;
+  background: var(--red);
+}
+
+.timeline__head::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 10px;
+  height: 9px;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
 /* Preview only: the brand colour picker (PalettePicker.tsx). */
 .palettes {
   position: fixed;
   left: 50%;
-  bottom: 0.75rem;
+  bottom: 2.5rem;
   z-index: 50;
   display: flex;
   max-width: calc(100vw - 1rem);

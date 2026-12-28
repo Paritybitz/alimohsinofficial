@@ -59,6 +59,8 @@ export function setPalette(name: PaletteName) {
   for (const theme of ['light', 'dark'] as const) {
     PALETTE[theme].paper = hex(p[theme].paper)
     PALETTE[theme].ink = hex(p[theme].ink)
+    PALETTE[theme].second = hex(p[theme].second)
+    PALETTE[theme].accent = hex(p[theme].accent)
   }
   const theme = currentTheme()
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p[theme].paper)

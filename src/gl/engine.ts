@@ -22,7 +22,7 @@ import { makeFibreCanvas } from './paper'
 const SHOW_LEAVES = false
 const NO_AUTO_INK = true
 
-export type PlaneKind = 'photo' | 'ink' | 'enso'
+export type PlaneKind = 'photo' | 'ink' | 'enso' | 'title'
 
 export interface PlaneOptions {
   kind: PlaneKind
@@ -72,9 +72,9 @@ export const hex = (value: string): RGB => {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
-export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; dark: number }> = {
-  light: { paper: hex('#f3f0e6'), ink: hex('#0b0b0a'), dark: 0 },
-  dark: { paper: hex('#0f0f0e'), ink: hex('#e8e3d5'), dark: 1 },
+export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; second: RGB; accent: RGB; dark: number }> = {
+  light: { paper: hex('#f3f0e6'), ink: hex('#0b0b0a'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 },
+  dark: { paper: hex('#0f0f0e'), ink: hex('#e8e3d5'), second: hex('#f2b340'), accent: hex('#8fb2ff'), dark: 1 },
 }
 
 interface Target {
@@ -819,21 +819,20 @@ export class InkEngine {
 
   private renderPaper(scrollY: number) {
     const t = this.theme
-    const fade = Math.min(1, Math.max(0, scrollY / (this.cssH * 0.8)))
-    const strength = t.dark ? 0.36 - 0.14 * fade : 0.3 - 0.13 * fade
     const p = this.programs.paper.use()
     this.bind(0, this.dye.read.tex)
     this.bind(1, this.fibre)
+    this.bind(2, this.floatTargets ? this.velocity.read.tex : this.blank)
     p.i('uDye', 0)
       .i('uFiber', 1)
-      .f('dyeTexel', 1 / this.dye.read.w, 1 / this.dye.read.h)
+      .i('uVelocity', 2)
       .f('resolution', this.canvas.width, this.canvas.height)
       .f('pixelRatio', this.dpr)
       .f('scroll', scrollY)
       .f('paper', ...t.paper)
       .f('ink', ...t.ink)
       .f('dark', t.dark)
-      .f('strength', strength)
+      .f('second', ...t.second)
       .f('time', this.time)
     this.draw(null)
   }
@@ -847,6 +846,8 @@ export class InkEngine {
     p.f('viewport', this.cssW, this.cssH)
       .f('paper', ...t.paper)
       .f('ink', ...t.ink)
+      .f('second', ...t.second)
+      .f('accent', ...t.accent)
       .f('dark', t.dark)
       .f('time', this.time)
       .i('uTex', 0)
@@ -903,7 +904,7 @@ export class InkEngine {
         .f('angle', angle)
         .f('mat', plane.opts.mat)
         .f('gentle', (plane.opts.gentle ?? plane.opts.tone === 'color') ? 1 : 0)
-        .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : 2)
+        .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : plane.opts.kind === 'title' ? 3 : 2)
         .f('aspect', w / h)
         .f('imageAspect', plane.imageAspect)
         .f('reveal', eased)
@@ -951,7 +952,7 @@ export class InkEngine {
     }
 
     if (plane.progress > 0.85) {
-      const rate = (this.coarse ? 5 : 9) + plane.hover * (this.coarse ? 18 : 70)
+      const rate = (this.coarse ? 2 : 4) + plane.hover * (this.coarse ? 12 : 45)
       plane.dustCarry += rate * dt
       while (plane.dustCarry >= 1) {
         plane.dustCarry -= 1

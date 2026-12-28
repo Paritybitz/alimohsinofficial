@@ -268,14 +268,14 @@ export const PAPER = /* glsl */ `${HEADER}
 in vec2 vUv;
 uniform sampler2D uDye;
 uniform sampler2D uFiber;
-uniform vec2 dyeTexel;
 uniform vec2 resolution;   // device px
 uniform float pixelRatio;
 uniform float scroll;      // css px
 uniform vec3 paper;
 uniform vec3 ink;
 uniform float dark;
-uniform float strength;
+uniform sampler2D uVelocity;
+uniform vec3 second;
 uniform float time;
 out vec4 outColor;
 ${NOISE}
@@ -286,22 +286,25 @@ void main() {
   float fibre = texture(uFiber, page / 420.0).r;
   float mottle = fbm(page / 380.0);
 
-  float dye = texture(uDye, vUv).r;
-  float dl = texture(uDye, vUv - vec2(dyeTexel.x, 0.0)).r;
-  float dr = texture(uDye, vUv + vec2(dyeTexel.x, 0.0)).r;
-  float dt = texture(uDye, vUv + vec2(0.0, dyeTexel.y)).r;
-  float db = texture(uDye, vUv - vec2(0.0, dyeTexel.y)).r;
-  // Ink pools at the edge of each ring, like sumi on water.
-  float edge = length(vec2(dr - dl, dt - db));
-
-  float amount = dye * (0.8 + 0.4 * fibre) + edge * 0.9;
-  float inkAlpha = clamp(amount * strength, 0.0, 0.9);
+  // The page is made of the same data points as the first screen
+  // (2026-12-28). They scroll with the page; a slow landscape passes under
+  // them, and what the pointer stirs makes them swell.
+  float cell = 14.0;
+  vec2 m = (floor(page / cell) + 0.5) * cell;
+  vec2 mUv = vec2(m.x, resolution.y / pixelRatio - (m.y - scroll)) * pixelRatio / resolution;
+  vec2 flow = texture(uVelocity, mUv).xy * vec2(1.0, -1.0);
+  float push = clamp(length(flow) * 0.0022, 0.0, 1.0);
+  float dye = texture(uDye, mUv).r;
+  float land = fbm(m / 520.0 + vec2(time * 0.012, 0.0));
+  float ridge = smoothstep(0.42, 0.72, land);
+  vec2 off = page - m - flow / max(length(flow), 1.0) * push * 4.0;
+  float size = 0.7 + 0.75 * ridge + 2.6 * push + 3.0 * dye;
+  float point = smoothstep(size + 0.6, size - 0.6, length(off));
+  float seen = mix(0.13, 0.17, dark) * (0.45 + 0.9 * ridge) + 0.4 * push + 0.5 * dye;
 
   vec3 base = paper;
-  // Light paper: fibres are a little darker. Dark paper: a little lighter.
-  base += mix(-0.045, 0.03, dark) * fibre;
-  base += mix(-0.018, 0.012, dark) * (mottle - 0.5);
-  vec3 color = mix(base, ink, inkAlpha);
+  base += mix(-0.012, 0.01, dark) * (mottle - 0.5) + mix(-0.012, 0.008, dark) * fibre;
+  vec3 color = mix(base, mix(ink, second, clamp(push * 1.6 + dye, 0.0, 1.0)), clamp(point * seen, 0.0, 0.85));
   // Blue-noise-ish dither so the gradients never band.
   color += (hash(gl_FragCoord.xy + fract(time) * 61.0) - 0.5) / 255.0 * 2.0;
   outColor = vec4(color, 1.0);
@@ -350,6 +353,8 @@ uniform float dark;
 uniform float wash;         // 1 = ink-wash print, 0 = natural colour
 uniform vec2 rectSize;      // css px
 uniform float mat;          // paper border, as a share of the short side (0 = none)
+uniform vec3 second;
+uniform vec3 accent;
 uniform float gentle;       // 1 for photos of people: pixels stay off the middle (faces)
 out vec4 outColor;
 ${NOISE}
@@ -372,6 +377,24 @@ void main() {
     float m = smoothstep(front, front - 0.12, rise);
     // Pale ink on night paper is brighter than black on white: soften it.
     outColor = vec4(ink, a * m * opacity * mix(1.0, 0.86, dark));
+    return;
+  }
+
+  if (mode == 3) {
+    // A title: points first, then letters, as the playhead passes.
+    vec2 px = vUv * rectSize;
+    float front = reveal * 1.04;
+    float cell = 4.0;
+    vec2 id = floor(px / cell);
+    vec2 mid = (id + 0.5) * cell;
+    float ahead = clamp((vUv.x - front) / 0.6, 0.0, 1.0);
+    float letter = texture(uTex, vUv).a;
+    float data = texture(uTex, mid / rectSize).a;
+    float n = hash(id + floor(time * 4.0));
+    float point = smoothstep(0.52, 0.34, length(px - mid) / cell) * step(0.35, data) * step(ahead * 0.75, n);
+    float a = mix(letter, point, step(front, vUv.x));
+    float line = smoothstep(1.4, 0.6, abs(px.x - front * rectSize.x)) * step(0.001, reveal) * (1.0 - smoothstep(0.985, 1.0, reveal));
+    outColor = vec4(mix(ink, accent, line), max(a, line) * opacity);
     return;
   }
 
@@ -412,27 +435,34 @@ void main() {
   vec2 ripple = (rel / max(md, 0.001)) * sin(md * 46.0 - time * 5.5) * 0.0065 * lens;
   ripple.x /= aspect;
 
-  // Living pixels: near the pointer, and in a slow band that travels across
-  // the image, the picture breaks into tiles that the water nudges.
-  float band = fract(time * 0.028 + seed * 5.3) * 3.4 - 1.2;
-  float idle = smoothstep(0.13, 0.0, abs(dot(vUv - 0.5, vec2(0.62, 0.78)) + 0.5 - band)) * 0.42;
-  float near = hover * smoothstep(0.42, 0.0, md);
-  // On people, the tiles keep to the edges and stay small: faces stay whole.
+  // The picture is generated in front of you: a playhead crosses it, ahead of
+  // it lie data points, coarse and noisy, behind it the finished frame.
+  float unit = 5.0;
+  vec2 px = vUv * rectSize;
+  vec2 big = floor(px / (unit * 4.0));
+  float front = reveal * 1.02;
+  float ahead = clamp(((big.x + 0.5) * unit * 4.0 / rectSize.x - front) / 0.5, 0.0, 1.0);
+  float raw = step(front, vUv.x);
+  // The edge of a finished picture falls apart into the same points.
+  float fw = max(min(rectSize.x, rectSize.y) * 0.1, 14.0);
+  vec2 half_ = min(px, rectSize - px);
+  // Near the pointer it shows what it is made of. Faces stay whole.
+  float near = hover * smoothstep(0.34, 0.05, md);
   float rim2 = smoothstep(0.28, 0.48, max(abs(pUv.x - 0.5), abs(pUv.y - 0.5)));
   near *= mix(1.0, 0.45 * rim2, gentle);
-  idle *= mix(1.0, rim2, gentle);
-  float pix = clamp(max(near * 1.15, idle) * min(1.0, reveal * 1.4), 0.0, 1.0);
-  float cellPx = floor(mix(1.0, 26.0, pix * pix) / 2.0) * 2.0;
-  vec2 cellUv = max(vec2(cellPx) / rectSize, vec2(1e-4));
-  vec2 cellId = floor(pUv / cellUv);
-  vec2 cellCentre = (cellId + 0.5) * cellUv;
-  // Each tile drifts a little on its own, more where the water moves.
-  vec2 jitter = (vec2(hash(cellId + seed), hash(cellId.yx + seed * 3.1)) - 0.5) * cellUv * 0.6 * pix;
-  vec2 sampleUv = cellPx > 1.5 ? cellCentre + jitter + flowOffset * 6.0 * pix : pUv;
-  float gap = cellPx > 9.0 ? step(0.1, fract(pUv.x / cellUv.x)) * step(0.1, fract(pUv.y / cellUv.y)) : 1.0;
-
+  float lv = ahead * 2.4 + (hash(big + seed) - 0.5) * 1.1;
+  float cell = raw > 0.5 ? (lv > 1.75 ? unit * 4.0 : lv > 0.8 ? unit * 2.0 : unit) : unit;
+  vec2 id = floor(px / cell);
+  vec2 mid = (id + 0.5) * cell;
+  float rimMid = min(min(mid.x, rectSize.x - mid.x), min(mid.y, rectSize.y - mid.y)) / fw;
+  float solid = clamp(rimMid + (hash(id + seed * 9.0) - 0.5) * 0.35, 0.0, 1.0);
+  float asPoints = max(raw, max(step(solid, 0.999), step(0.12, near)));
+  float rad = mix(0.12, 0.72, solid) * mix(1.0, 0.62, near);
+  if (raw > 0.5) rad = min(rad, 0.2 + 0.28 * hash(id + floor(time * 3.0 + hash(id) * 5.0)));
+  float point = smoothstep(rad + 0.09, rad - 0.09, length(px - mid) / cell);
+  vec2 sampleUv = asPoints > 0.5 ? mix(pUv, (mid / rectSize - matUv) / (1.0 - 2.0 * matUv), 1.0) : pUv;
   vec2 scale = innerAspect > imageAspect ? vec2(1.0, imageAspect / innerAspect) : vec2(innerAspect / imageAspect, 1.0);
-  vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - pix);
+  vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - asPoints);
   vec4 tex = texture(uTex, uv);
   vec3 graded = brandGrade(tex.rgb);
   float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
@@ -442,14 +472,6 @@ void main() {
   // People stay in natural colour, only a breath of paper over them.
   vec3 natural = graded;
   vec3 base = mix(natural, inkWash, wash);
-
-  vec2 q = (vUv - 0.5) * vec2(aspect, 1.0);
-  float d = length(q) / length(vec2(aspect, 1.0) * 0.5);
-  float n = fbm(vUv * 4.0 + seed);
-  float front = reveal * 1.3;
-  float shape = d + (n - 0.5) * 0.22;
-  float m = smoothstep(front, front - 0.06, shape);
-  float rim = smoothstep(0.035, 0.0, abs(shape - front + 0.03)) * (1.0 - smoothstep(0.75, 1.0, reveal));
 
   float reach = hover * (length(vec2(aspect, 1.0)) + 0.2);
   float rings = 0.5 + 0.5 * cos(md * 70.0 - time * 2.4);
@@ -464,17 +486,14 @@ void main() {
   float lip = smoothstep(0.0, 3.0, min(edge.x, edge.y));
   vec3 matPaper = mix(vec3(0.985, 0.975, 0.95), vec3(0.86, 0.84, 0.8), dark) * (0.94 + 0.06 * lip);
   color = mix(color, matPaper, onMat);
-  gap = mix(gap, 1.0, onMat);
-  color = mix(color, toneLow(), rim * 0.85);
-  // Soft edges (Ali, 2026-12-11: "blended in with the background"). The
-  // picture fades into the paper over about a ninth of its short side, along
-  // an uneven line, like ink that bled into the paper. No hard border.
-  vec2 ePx = min(vUv, 1.0 - vUv) * rectSize;
-  float fw = max(min(rectSize.x, rectSize.y) * 0.11, 12.0);
-  float fx = smoothstep(0.0, 1.0, ePx.x / fw + (fbm(vec2(vUv.y * 5.0, seed * 7.0)) - 0.5) * 0.7);
-  float fy = smoothstep(0.0, 1.0, ePx.y / fw + (fbm(vec2(vUv.x * 5.0, seed * 3.0 + 2.0)) - 0.5) * 0.7);
-  float feather = fx * fy;
-  outColor = vec4(color, m * tex.a * opacity * mix(1.0, gap, 0.4) * feather);
+  float alpha = mix(1.0, point, asPoints) * tex.a * opacity;
+  if (raw > 0.5) {
+    float n = hash(id * 1.3 + floor(time * 3.0));
+    color = mix(color, mix(ink, second, step(0.9, n)), step(1.0 - 0.4 * ahead, hash(id + 4.0)) * 0.8);
+  }
+  // The playhead itself, while it works.
+  float line = smoothstep(1.4, 0.6, abs(px.x - front * rectSize.x)) * step(0.001, reveal) * (1.0 - smoothstep(0.985, 1.0, reveal));
+  outColor = vec4(mix(color, accent, line), max(alpha, line));
 }
 `
 
@@ -581,6 +600,8 @@ void main() {
   vec3 hi = dark > 0.5 ? ink : paper;
   vec3 inkTone = mix(lo, hi, smoothstep(0.04, 0.96, lum));
   vec3 color = mix(brandGrade(tex.rgb), inkTone, wash * (1.0 - hover));
-  outColor = vec4(color, vAlpha * tex.a);
+  // round, like every other point on the page
+  float r = length(gl_PointCoord - 0.5);
+  outColor = vec4(color, vAlpha * tex.a * smoothstep(0.5, 0.38, r));
 }
 `

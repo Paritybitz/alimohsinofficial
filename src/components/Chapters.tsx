@@ -15,12 +15,12 @@ import { SocialIcon } from './SocialIcons'
 
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-/* ── 序 About ──────────────────────────────────────────────── */
+/* ── About ──────────────────────────────────────────────── */
 
 export function About() {
   return (
     <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead mark="序" markLabel="jo, prelude" label="About" title="What I do." titleId="about-title" />
+      <SectionHead label="About" title="What I do." titleId="about-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover>
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
@@ -49,7 +49,7 @@ function RedWord({ text, word }: { text: string; word?: string }) {
   )
 }
 
-/* ── 資 Resources ──────────────────────────────────────────── */
+/* ── Resources ──────────────────────────────────────────── */
 
 export function Resources() {
   const { title } = sections.resources
@@ -58,7 +58,7 @@ export function Resources() {
   const columns = items.length === 2 || items.length === 4 ? 2 : 3
   return (
     <section className="chapter resources" id="resources" aria-labelledby="resources-title">
-      <SectionHead mark="資" markLabel="shi, resources" label="Resources" title={title} titleId="resources-title" />
+      <SectionHead label="Resources" title={title} titleId="resources-title" />
       <ul className={`tools tools--${columns}`}>
         {items.map((r) => (
           <li key={r.name} className="tool">
@@ -85,13 +85,13 @@ export function Resources() {
   )
 }
 
-/* ── 一 Content ──────────────────────────────────────────────── */
+/* ── Content ──────────────────────────────────────────────── */
 
 export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
   const { title, reels, brands, stats, partner } = sections.content
   return (
     <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead mark="一" markLabel="ichi, one" label="Content" title={title} titleId="content-title" />
+      <SectionHead label="Content" title={title} titleId="content-title" />
 
       <ul className="reels reels--first">
         {reels.map((r) => (
@@ -159,13 +159,13 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
   )
 }
 
-/* ── 二 Career: names and years only ───────────────────────── */
+/* ── Career: names and years only ───────────────────────── */
 
 export function Career() {
   const { title, roles, resume } = sections.career
   return (
     <section className="chapter" id="career" aria-labelledby="career-title">
-      <SectionHead mark="二" markLabel="ni, two" label="Career" title={title} titleId="career-title" />
+      <SectionHead label="Career" title={title} titleId="career-title" />
       <ol className="roles roles--short">
         {roles.map((r) => (
           <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
@@ -211,13 +211,13 @@ function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
   )
 }
 
-/* ── 結 Contact ────────────────────────────────────────────── */
+/* ── Contact ────────────────────────────────────────────── */
 
 export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: BlogPost) => void }) {
   const email = socialLinks.email.href
   return (
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
-      <SectionHead mark="結" markLabel="musubi, the knot at the end" label="Contact" title="Book a call." titleId="contact-title" />
+      <SectionHead label="Contact" title="Book a call." titleId="contact-title" onField />
       <div className="contact__main">
         <div className="contact__book" id="book">
           <Booking />

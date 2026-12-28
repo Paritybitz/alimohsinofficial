@@ -188,6 +188,7 @@ void main(){
       float far=length(w-paper);
       float rad=clamp(.13+.55*sqrt(far),.1,mix(.52,.46,raw))*mix(1.,.78+.4*n,raw);
       float letter=smoothstep(cell*.5,-cell*.2,nameD(m));
+      rad=min(rad,.47);
       rad=mix(rad,.5,letter);
       alpha=smoothstep(rad+px/cell*.8,rad-px/cell*.8,d);
       c=w;
