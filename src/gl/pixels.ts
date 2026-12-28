@@ -148,6 +148,8 @@ export function createPixels(canvas: HTMLCanvasElement, still: boolean): Signatu
   let dirty = true
   let shape = ''
   let seen = -1
+  // The age of the last picture: the arrival must be drawn to its end, also after a stall.
+  let drawn = 0
 
   const move = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
@@ -188,8 +190,9 @@ export function createPixels(canvas: HTMLCanvasElement, still: boolean): Signatu
     for (const i of [0, 1]) cam[i] += (aim[i] - cam[i]) * (1 - Math.exp(-dt * 4))
     const settling = Math.abs(aim[0] - cam[0]) + Math.abs(aim[1] - cam[1]) > 0.002
     // It rests when nothing moves.
-    if (!dirty && !settling && go === seen && age > 2.4) return
+    if (!dirty && !settling && go === seen && drawn > 2.4) return
     seen = go
+    drawn = age
     dirty = false
     gl.viewport(0, 0, cw, ch)
     gl.clearColor(0, 0, 0, 0)
