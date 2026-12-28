@@ -158,7 +158,7 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
   const [error, setError] = useState('')
   const live = booking.endpoint !== ''
   // The preview shows the new hours and never writes to Ali's calendar.
-  const preview = !!import.meta.env.VITE_PALETTES
+  const preview = !!import.meta.env.VITE_PREVIEW
   const timesRef = useRef<HTMLDivElement>(null)
 
   const slotsFor = (k: Ymd) => (live && remote[keyOf(k)]) || configSlots(k, now)

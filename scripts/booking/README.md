@@ -1,8 +1,8 @@
 # Booking backend (Google Apps Script)
 
 The calendar on the Contact section works in two modes:
-- `booking.endpoint` empty (now): the visitor picks a time, and the site opens a pre-filled email to Ali.
-- `booking.endpoint` set: the site reads free times from Ali's Google Calendar and books the call directly (event + invite to the guest).
+- `booking.endpoint` empty: the visitor picks a time, and the site opens a pre-filled email to Ali.
+- `booking.endpoint` set (now): the site reads free times from Ali's Google Calendar and books the call directly (event + invite to the guest).
 
 ## Deploy (Ali does this once, in his own Google account, free)
 1. Open https://script.google.com and make a new project named "alimohsin booking".

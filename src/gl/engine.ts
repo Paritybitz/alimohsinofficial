@@ -73,8 +73,8 @@ export const hex = (value: string): RGB => {
 }
 
 export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; second: RGB; accent: RGB; dark: number }> = {
-  light: { paper: hex('#f3f0e6'), ink: hex('#0b0b0a'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 },
-  dark: { paper: hex('#0f0f0e'), ink: hex('#e8e3d5'), second: hex('#f2b340'), accent: hex('#8fb2ff'), dark: 1 },
+  light: { paper: hex('#f3f0e6'), ink: hex('#13244b'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 },
+  dark: { paper: hex('#0f1b38'), ink: hex('#f0ebdd'), second: hex('#f2b340'), accent: hex('#8fb2ff'), dark: 1 },
 }
 
 /** The colour fields (Partner, Book a call): navy in both themes. */

@@ -11,7 +11,6 @@ import { Booking } from './Booking'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
 import { Hero } from './Hero'
-import { PalettePicker } from './PalettePicker'
 import { Story } from './Story'
 
 /** Blocks of text the automatic ink drops keep away from. */
@@ -181,7 +180,6 @@ export function Site() {
         Skip to booking a call
       </a>
       <Header ref={headerRef} />
-      {import.meta.env.VITE_PALETTES && <PalettePicker />}
       <div ref={contentRef} className="scroller">
         <main>
           <Hero />

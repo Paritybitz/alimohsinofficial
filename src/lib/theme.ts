@@ -9,7 +9,7 @@ export type Theme = 'light' | 'dark'
 
 const KEY = 'theme'
 const media = window.matchMedia('(prefers-color-scheme: dark)')
-const PAPER: Record<Theme, string> = { light: '#f3f0e6', dark: '#0f0f0e' }
+const PAPER: Record<Theme, string> = { light: '#f3f0e6', dark: '#0f1b38' }
 
 export function readPref(): ThemePref {
   try {

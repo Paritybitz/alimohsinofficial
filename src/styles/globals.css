@@ -1,22 +1,21 @@
 /* ─── Tokens ──────────────────────────────────────────────── */
 
-/* "Cut nib" brand look: ink on paper, plus ONE red (Ali, 2026-12-09, mood
-   board 2, option C). Ali asked for more red on 2026-12-10: chapter numerals,
-   the Urdu name, the Resources nav link, the calendar ring, link underlines on
-   hover, one red phrase per block. Still one red, no other colours, same red
-   in both themes.
-   Dark is the same paper at night: sumi-black paper, pale ink. */
+/* Navy, marigold and one blue accent on cream (Ali, 2026-12-28: "navy blue,
+   another color, and accent color"; red and black "feels very bloody and
+   vampire like"). Dark is navy paper with cream ink. --red keeps its old name:
+   it is the accent. Same values as PALETTE in gl/engine.ts. */
 :root {
-  --red: #c8231e;
-  /* The one flat colour field (Contact): the same in both themes. */
-  --field: #c8231e;
+  --red: #2a5fd0;
+  --second: #f2b340;
+  /* The flat colour field: navy in both themes. */
+  --field: #13244b;
   --paper-light: #f3f0e6;
   --paper: #f3f0e6;
-  --ink: #0b0b0a;
-  --ink-2: rgb(11 11 10 / 0.74);
-  --ink-3: rgb(11 11 10 / 0.5);
-  --hairline: rgb(11 11 10 / 0.14);
-  --tile: rgb(11 11 10 / 0.05);
+  --ink: #13244b;
+  --ink-2: color-mix(in srgb, #13244b 74%, transparent);
+  --ink-3: color-mix(in srgb, #13244b 50%, transparent);
+  --hairline: color-mix(in srgb, #13244b 15%, transparent);
+  --tile: color-mix(in srgb, #13244b 5%, transparent);
 
   --font-display: 'Brand Display', 'Bodoni 72', Didot, Georgia, serif;
   --font-serif: 'Brand Serif', 'Times New Roman', Georgia, serif;
@@ -37,12 +36,13 @@
 }
 
 :root[data-theme='dark'] {
-  --paper: #0f0f0e;
-  --ink: #e8e3d5;
-  --ink-2: rgb(232 227 213 / 0.74);
-  --ink-3: rgb(232 227 213 / 0.5);
-  --hairline: rgb(232 227 213 / 0.16);
-  --tile: rgb(232 227 213 / 0.06);
+  --red: #8fb2ff;
+  --paper: #0f1b38;
+  --ink: #f0ebdd;
+  --ink-2: color-mix(in srgb, #f0ebdd 74%, transparent);
+  --ink-3: color-mix(in srgb, #f0ebdd 50%, transparent);
+  --hairline: color-mix(in srgb, #f0ebdd 15%, transparent);
+  --tile: color-mix(in srgb, #f0ebdd 5%, transparent);
   color-scheme: dark;
 }
 
@@ -2038,11 +2038,11 @@ html.gl .head__title.is-drawn {
    4.5:1 dark) so they still read as closed; open days in full ink with a
    clear dot. Same ink on paper, no boxes. Behaviour unchanged. */
 :root {
-  --ink-62: rgb(11 11 10 / 0.62);
+  --ink-62: color-mix(in srgb, #13244b 62%, transparent);
 }
 
 :root[data-theme='dark'] {
-  --ink-62: rgb(232 227 213 / 0.62);
+  --ink-62: color-mix(in srgb, #f0ebdd 62%, transparent);
 }
 
 
@@ -2623,49 +2623,4 @@ html:not(.gl) .wave-field {
   min-height: clamp(16rem, 34vw, 23rem);
   align-content: start;
   gap: 1.1rem;
-}
-
-/* Preview only: the brand colour picker (PalettePicker.tsx). */
-.palettes {
-  position: fixed;
-  left: 40%;
-  bottom: 2.5rem;
-  z-index: 50;
-  display: flex;
-  max-width: calc(100vw - 1rem);
-  background: var(--paper);
-  border: 1px solid var(--ink-3);
-  transform: translateX(-50%);
-}
-
-.palettes button {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  padding: 0 0.7rem;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: 500 0.8125rem/1 var(--font-text);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.palettes button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.palettes i {
-  width: 2rem;
-  height: 0.9rem;
-  outline: 1px solid var(--paper-light);
-}
-
-@media (max-width: 40rem) {
-  .palettes button {
-    padding: 0 0.5rem;
-    gap: 0.3rem;
-  }
 }
