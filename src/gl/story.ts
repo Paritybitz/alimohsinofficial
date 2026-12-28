@@ -1,9 +1,9 @@
 /**
- * How Ali works, told by one pile of cubes (Ali, 2026-12-28: "a webgl use of
- * creating a workflow that seems super intuitive from the client's
- * perspective, not technical"). The same cubes are a small shop, then the
- * messages that eat the owner's time, then a full week plan, then the shop
- * with its lights on. The scroll moves the story; nothing moves by itself.
+ * How Ali works, told by one pile of cubes: a small business, the busywork
+ * that rains on it, one friendly machine that clears it, and the business
+ * grown into a skyline. For any business, not one use case (Ali, 2026-12-28:
+ * "think more impactful and broader"). The scroll moves the story; nothing
+ * moves by itself.
  */
 import { hex } from './engine'
 
@@ -59,16 +59,15 @@ const hash = (n: number) => {
   return s - Math.floor(s)
 }
 
-/** A small shop on its own block of pavement. `lit`: the lights are on, with a tick over the roof. */
-function shop(lit: boolean): Shape {
+/** The small business: walls, a door, windows, an awning. y = 0 is the pavement. */
+function shop(lit: boolean): Cube[] {
   const c: Cube[] = []
-  for (let x = -12; x <= 12; x++) for (let z = -8; z <= 11; z++) c.push([x, -1, z, NAVY])
+  const glass = lit ? GOLD : PALE
   for (let y = 0; y <= 13; y++)
     for (let x = -9; x <= 9; x++)
       for (let z = -6; z <= 6; z++) {
         if (Math.abs(x) !== 9 && Math.abs(z) !== 6) continue
         let k = CREAM
-        const glass = lit ? GOLD : PALE
         if (z === 6 && x >= 3 && x <= 6 && y <= 5) k = x === 6 && y === 3 ? GOLD : BLUE
         else if (z === 6 && x >= -7 && x <= 0 && y >= 2 && y <= 5) k = x === -4 || x === -3 ? CREAM : glass
         else if (Math.abs(x) === 9 && z >= -3 && z <= 3 && y >= 3 && y <= 6) k = z === 0 ? CREAM : glass
@@ -76,7 +75,6 @@ function shop(lit: boolean): Shape {
         c.push([x, y, z, k])
       }
   for (let x = -8; x <= 8; x++) for (let z = -5; z <= 5; z++) c.push([x, 12, z, NAVY])
-  // the awning
   for (let x = -9; x <= 9; x++)
     for (const [y, z] of [
       [10, 7],
@@ -85,62 +83,137 @@ function shop(lit: boolean): Shape {
       [8, 9],
     ])
       c.push([x, y, z, Math.floor((x + 9) / 2) % 2 ? CREAM : GOLD])
-  // a small tree
-  for (let y = 0; y < 3; y++) c.push([-11, y, 9, CREAM])
-  for (let x = -12; x <= -10; x++) for (let z = 8; z <= 10; z++) for (let y = 3; y <= 5; y++) c.push([x, y, z, BLUE])
-  if (lit)
-    for (const [x, y] of [[-4, 19], [-3, 18], [-2, 17], [-1, 18], [0, 19], [1, 20], [2, 21], [3, 22]])
-      for (const dy of [0, 1]) for (const z of [0, 1]) c.push([x, y + dy, z, GOLD])
-  return { cubes: c.map(([x, y, z, k]) => [x, y - (lit ? 9 : 6.5), z, k]), cell: lit ? 0.62 : 0.7 }
+  return c
 }
 
-/** The phone, and the messages that pile up around it. */
-function messages(): Shape {
+const slab = (x0: number, x1: number, z0: number, z1: number): Cube[] => {
   const c: Cube[] = []
-  for (let x = -5; x <= 5; x++)
-    for (let y = -10; y <= 10; y++) {
-      if (Math.abs(x) === 5 && Math.abs(y) === 10) continue
-      const edge = Math.abs(x) === 5 || Math.abs(y) >= 9
-      c.push([x, y, 0, edge ? CREAM : NAVY])
-      c.push([x, y, -1, CREAM])
-    }
-  const bubble = (bx: number, by: number, z: number, color: number, tail: 1 | -1) => {
-    const dots = color === GOLD ? NAVY : BLUE
-    for (let x = 0; x < 11; x++)
-      for (let y = 0; y < 6; y++) {
-        if ((x === 0 || x === 10) && (y === 0 || y === 5)) continue
-        c.push([bx + x, by + y, z, y === 3 && x % 3 === 2 ? dots : color])
-        c.push([bx + x, by + y, z - 1, color])
-      }
-    const tx = tail > 0 ? bx + 8 : bx + 2
-    c.push([tx, by - 1, z, color], [tx + tail, by - 1, z, color], [tx + tail, by - 2, z, color])
-  }
-  bubble(-17, 4, 3, GOLD, 1)
-  bubble(7, 6, 3, CREAM, -1)
-  bubble(-18, -7, 4, CREAM, 1)
-  bubble(6, -3, 5, PALE, -1)
-  bubble(8, -12, 3, CREAM, -1)
-  // the speaker and the button, so it reads as a phone
-  for (const x of [-1, 0, 1]) c.push([x, 9, 1, BLUE])
-  c.push([0, -9, 1, BLUE])
-  return { cubes: c, cell: 0.58 }
+  for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) c.push([x, -1, z, NAVY])
+  return c
 }
 
-/** The week, planned. The one gap is filled. */
-function week(): Shape {
+const tree = (x0: number, z0: number): Cube[] => {
   const c: Cube[] = []
-  for (let x = -15; x <= 15; x++) for (let y = -10; y <= 10; y++) c.push([x, y, 0, y >= 8 ? BLUE : NAVY])
-  for (let d = 0; d < 7; d++)
-    for (let r = 0; r < 4; r++) {
-      const gap = d === 2 && r === 2
-      for (let x = 0; x < 3; x++)
-        for (let y = 0; y < 3; y++) {
-          c.push([-13 + d * 4 + x, 4 - r * 4 + y, 1, gap ? GOLD : (d * 3 + r * 5) % 4 === 0 ? PALE : CREAM])
-          if (gap) c.push([-13 + d * 4 + x, 4 - r * 4 + y, 2, GOLD], [-13 + d * 4 + x, 4 - r * 4 + y, 3, GOLD])
+  for (let y = 0; y < 3; y++) c.push([x0, y, z0, CREAM])
+  for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) for (let y = 3; y <= 5; y++) c.push([x0 + x, y, z0 + z, BLUE])
+  return c
+}
+
+const move = (c: Cube[], dx: number, dy: number, dz: number): Cube[] => c.map(([x, y, z, k]) => [x + dx, y + dy, z + dz, k])
+
+/** Flat pictures of work, two cubes thick. One letter = one cube, top row first. */
+const INKS: Record<string, number> = { c: CREAM, b: BLUE, g: GOLD, n: NAVY, p: PALE }
+const picture = (rows: string[]): Cube[] => {
+  const c: Cube[] = []
+  rows.forEach((row, r) =>
+    [...row].forEach((ch, x) => {
+      if (ch === '.') return
+      const y = rows.length - 1 - r
+      c.push([x, y, 0, INKS[ch]], [x, y, -1, ch === 'n' || ch === 'b' ? CREAM : INKS[ch]])
+    }),
+  )
+  return c
+}
+const MAIL = picture(['bcccccccccccb', 'cbcccccccccbc', 'ccbcccccccbcc', 'cccbcccccbccc', 'ccccbcccbcccc', 'cccccbbbccccc', 'ccccccccccccc', 'ccccccccccccc', 'ccccccccccccc'])
+const BILL = picture(['ccccccccc', 'cbbbbcccc', 'ccccccccc', 'cppppcppc', 'ccccccccc', 'cppppcppc', 'ccccccccc', 'cppppcppc', 'ccccccccc', 'cccccgggc', 'cccccgggc', 'ccccccccc'])
+const CALL = picture(['.ggggggggg.', 'ggggggggggg', 'ggnnggggggg', 'ggnnngggggg', 'ggnnggggggg', 'gggnngggggg', 'ggggnnggngg', 'gggggnnnnng', 'ggggggnnngg', 'ggggggggggg', '.ggggggggg.'])
+const CHAT = picture(['.ppppppppp.', 'ppppppppppp', 'ppnppnppnpp', 'ppppppppppp', 'ppppppppppp', '.ppppppppp.', '..pp.......', '..p........'])
+const DATE = picture(['..c.....c..', 'bbcbbbbbcbb', 'bbbbbbbbbbb', 'ccccccccccc', 'cppcppcppcc', 'cppcppcppcc', 'ccccccccccc', 'cppcggcppcc', 'cppcggcppcc', 'ccccccccccc'])
+const DONE = picture(['ggggggggg', 'ggggggggg', 'gggggggng', 'ggggggnng', 'gnggggngg', 'gnnggnngg', 'ggnnnnggg', 'gggnngggg', 'ggggggggg'])
+
+function start(): Shape {
+  return { cubes: move([...slab(-12, 12, -8, 11), ...shop(false), ...tree(-11, 9)], 0, -6.5, 0), cell: 0.7 }
+}
+
+/** The same business, small now, under everything that lands on it. */
+function storm(): Shape {
+  const c = [...move([...slab(-12, 12, -8, 11), ...shop(false), ...tree(-11, 9)], 0, -17, 0)]
+  const rain: [Cube[], number, number, number][] = [
+    [MAIL, -23, 11, 2],
+    [CALL, -8, 11, 5],
+    [BILL, 6, 11, 0],
+    [CHAT, 16, 8, 4],
+    [DATE, -19, -2, 6],
+    [BILL, -25, -16, 3],
+    [MAIL, 1, 1, 9],
+    [CHAT, -10, 0, 3],
+    [DATE, 15, -4, 7],
+    [CALL, 16, -16, 5],
+  ]
+  for (const [icon, x, y, z] of rain) c.push(...move(icon, x, y, z))
+  return { cubes: c, cell: 0.42 }
+}
+
+/** One friendly machine: the mess goes in on the left, done comes out on the right. */
+function machine(): Shape {
+  const c: Cube[] = []
+  // the belt
+  for (let x = -25; x <= 25; x++)
+    for (let z = -4; z <= 5; z++) c.push([x, -11, z, z === 5 || z === -4 ? CREAM : (x + 50) % 4 < 2 ? NAVY : BLUE])
+  for (const x of [-22, 0, 22]) for (const z of [-3, 4]) for (let y = -16; y <= -12; y++) c.push([x, y, z, CREAM])
+  // the machine, with a face
+  for (let x = -8; x <= 8; x++)
+    for (let y = -10; y <= 11; y++)
+      for (let z = -6; z <= 7; z++) {
+        if (Math.abs(x) !== 8 && y !== 11 && z !== -6 && z !== 7) continue
+        if ((Math.abs(x) === 8 ? 1 : 0) + (y === 11 ? 1 : 0) + (z === 7 || z === -6 ? 1 : 0) > 2) continue
+        const mouth = Math.abs(x) === 8 && y <= 1 && z >= -4 && z <= 5
+        if (mouth) {
+          c.push([x - Math.sign(x), y, z, NAVY])
+          continue
         }
-    }
-  for (const x of [-9, 9]) for (const y of [9, 10, 11, 12]) c.push([x, y, 1, CREAM])
-  return { cubes: c, cell: 0.64 }
+        let k = y >= 10 || y <= -9 ? BLUE : CREAM
+        if (z === 7) {
+          if (Math.abs(x) <= 6 && y >= -2 && y <= 8) k = NAVY
+          if ((Math.abs(x) === 3 || Math.abs(x) === 4) && y >= 3 && y <= 6) k = GOLD
+          if ((Math.abs(x) === 3 && y === 1) || (Math.abs(x) <= 2 && y === 0)) k = GOLD
+          if (y === -6 && [-4, -1, 2].includes(x)) k = x === 2 ? GOLD : BLUE
+          if (y === -6 && [-3, 0, 3].includes(x)) k = x === 3 ? GOLD : BLUE
+        }
+        c.push([x, y, z, k])
+      }
+  for (let y = 12; y <= 15; y++) c.push([0, y, 0, CREAM])
+  for (const x of [-1, 0, 1]) for (const y of [16, 17, 18]) for (const z of [-1, 0, 1]) c.push([x, y, z, GOLD])
+  // in: a mess
+  c.push(...move(MAIL, -25, -10, 4), ...move(BILL, -20, -4, 0), ...move(CHAT, -26, 1, 2), ...move(DATE, -21, 9, 3))
+  // out: done, in a row
+  c.push(...move(DONE, 10, -10, 1), ...move(DONE, 20, -10, 1), ...move(DONE, 15, -1, 1))
+  return { cubes: c, cell: 0.4 }
+}
+
+/** One building of the skyline: walls and lit windows only. */
+const tower = (w: number, h: number, d: number, wall: number, glass: number): Cube[] => {
+  const c: Cube[] = []
+  for (let x = 0; x < w; x++)
+    for (let y = 0; y < h; y++)
+      for (let z = 0; z < d; z++) {
+        const side = x === 0 || x === w - 1
+        const face = z === 0 || z === d - 1
+        const roof = y === h - 1
+        if (!side && !face && !roof) continue
+        const along = face ? x : z
+        const pane = !roof && !(side && face) && y % 4 > 1 && y > 2 && along % 3 !== 0
+        c.push([x, y, z, roof ? BLUE : pane ? (hash(Math.floor(along / 3) * 7 + Math.floor(y / 4) * 13 + w * 3 + (face ? 0 : 5)) > 0.2 ? glass : PALE) : wall])
+      }
+  return c
+}
+
+/** The same business, lit, with everything it grew into behind it. */
+function skyline(): Shape {
+  const c = [
+    ...slab(-24, 24, -12, 13),
+    ...move(shop(true), -13, 0, 3),
+    ...move(tower(13, 20, 11, CREAM, GOLD), -3, 0, -5),
+    ...move(tower(13, 33, 13, CREAM, GOLD), 11, 0, -9),
+    ...move(tower(11, 25, 7, NAVY, GOLD), -17, 0, -12),
+    ...tree(-23, 10),
+    ...tree(3, 10),
+    ...tree(21, 10),
+  ]
+  // the flag on the highest roof
+  for (let y = 33; y <= 41; y++) c.push([17, y, -3, CREAM])
+  for (let x = 18; x <= 23; x++) for (let y = 37; y <= 41; y++) if (x < 23 || y !== 39) c.push([x, y, -3, GOLD])
+  return { cubes: move(c, 0, -18, 0), cell: 0.42 }
 }
 
 export interface Story {
@@ -199,7 +272,7 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
     gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12)
   }
 
-  const shapes = [shop(false), messages(), week(), shop(true)]
+  const shapes = [start(), storm(), machine(), skyline()]
   const count = Math.max(...shapes.map((s) => s.cubes.length))
   const packed = shapes.map((s) => {
     // Left cubes stay left, so the pile pours over instead of exploding.
@@ -236,12 +309,12 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
   let last = 0
   let dirty = true
   let seen = -1
-  const move = (e: PointerEvent) => {
+  const point = (e: PointerEvent) => {
     if (e.pointerType !== 'mouse') return
     aim[0] = e.clientX / window.innerWidth - 0.5
     aim[1] = e.clientY / window.innerHeight - 0.5
   }
-  if (!still) window.addEventListener('pointermove', move, { passive: true })
+  if (!still) window.addEventListener('pointermove', point, { passive: true })
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame)
@@ -279,9 +352,9 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
       gl.vertexAttribPointer(slot, 4, gl.FLOAT, false, 16, 0)
     }
     const phone = w <= 768
-    // The shop is seen from its corner, the messages and the week more from the front.
-    const turns = [-1, -0.62, -0.3, 0.34, -0.5]
-    const tips = [0.5, 0.42, 0.12, 0.2, 0.34]
+    // The buildings are seen from their corner, the storm and the machine more from the front.
+    const turns = [-1, -0.62, -0.28, -0.3, -0.55]
+    const tips = [0.5, 0.42, 0.14, 0.2, 0.3]
     const ease = m * m * (3 - 2 * m)
     const mix = (t: number[]) => t[step] + (t[step + 1] - t[step]) * ease
     gl.viewport(0, 0, cw, ch)
@@ -312,7 +385,7 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
     },
     destroy() {
       cancelAnimationFrame(raf)
-      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointermove', point)
     },
   }
 }

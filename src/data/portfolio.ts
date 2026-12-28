@@ -131,18 +131,14 @@ export const identity = {
 
 /* ── The story: how Ali works, from the owner's side (Ali, 2026-12-28) ── */
 
+/** For any business, never one use case (Ali, 2026-12-28: the shift story was "too specific", "too basic"). */
 export const story = {
   steps: [
-    { title: 'Start at your business.', line: 'Say, a coffee shop.' },
-    { title: 'Find what eats your time.', line: 'Someone calls off. You text everyone.' },
-    { title: 'Build the fix.', line: 'It asks your team and fills the shift.' },
-    { title: 'Get your time back.', line: 'You get one text: covered.' },
+    { title: 'Start at your business.', line: 'Any trade. Any size.' },
+    { title: 'Find what eats your time.', line: 'Calls, emails, orders, invoices.' },
+    { title: 'Build the fix.', line: 'One system does it, day and night.' },
+    { title: 'Get your time back.', line: 'Then use it to grow.' },
   ],
-  /* The label "An example, not a client." left on 2026-12-28 (Ali). "Say, a coffee shop." and "Watch the demo" keep it honest. */
-  watch: 'Watch the demo',
-  /** The real agent, recorded with a made-up team. No brand name or logo in it. */
-  video: { src: '/videos/shift-demo.mp4', poster: '/images/content/shift-demo.jpg' },
-  caption: 'The shift agent at work. The team is made up.',
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
