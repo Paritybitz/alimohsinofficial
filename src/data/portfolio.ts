@@ -126,7 +126,7 @@ export const identity = {
   role: 'AI engineer',
   place: 'Washington, DC',
   /** Under the name: who it is for, and what they get (Ali, 2026-12-28: business owners). No "I", "me" or "my" anywhere on the site (Ali, same day). */
-  line: 'Fix the busywork in your business.',
+  line: 'Less busywork for your business.',
   /** The live name: 'pixels' (gl/pixels.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
   signature: 'pixels',
   pageTitle: 'Ali Mohsin',
@@ -144,7 +144,9 @@ export const story = {
   ],
   /* The label "An example, not a client." left on 2026-12-28 (Ali). "Say, a coffee shop." and "Watch the demo" keep it honest. */
   watch: 'Watch the demo',
-  reel: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
+  /** The real agent, recorded with a made-up team. No brand name or logo in it. */
+  video: { src: '/videos/shift-demo.mp4', poster: '/images/content/shift-demo.jpg' },
+  caption: 'The shift agent at work. The team is made up.',
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
@@ -204,9 +206,10 @@ export const booking = {
   timezoneLabel: 'Eastern Time',
   /** Empty: the line above the calendar is hidden (Ali, 2026-12-11: less text). */
   line: 'Free, 15 minutes. Bring the problem, leave with a plan.',
-  days: [1, 2, 3, 4, 5],
-  start: '10:00',
-  end: '17:00',
+  /* Evenings and weekends too (Ali, 2026-12-28: "allow weekends and after hours. dont restrict"). */
+  days: [0, 1, 2, 3, 4, 5, 6],
+  start: '08:00',
+  end: '22:00',
   step: 30,
   /** How far ahead people can book, in days. */
   horizon: 45,

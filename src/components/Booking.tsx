@@ -95,6 +95,51 @@ function pingAli(when: string, name: string) {
   }).catch(() => {})
 }
 
+/**
+ * One slider for the whole day in place of a box for every time (Ali,
+ * 2026-12-28: "instead of having a billion boxes"). It only stops on times
+ * that are open. The buttons go one time earlier or later.
+ */
+function TimePicker({ slots, onPick }: { slots: string[]; onPick: (time: string) => void }) {
+  // Starts near 5 pm: after most working days, and in the middle of the open hours.
+  const [at, setAt] = useState(() =>
+    slots.reduce((best, t, i) => (Math.abs(toMin(t) - 1020) < Math.abs(toMin(slots[best]) - 1020) ? i : best), 0),
+  )
+  const time = slots[Math.min(at, slots.length - 1)]
+  const last = slots.length - 1
+  return (
+    <div className="when">
+      <div className="when__row">
+        <button type="button" className="cal__nav" onClick={() => setAt(at - 1)} disabled={at === 0} aria-label="Earlier">
+          −
+        </button>
+        <output className="when__time">{label12(time)}</output>
+        <button type="button" className="cal__nav" onClick={() => setAt(at + 1)} disabled={at === last} aria-label="Later">
+          +
+        </button>
+      </div>
+      {last > 0 && (
+        <div className="when__slide">
+          <input
+            type="range"
+            min={0}
+            max={last}
+            value={at}
+            onChange={(e) => setAt(Number(e.target.value))}
+            aria-label="Time of the call"
+            aria-valuetext={label12(time)}
+          />
+          <span>{label12(slots[0])}</span>
+          <span>{label12(slots[last])}</span>
+        </div>
+      )}
+      <button type="button" className="bk__send" onClick={() => onPick(time)}>
+        Choose {label12(time)}
+      </button>
+    </div>
+  )
+}
+
 export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: string }) {
   const now = useMemo(() => zoneNow(), [])
   const today: Ymd = { y: now.y, m: now.m, d: now.d }
@@ -107,6 +152,8 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const live = booking.endpoint !== ''
+  // The preview shows the new hours and never writes to Ali's calendar.
+  const preview = !!import.meta.env.VITE_PALETTES
   const timesRef = useRef<HTMLDivElement>(null)
 
   const slotsFor = (k: Ymd) => (live && remote[keyOf(k)]) || configSlots(k, now)
@@ -114,13 +161,13 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
 
   // Real times from Ali's calendar, once a day is chosen.
   useEffect(() => {
-    if (!live || !day || remote[keyOf(day)]) return
+    if (!live || preview || !day || remote[keyOf(day)]) return
     const k = keyOf(day)
     fetch(`${booking.endpoint}?date=${k}`)
       .then((r) => r.json())
       .then((j: { slots?: string[] }) => setRemote((prev) => ({ ...prev, [k]: j.slots ?? [] })))
       .catch(() => setRemote((prev) => ({ ...prev, [k]: configSlots(day, now) })))
-  }, [day, live, remote, now])
+  }, [day, live, preview, remote, now])
 
   const first = weekday({ y: view.y, m: view.m, d: 1 })
   const count = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate()
@@ -146,9 +193,13 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
     const note = String(f.get('note') ?? '').trim()
     const when = `${longDate(day)} at ${label12(time)} ET`
     setError('')
+    if (preview) {
+      setError('This is the preview: nothing was booked.')
+      return
+    }
     if (!live) {
       pingAli(when, name)
-      const body = `Hi Ali,\n\nI would like a ${booking.minutes} minute ${booking.title.toLowerCase()} on ${when}.\n\nName: ${name}\nEmail: ${email}\n\nWhat we are making: ${note || '-'}\n`
+      const body = `Hi Ali,\n\nI would like a ${booking.minutes} minute ${booking.title.toLowerCase()} on ${when}.\n\nName: ${name}\nEmail: ${email}\n\nWhat eats the most time: ${note || '-'}\n`
       window.open(composeHref(`${booking.title}: ${when}`, body), '_blank', 'noopener,noreferrer')
       setStep('sent')
       return
@@ -172,7 +223,7 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
   }
 
   const slots = day ? slotsFor(day) : []
-  const loading = live && day && !remote[keyOf(day)]
+  const loading = live && !preview && day && !remote[keyOf(day)]
 
   return (
     <div className="bk" data-step={step} data-day={day ? '' : undefined}>
@@ -248,22 +299,14 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
                 ) : slots.length === 0 ? (
                   <p className="times__hint">Nothing open. Try another day.</p>
                 ) : (
-                  <ul className="times__list">
-                    {slots.map((t) => (
-                      <li key={t}>
-                        <button
-                          type="button"
-                          className="times__slot"
-                          onClick={() => {
-                            setTime(t)
-                            setStep('form')
-                          }}
-                        >
-                          {label12(t)}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <TimePicker
+                    key={keyOf(day)}
+                    slots={slots}
+                    onPick={(t) => {
+                      setTime(t)
+                      setStep('form')
+                    }}
+                  />
                 )}
               </div>
             )}
@@ -284,8 +327,8 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
               <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" />
             </label>
             <label className="field field--wide">
-              <span className="field__label">What are we making?</span>
-              <textarea name="note" rows={3} placeholder="A product, a launch, a video. Short is fine." />
+              <span className="field__label">What eats the most time?</span>
+              <textarea name="note" rows={3} placeholder="Shifts, orders, follow-ups. Short is fine." />
             </label>
             <button type="submit" className="bk__send" disabled={busy}>
               {busy ? 'Booking…' : live ? 'Book it' : 'Request this time'}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { story } from '../data/portfolio'
 import { createStory } from '../gl/story'
+import { Dialog } from './Dialog'
 
 const still =
   new URLSearchParams(window.location.search).has('still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -13,6 +14,7 @@ const still =
 export function Story() {
   const ref = useRef<HTMLCanvasElement>(null)
   const [plain, setPlain] = useState(false)
+  const [demo, setDemo] = useState(false)
 
   useEffect(() => {
     if (!ref.current) return
@@ -49,12 +51,27 @@ export function Story() {
           ))}
         </div>
         <p className="story__note">
-          <a className="link" href={story.reel} target="_blank" rel="noopener noreferrer">
+          <button type="button" className="link" aria-haspopup="dialog" onClick={() => setDemo(true)}>
             {story.watch}
-            <span aria-hidden="true"> ↗</span>
-          </a>
+          </button>
         </p>
       </div>
+      <Dialog open={demo} onClose={() => setDemo(false)} labelledBy="demo-caption" className="viewer">
+        {demo && (
+          <>
+            <div className="viewer__stage">
+              <div className="viewer__video" data-content>
+                <video src={story.video.src} poster={story.video.poster} width={1080} height={1350} autoPlay muted playsInline controls />
+              </div>
+            </div>
+            <div className="viewer__bar viewer__bar--video">
+              <p id="demo-caption" className="viewer__caption">
+                {story.caption}
+              </p>
+            </div>
+          </>
+        )}
+      </Dialog>
     </section>
   )
 }

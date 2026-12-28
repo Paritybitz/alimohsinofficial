@@ -1368,6 +1368,8 @@ html.gl .head__title.is-drawn {
 }
 
 .times {
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--bk-line);
   outline: none;
 }
 
@@ -1387,30 +1389,68 @@ html.gl .head__title.is-drawn {
   color: var(--ink-2);
 }
 
-.times__list {
+.when {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: 0.45rem;
-  list-style: none;
+  gap: 1.1rem;
 }
 
-.times__slot {
-  width: 100%;
-  padding: 0.65rem 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  text-align: center;
+.when__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.when__time {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
-  border: 1px solid var(--bk-line);
-  border-radius: 2px;
-  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
 }
 
-@media (hover: hover) {
-  .times__slot:hover {
-    border-color: var(--ink);
-    background: var(--bk-cell);
-  }
+.when__slide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.when__slide span:last-child {
+  text-align: right;
+}
+
+.when__slide input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(var(--bk-line), var(--bk-line)) center / 100% 4px no-repeat;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.when__slide input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--second);
+  border: 0;
+  border-radius: 0;
+}
+
+.when__slide input::-moz-range-thumb {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--second);
+  border: 0;
+  border-radius: 0;
+}
+
+.when__slide input:focus-visible {
+  outline: 1px solid var(--ink-2);
+  outline-offset: 2px;
 }
 
 .bk__form {
@@ -1506,7 +1546,6 @@ html.gl .head__title.is-drawn {
 
 .cal__day:focus-visible,
 .cal__nav:focus-visible,
-.times__slot:focus-visible,
 .bk__back:focus-visible,
 .bk__send:focus-visible {
   outline: 1px solid var(--ink-2);
@@ -1536,19 +1575,7 @@ html.gl .head__title.is-drawn {
   }
 }
 
-/* Room for the times beside the month. */
 @container (min-width: 34rem) {
-  .bk[data-day] .bk__pick {
-    grid-template-columns: minmax(0, 1fr) 8.5rem;
-  }
-
-  .bk[data-day] .times__list {
-    grid-template-columns: minmax(0, 1fr);
-    max-height: 20rem;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
-
   .bk__form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1798,9 +1825,9 @@ html.gl .head__title.is-drawn {
 }
 
 .viewer__video {
-  width: min(100%, calc((100dvh - 9.5rem) * 9 / 16));
-  aspect-ratio: 9 / 16;
-  background: #000;
+  width: min(100%, 34rem, calc((100dvh - 9.5rem) * 4 / 5));
+  aspect-ratio: 4 / 5;
+  background: #f3f0e6;
 }
 
 .viewer__video video {
@@ -1824,7 +1851,10 @@ html.gl .head__title.is-drawn {
 }
 
 .viewer__caption {
-  text-align: left;
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
 }
 
 .viewer__step {

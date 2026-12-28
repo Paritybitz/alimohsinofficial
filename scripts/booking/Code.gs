@@ -19,9 +19,9 @@ const CONFIG = {
   timezone: 'America/New_York',
   title: 'Intro call',
   minutes: 15,
-  days: [1, 2, 3, 4, 5], // 0 = Sunday
-  start: '10:00',
-  end: '17:00',
+  days: [0, 1, 2, 3, 4, 5, 6], // 0 = Sunday
+  start: '08:00',
+  end: '22:00',
   step: 30,
   horizon: 45, // days ahead
   notice: 12, // hours
@@ -50,7 +50,7 @@ function doPost(e) {
     }
     const start = at(b.date, b.time)
     const end = new Date(start.getTime() + CONFIG.minutes * 60000)
-    const description = `Booked on alimohsin.com\n\nName: ${name}\nEmail: ${email}\n\nWhat we are making: ${note || '-'}`
+    const description = `Booked on alimohsin.com\n\nName: ${name}\nEmail: ${email}\n\nWhat eats the most time: ${note || '-'}`
     const event = Calendar.Events.insert(
       {
         summary: `${CONFIG.title}: ${name} x Ali Mohsin`,
@@ -78,7 +78,7 @@ function doPost(e) {
     try {
       notify('Booking FAILED, reply by hand', `${String(err)}\n\n${JSON.stringify(b)}`)
     } catch (ignored) {}
-    return json({ ok: false, error: 'Something went wrong. Email me instead.' })
+    return json({ ok: false, error: 'Something went wrong. Please email instead.' })
   } finally {
     lock.releaseLock()
   }
