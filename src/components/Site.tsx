@@ -6,7 +6,7 @@ import { SmoothScroll } from '../lib/scroll'
 import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { Contact, Tools } from './Chapters'
+import { Contact } from './Chapters'
 import { Booking } from './Booking'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -28,7 +28,6 @@ export function Site() {
   const contentRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<SmoothScroll | null>(null)
-  const [tools, setTools] = useState(false)
   // "Book a call" opens the booking as its own page, like amanzeb.com/book (Ali, 2026-12-11).
   const [booking, setBooking] = useState(false)
 
@@ -123,7 +122,7 @@ export function Site() {
     const jumps: number[] = []
     const stopJumps = () => jumps.forEach((id) => window.clearTimeout(id))
     if (hash === 'book') setBooking(true)
-    else if (hash === 'resources') setTools(true)
+    else if (hash === 'resources') window.location.replace('/tools/')
     else if (hash && hash !== 'top' && document.getElementById(hash)) {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
       const jumpTo = () => {
@@ -156,7 +155,7 @@ export function Site() {
       return
     }
     if (id === 'resources') {
-      setTools(true)
+      window.location.assign('/tools/')
       return
     }
     if (id === 'top') {
@@ -185,12 +184,9 @@ export function Site() {
           <Hero />
           <Story />
         </main>
-        <Contact onTop={() => navigate('top')} onTools={() => setTools(true)} />
+        <Contact onTop={() => navigate('top')} />
       </div>
 
-      <Dialog open={tools} onClose={() => setTools(false)} labelledBy="resources-title" className="toolspage">
-        {tools && <Tools onBack={() => setTools(false)} />}
-      </Dialog>
       <Dialog open={booking} onClose={() => setBooking(false)} labelledBy="bookpage-title" className="bookpage">
         {booking && <Booking onBack={() => setBooking(false)} titleId="bookpage-title" />}
       </Dialog>

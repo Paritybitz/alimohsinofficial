@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f0e6" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Free tools · Ali Mohsin</title>
+    <meta
+      name="description"
+      content="Free tools by Ali Mohsin: a monthly budget planner and small Mac apps."
+    />
+    <meta property="og:title" content="Free tools · Ali Mohsin" />
+    <meta property="og:description" content="Free tools by Ali Mohsin." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://alimohsin.com/tools/" />
+    <meta property="og:image" content="https://alimohsin.com/images/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Theme before first paint: light, dark, or the system's (default) -->
+    <script>
+      ;(function () {
+        try {
+          var pref = localStorage.getItem('theme')
+          if (pref !== 'light' && pref !== 'dark') pref = 'system'
+          var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          root.dataset.theme = dark ? 'dark' : 'light'
+          root.dataset.themePref = pref
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0f1b38' : '#f3f0e6')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/tools.tsx"></script>
+    <!-- Cloudflare Web Analytics: no cookies. Dashboard: dash.cloudflare.com, Web Analytics. -->
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7d61942624b145b4bfc7c6ebff1ae547"}'></script>
+  </body>
+</html>

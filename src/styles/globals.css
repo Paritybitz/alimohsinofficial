@@ -312,6 +312,24 @@ html:not(.gl) .ink-enso {
 
 /* "Book a call": the one nav link in red, always on screen, its line always
    drawn (leads redesign, 2026-12-11). */
+.bar__link--quiet {
+  opacity: 0.72;
+}
+
+.bar__link--quiet:hover,
+.bar__link--quiet:focus-visible,
+.bar__link[aria-current] {
+  opacity: 1;
+}
+
+.bar__link[aria-current]::after {
+  transform: none;
+}
+
+.bar[data-away] .bar__home {
+  opacity: 1;
+}
+
 .bar__link--red {
   color: var(--red);
 }
@@ -741,7 +759,7 @@ html.gl .head__title.is-drawn {
   font-size: 0.6875rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .tool__name {
@@ -803,7 +821,7 @@ html.gl .head__title.is-drawn {
 /* The download is the one red call to action. */
 .tool__links .link:first-child {
   color: var(--red);
-  border-color: rgb(200 35 30 / 0.4);
+  border-color: color-mix(in srgb, var(--red) 40%, transparent);
 }
 
 .tool__needs {
@@ -811,7 +829,7 @@ html.gl .head__title.is-drawn {
   margin-top: 1.2rem;
   font-size: 0.75rem;
   line-height: 1.5;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
 .tool__media img {
@@ -2556,14 +2574,19 @@ html[data-on-field] .bar {
   transform: none !important;
 }
 
-.toolspage__in {
-  max-width: 63rem;
-  margin: 0 auto;
-  padding: clamp(4.5rem, 10vh, 7rem) var(--gutter) 4rem;
+.toolspage,
+.toolspage__foot {
+  padding-inline: var(--inset);
+}
+
+.toolspage {
+  min-height: calc(100svh - 8rem);
+  padding-top: clamp(7rem, 17vh, 10rem);
+  padding-bottom: 5rem;
 }
 
 .toolspage__title {
-  margin: 2.5rem 0 3rem;
+  margin: 0 0 clamp(2.5rem, 6vh, 4rem);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5.5rem);

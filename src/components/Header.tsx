@@ -1,5 +1,5 @@
-import { forwardRef } from 'react'
-import { nav, navCta } from '../data/portfolio'
+import { forwardRef, type MouseEvent } from 'react'
+import { nav, navCta, toolsLink } from '../data/portfolio'
 import { goTo } from '../lib/nav'
 import { Wordmark } from './Ink'
 import { ThemeToggle } from './ThemeToggle'
@@ -11,17 +11,24 @@ import { ThemeToggle } from './ThemeToggle'
  * "Book a call" is the one red link and is always on screen, on phones too
  * (leads redesign, 2026-12-11).
  */
-export const Header = forwardRef<HTMLElement>(function Header(_props, ref) {
+export const Header = forwardRef<HTMLElement, { away?: boolean }>(function Header({ away = false }, ref) {
+  // On another page (away) the links go back to the front page.
+  const link = (id: string) =>
+    away
+      ? { href: id === 'top' ? '/' : `/#${id}` }
+      : {
+          href: `#${id}`,
+          onClick: (e: MouseEvent) => {
+            e.preventDefault()
+            goTo(id)
+          },
+        }
   return (
-    <header ref={ref} className="bar">
+    <header ref={ref} className="bar" data-past={away ? '' : undefined} data-away={away ? '' : undefined}>
       <a
         className="bar__home"
-        href="#top"
+        {...link('top')}
         aria-label="Ali Mohsin, back to the top"
-        onClick={(e) => {
-          e.preventDefault()
-          goTo('top')
-        }}
       >
         <Wordmark className="bar__mark" />
       </a>
@@ -31,24 +38,21 @@ export const Header = forwardRef<HTMLElement>(function Header(_props, ref) {
             <li key={item.id} className="bar__item">
               <a
                 className="bar__link"
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  goTo(item.id)
-                }}
+                {...link(item.id)}
               >
                 {item.label}
               </a>
             </li>
           ))}
           <li className="bar__item">
+            <a className="bar__link bar__link--quiet" href={toolsLink.href} aria-current={away ? 'page' : undefined}>
+              {toolsLink.label}
+            </a>
+          </li>
+          <li className="bar__item">
             <a
               className="bar__link bar__link--red"
-              href={`#${navCta.id}`}
-              onClick={(e) => {
-                e.preventDefault()
-                goTo(navCta.id)
-              }}
+              {...link(navCta.id)}
             >
               {navCta.label}
             </a>

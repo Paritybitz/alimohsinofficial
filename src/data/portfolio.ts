@@ -231,7 +231,7 @@ export const sections = {
     label: 'Resources',
     title: 'Free tools.',
     /**
-     * Newest first. Short link: alimohsin.com/resources
+     * Newest first. Page: alimohsin.com/tools (/resources goes there too)
      * To add a tool: copy one entry. The kicker says what it does in a few
      * words, the picture shows it working (808x420, dark, rounded corners).
      * A tool that runs without Claude goes in public/tools/<name>/index.html.
@@ -430,6 +430,9 @@ export type SectionId = 'how' | 'resources'
 export const nav: { id: SectionId; label: string }[] = [
   { id: 'how', label: 'How it works' },
 ]
+
+/** The free tools page: quiet, for viewers who come for a tool (Ali, 2026-12-28). */
+export const toolsLink = { href: '/tools/', label: 'Free tools' } as const
 
 /** The one call to action. `book` is the calendar in the contact section. */
 export const navCta = { id: 'book', label: 'Book a call' } as const
