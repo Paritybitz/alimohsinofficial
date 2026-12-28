@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { sections } from '../data/portfolio'
 import { Header } from './Header'
+import { ToolDemo } from './ToolDemo'
 
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -22,17 +23,43 @@ export function ToolsPage() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // One demo at a time: the next one on screen starts when this one ends.
+  const grid = useRef<HTMLUListElement>(null)
+  const shares = useRef<number[]>([])
+  const [now, setNow] = useState({ i: -1, turn: 0, on: !window.matchMedia('(prefers-reduced-motion: reduce)').matches })
+  useEffect(() => {
+    const tiles = [...(grid.current?.querySelectorAll('video') ?? [])]
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) shares.current[tiles.indexOf(e.target as HTMLVideoElement)] = e.intersectionRatio
+        const best = shares.current.findIndex((s) => s >= 0.75)
+        setNow((n) => (best >= 0 && !(shares.current[n.i] >= 0.5) ? { ...n, i: best, turn: n.turn + 1 } : n))
+      },
+      // The top bar covers the first 80 px.
+      { rootMargin: '-80px 0px 0px', threshold: [0, 0.25, 0.5, 0.75, 1] },
+    )
+    tiles.forEach((t) => watch.observe(t))
+    return () => watch.disconnect()
+  }, [])
+  const next = () =>
+    setNow((n) => {
+      const order = items.map((_, k) => (n.i + 1 + k) % items.length)
+      return { ...n, i: order.find((k) => shares.current[k] >= 0.5) ?? n.i, turn: n.turn + 1 }
+    })
+  const toggle = (i: number) => setNow((n) => (n.i === i && n.on ? { ...n, on: false } : { i, turn: n.turn + 1, on: true }))
+
   return (
     <>
       <Header ref={bar} away />
       <main className="toolspage">
         <h1 className="toolspage__title">{title}</h1>
-        <ul className={`tools tools--${columns}`}>
-          {items.map((r) => (
+        <ul ref={grid} className={`tools tools--${columns}`}>
+          {items.map((r, i) => (
             <li key={r.name} className="tool">
               <div className="tool__text">
                 <p className="tool__kicker">{r.kicker}</p>
                 <h2 className="tool__name">{r.name}</h2>
+                <p className="tool__line">{r.line}</p>
                 <p className="tool__links">
                   {r.links.map((l) => (
                     <a key={l.href} className="link" href={l.href} {...external}>
@@ -41,11 +68,10 @@ export function ToolsPage() {
                     </a>
                   ))}
                 </p>
-                {r.needs && <p className="tool__needs">{r.needs}</p>}
               </div>
-              <figure className={`tool__media ${r.tone === 'wash' ? 'tool__media--wash' : ''}`}>
-                <img src={r.image.src} alt={r.image.alt} width={r.image.width} height={r.image.height} loading="lazy" decoding="async" />
-              </figure>
+              <div className="tool__media">
+                <ToolDemo name={r.name} demo={r.demo} state={now.i !== i ? 'rest' : now.on ? 'play' : 'pause'} turn={now.turn} onToggle={() => toggle(i)} onEnd={next} />
+              </div>
             </li>
           ))}
         </ul>

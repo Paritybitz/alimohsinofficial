@@ -48,16 +48,12 @@ export interface Project {
 export interface Tool {
   name: string
   kicker: string
-  line?: string
-  redWord?: string
-  body?: string
-  points?: string[]
-  needs?: string
-  /** The first link is the red one. */
+  /** One plain sentence: what it does for you. */
+  line: string
+  /** The first link is the coloured one. */
   links: (ExternalLink & { icon: string })[]
-  image: Media
-  /** 'wash' prints a colourful picture in ink until hover. */
-  tone?: 'wash'
+  /** Silent demo, 864x640, drawn like the panels in Ali's reels. */
+  demo: { src: string; poster: string; alt: string }
 }
 
 export interface Reel {
@@ -232,64 +228,54 @@ export const sections = {
     title: 'Free tools.',
     /**
      * Newest first. Page: alimohsin.com/tools (/resources goes there too)
-     * To add a tool: copy one entry. The kicker says what it does in a few
-     * words, the picture shows it working (808x420, dark, rounded corners).
+     * To add a tool: copy one entry. The kicker says what it is, the line says
+     * what it does. No "Free" in the kicker and no small print (Ali, 2026-12-28):
+     * needs, privacy and "not affiliated" live in the tool's README.
+     * Demo videos: ai-video-editor/work/tool_demos (build.py, render.sh).
      * A tool that runs without Claude goes in public/tools/<name>/index.html.
      * While the first link is '', the tool stays off the page.
      */
     items: [
       {
         name: 'Monthly Budget',
-        kicker: 'Free · Budget planner',
-        links: [{ label: 'Plan your month', href: '/tools/budget/', icon: '↗' }],
-        needs: 'Your numbers stay in your browser.',
-        image: {
-          src: '/images/resources/budget.webp',
-          alt: 'The budget planner: money left over, and a ring of monthly costs',
-          width: 808,
-          height: 420,
+        kicker: 'Budget planner',
+        line: 'Put in your pay and your costs. See what is left.',
+        links: [
+          { label: 'Plan your month', href: '/tools/budget/', icon: '↗' },
+        ],
+        demo: {
+          src: '/videos/tools/budget.mp4',
+          poster: '/videos/tools/budget.jpg',
+          alt: 'Costs fill a ring until $680 of $4,500 is left. Less dining out makes it $800.',
         },
-        tone: 'wash',
       },
       {
         name: 'Claude List',
-        kicker: 'Free · Mac widget',
-        line: 'Everything that needs you, in one list.',
-        /** The words of the line set in the brand red. */
-        redWord: 'one list',
-        body: 'Your own Claude checks your Gmail, Slack, Calendar and other connected apps, and puts only what needs you on your Mac desktop.',
-        points: [
-          'One glance instead of opening every app.',
-          'Read-only checks. Your list stays on your Mac.',
-          'Runs on your own Claude account. No new sign-up.',
-        ],
-        needs: 'Not affiliated with Anthropic.',
+        kicker: 'Mac widget',
+        line: 'Claude reads your email, chats and calendar. You get one short list.',
         links: [
           { label: 'Download for Mac', href: 'https://github.com/Paritybitz/claude-list/raw/main/Claude-List.dmg', icon: '↓' },
           { label: 'Code on GitHub', href: 'https://github.com/Paritybitz/claude-list', icon: '↗' },
         ],
-        image: {
-          src: '/images/resources/claude-list.webp',
-          alt: 'The Claude List widget: four tasks that need you, with a red count',
-          width: 808,
-          height: 420,
+        demo: {
+          src: '/videos/tools/claude-list.mp4',
+          poster: '/videos/tools/claude-list.jpg',
+          alt: 'A pile of messages turns into a list of four tasks. One gets ticked off.',
         },
       },
       {
         name: 'Sleepy Mac',
-        kicker: 'Free · Keeps Mac awake',
+        kicker: 'Menu bar app',
+        line: 'One click keeps your Mac awake. One more lets it nap.',
         links: [
           { label: 'Download for Mac', href: 'https://github.com/Paritybitz/sleepy-mac/raw/main/Sleepy-Mac.dmg', icon: '↓' },
           { label: 'Code on GitHub', href: 'https://github.com/Paritybitz/sleepy-mac', icon: '↗' },
         ],
-        needs: 'Not affiliated with Apple.',
-        image: {
-          src: '/images/resources/sleepy-mac.webp',
-          alt: 'A pixel MacBook fast asleep, and the same MacBook running with a coffee',
-          width: 808,
-          height: 420,
+        demo: {
+          src: '/videos/tools/sleepy-mac.mp4',
+          poster: '/videos/tools/sleepy-mac.jpg',
+          alt: 'A click wakes a pixel MacBook. It keeps running from morning to night, then naps.',
         },
-        tone: 'wash',
       },
     ] satisfies Tool[] as Tool[],
   },

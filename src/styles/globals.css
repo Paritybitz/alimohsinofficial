@@ -772,43 +772,11 @@ html.gl .head__title.is-drawn {
 }
 
 .tool__line {
-  margin-top: 0.65rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.3rem, 1rem + 0.9vw, 1.85rem);
-  line-height: 1.15;
-}
-
-.tool__body {
-  max-width: 32em;
-  margin-top: 1.2rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-/* Each point opens on a red ring, the same mark as in the widget. */
-.tool__points {
-  display: grid;
-  gap: 0.6rem;
-  margin-top: 1.4rem;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-
-.tool__points li {
-  position: relative;
-  padding-left: 1.6rem;
-}
-
-.tool__points li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.22em;
-  width: 0.8em;
-  height: 0.8em;
-  border: 1.5px solid var(--red);
-  border-radius: 50%;
+  max-width: 24em;
+  margin-top: 0.9rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
 }
 
 .tool__links {
@@ -824,38 +792,65 @@ html.gl .head__title.is-drawn {
   border-color: color-mix(in srgb, var(--red) 40%, transparent);
 }
 
-.tool__needs {
-  max-width: 34em;
-  margin-top: 1.2rem;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--ink-2);
+/* The demo: click to play or pause. The small mark stays in the corner. */
+.tool__demo {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.tool__media img {
+.tool__demo video {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 27 / 20;
+  border-radius: 10px;
 }
 
-/* Colourful pictures are printed in ink and flood with colour on hover. */
-.tool__media--wash img {
-  filter: grayscale(1);
-  transition: filter 500ms var(--ease);
+.tool__play {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(19 36 75 / 0.85);
+  transition: opacity 200ms var(--ease);
 }
 
-.tool:hover .tool__media--wash img,
-.tool:focus-within .tool__media--wash img {
-  filter: none;
+.tool__play svg {
+  width: 0.75rem;
+  fill: currentColor;
 }
 
-/* At night the widget is as dark as the paper: a faint paper edge keeps its shape. */
-:root[data-theme='dark'] .tool__media img {
-  filter: drop-shadow(0 0 0.5px rgb(243 240 230 / 0.35));
+@media (max-width: 48rem) {
+  .tool__play {
+    right: 0.375rem;
+    bottom: 0.375rem;
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  .tool__play svg {
+    width: 0.5rem;
+  }
+
+  .tool__demo[data-playing] .tool__play {
+    opacity: 0;
+  }
 }
 
-:root[data-theme='dark'] .tool:not(:hover, :focus-within) .tool__media--wash img {
-  filter: grayscale(1) drop-shadow(0 0 0.5px rgb(243 240 230 / 0.35));
+@media (hover: hover) {
+  .tool__demo[data-playing]:not(:hover, :focus-visible) .tool__play {
+    opacity: 0;
+  }
 }
 
 /* Contact opens on one flat red field, full width, paper letters on it.
@@ -2302,8 +2297,7 @@ html.gl .head__title.is-drawn {
 /* Soft edges where WebGL does not draw (Ali, 2026-12-11: images "one with
    the background"). The engine fades its own pictures in the shader. */
 html:not(.gl) .ink-img--photo,
-.ink-img--photo.gl-fallback,
-.tool__media img {
+.ink-img--photo.gl-fallback {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent),
     linear-gradient(180deg, transparent, #000 8%, #000 92%, transparent);
   -webkit-mask-composite: source-in;
