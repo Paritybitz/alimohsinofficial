@@ -286,25 +286,25 @@ void main() {
   float fibre = texture(uFiber, page / 420.0).r;
   float mottle = fbm(page / 380.0);
 
-  // The page is made of the same data points as the first screen
-  // (2026-12-28). They scroll with the page; a slow landscape passes under
-  // them, and what the pointer stirs makes them swell.
-  float cell = 14.0;
-  vec2 m = (floor(page / cell) + 0.5) * cell;
-  vec2 mUv = vec2(m.x, resolution.y / pixelRatio - (m.y - scroll)) * pixelRatio / resolution;
-  vec2 flow = texture(uVelocity, mUv).xy * vec2(1.0, -1.0);
-  float push = clamp(length(flow) * 0.0022, 0.0, 1.0);
-  float dye = texture(uDye, mUv).r;
-  float land = fbm(m / 520.0 + vec2(time * 0.012, 0.0));
-  float ridge = smoothstep(0.42, 0.72, land);
-  vec2 off = page - m - flow / max(length(flow), 1.0) * push * 4.0;
-  float size = 0.7 + 0.75 * ridge + 2.6 * push + 3.0 * dye;
-  float point = smoothstep(size + 0.6, size - 0.6, length(off));
-  float seen = mix(0.13, 0.17, dark) * (0.45 + 0.9 * ridge) + 0.4 * push + 0.5 * dye;
-
+  // Loose pixels at two depths behind the page (2026-12-28): they scroll
+  // slower than the text. They do not move on their own.
   vec3 base = paper;
   base += mix(-0.012, 0.01, dark) * (mottle - 0.5) + mix(-0.012, 0.008, dark) * fibre;
-  vec3 color = mix(base, mix(ink, second, clamp(push * 1.6 + dye, 0.0, 1.0)), clamp(point * seen, 0.0, 0.85));
+  vec3 color = base;
+  float dye = texture(uDye, vUv).r;
+  for (int i = 0; i < 2; i++) {
+    float cell = i == 0 ? 9.0 : 16.0;
+    vec2 q = vec2(css.x, css.y + scroll * (i == 0 ? 0.35 : 0.62));
+    vec2 id = floor(q / cell);
+    float group = fbm(id * cell / 300.0 + float(i) * 17.0);
+    float here = step(1.0 - 0.30 * smoothstep(0.52, 0.74, group), hash(id + float(i) * 31.0));
+    vec2 in_ = abs(fract(q / cell) - 0.5);
+    float sq = here * step(max(in_.x, in_.y), 0.43);
+    float side = smoothstep(0.18, 0.5, abs(css.x * pixelRatio / resolution.x - 0.5));
+    float warm = step(0.86, hash(id + 5.0));
+    color = mix(color, mix(ink, second, warm), sq * side * (i == 0 ? 0.055 : 0.09) * (1.0 + 3.0 * warm));
+  }
+  color = mix(color, second, clamp(dye, 0.0, 1.0) * 0.25);
   // Blue-noise-ish dither so the gradients never band.
   color += (hash(gl_FragCoord.xy + fract(time) * 61.0) - 0.5) / 255.0 * 2.0;
   outColor = vec4(color, 1.0);
@@ -352,6 +352,7 @@ uniform vec3 ink;
 uniform float dark;
 uniform float wash;         // 1 = ink-wash print, 0 = natural colour
 uniform vec2 rectSize;      // css px
+uniform vec2 viewport;      // css px
 uniform float mat;          // paper border, as a share of the short side (0 = none)
 uniform vec3 second;
 uniform vec3 accent;
@@ -382,55 +383,38 @@ void main() {
   }
 
   if (mode == 4) {
-    // A colour field with a sound wave in perspective, all points. The
-    // playhead follows the pointer; what it has passed is lit.
+    // A colour field. Its right side comes apart into pixels, at two depths.
     vec2 px = vUv * rectSize;
-    float n0 = noise(px * 0.9) - 0.5;
-    vec3 c = field + n0 * 0.02;
-    float head = mix(0.62 + 0.06 * sin(time * 0.25 + seed), mouse.x, hover) * reveal;
-    float lit = 0.0;
-    float tall = min(rectSize.y * 0.56, 340.0);
-    for (int i = 0; i < 20; i++) {
-      float k = float(i) / 19.0;                    // 0 far, 1 near
-      float persp = mix(0.42, 1.0, k);
-      float gapX = 13.0 * persp;
-      float cx = rectSize.x * 0.62;
-      float col = floor((px.x - cx) / gapX);
-      float x = (col + 0.5) * gapX;
-      float world = (col + 0.5) * 13.0;
-      float env = exp(-pow((x + cx - rectSize.x * 0.72) / (rectSize.x * 0.3), 2.0));
-      float wave = noise(vec2(world * 0.011 + time * 0.16, k * 5.0 + seed)) * 0.7 + noise(vec2(world * 0.045 - time * 0.35, k * 9.0)) * 0.3;
-      float beat = 0.75 + 0.25 * sin(time * 0.9 + k * 4.0);
-      float y = rectSize.y - tall * mix(0.62, -0.02, pow(k, 1.25)) - max(wave - 0.22, 0.0) * env * tall * 0.85 * persp * beat;
-      float size = mix(0.8, 2.1, k) * (0.75 + 0.6 * wave);
-      float dotA = smoothstep(size + 0.6, size - 0.6, length(vec2(px.x - cx - x, px.y - y)));
-      float a = dotA * mix(0.22, 0.85, k) * mix(0.35, 1.0, env);
-      lit = max(lit, a);
+    vec3 c = field + (noise(px * 0.9) - 0.5) * 0.02;
+    float mid = (vScreen.y + (vUv.y - 0.5) * rectSize.y / viewport.y - 0.5) * viewport.y;
+    for (int i = 0; i < 2; i++) {
+      float cell = i == 0 ? 10.0 : 18.0;
+      vec2 q = px + vec2(0.0, mid * (i == 0 ? 0.10 : 0.24));
+      vec2 id = floor(q / cell);
+      vec2 at_ = (id + 0.5) * cell / rectSize;
+      float many = smoothstep(rectSize.x < 600.0 ? 0.74 : 0.5, 1.05, at_.x + 0.25 * (fbm(id * 0.16 + seed) - 0.5));
+      float r = hash(id + seed + float(i) * 13.0);
+      vec2 in_ = abs(fract(q / cell) - 0.5);
+      float near = hover * smoothstep(0.2, 0.0, length((vUv - mouse) * vec2(aspect, 1.0)));
+      float sq = step(1.0 - many * 0.55 * reveal - near * 0.3, r) * step(max(in_.x, in_.y), 0.44);
+      float pick = hash(id + 7.7);
+      vec3 tint = pick > 0.8 ? second : mix(field, vec3(0.44, 0.61, 0.94), 0.25 + 0.5 * pick);
+      c = mix(c, tint, sq * (pick > 0.8 ? 0.95 : 0.6));
     }
-    float done = step(px.x / rectSize.x, head);
-    vec3 tint = mix(mix(field, vec3(0.62, 0.72, 0.95), 0.75), second, done);
-    c = mix(c, tint, lit * mix(0.75, 1.0, done) * reveal);
-    float line = smoothstep(1.4, 0.6, abs(px.x - head * rectSize.x)) * smoothstep(rectSize.y - tall * 0.95, rectSize.y - tall * 0.6, px.y);
-    c = mix(c, second, line * 0.9 * reveal);
     outColor = vec4(c, opacity);
     return;
   }
 
   if (mode == 3) {
-    // A title: points first, then letters, as the playhead passes.
+    // A title: coarse pixels that get finer, then letters.
     vec2 px = vUv * rectSize;
-    float front = reveal * 1.04;
-    float cell = 4.0;
-    vec2 id = floor(px / cell);
-    vec2 mid = (id + 0.5) * cell;
-    float ahead = clamp((vUv.x - front) / 0.6, 0.0, 1.0);
     float letter = texture(uTex, vUv).a;
-    float data = texture(uTex, mid / rectSize).a;
-    float n = hash(id + floor(time * 4.0));
-    float point = smoothstep(0.52, 0.34, length(px - mid) / cell) * step(0.35, data) * step(ahead * 0.75, n);
-    float a = mix(letter, point, step(front, vUv.x));
-    float line = smoothstep(1.4, 0.6, abs(px.x - front * rectSize.x)) * step(0.001, reveal) * (1.0 - smoothstep(0.985, 1.0, reveal));
-    outColor = vec4(mix(ink, accent, line), max(a, line) * opacity);
+    float local = clamp(reveal * 1.7 - 0.7 * hash(floor(px / 48.0) + seed), 0.0, 1.0);
+    float cell = local < 0.35 ? 16.0 : local < 0.6 ? 8.0 : 4.0;
+    vec2 mid = (floor(px / cell) + 0.5) * cell;
+    float data = step(0.4, texture(uTex, mid / rectSize).a) * step(0.02, local);
+    float a = local >= 0.92 ? letter : data;
+    outColor = vec4(ink, a * opacity);
     return;
   }
 
@@ -471,14 +455,13 @@ void main() {
   vec2 ripple = (rel / max(md, 0.001)) * sin(md * 46.0 - time * 5.5) * 0.0065 * lens;
   ripple.x /= aspect;
 
-  // The picture is generated in front of you: a playhead crosses it, ahead of
-  // it lie data points, coarse and noisy, behind it the finished frame.
+  // The picture comes together from pixels, coarse first, block by block.
   float unit = min(rectSize.x, rectSize.y) < 220.0 ? 2.5 : 4.0;
   vec2 px = vUv * rectSize;
   vec2 big = floor(px / (unit * 4.0));
-  float front = reveal * 1.02;
-  float ahead = clamp(((big.x + 0.5) * unit * 4.0 / rectSize.x - front) / 0.5, 0.0, 1.0);
-  float raw = step(front, vUv.x);
+  float local = clamp(reveal * 1.6 - 0.6 * hash(floor(big / 2.0) + seed), 0.0, 1.0);
+  float ahead = 1.0 - local;
+  float raw = step(local, 0.94) * step(0.001, 1.0 - reveal);
   // The edge of a finished picture falls apart into the same points.
   float fw = max(min(rectSize.x, rectSize.y) * 0.15, 16.0);
   vec2 half_ = min(px, rectSize - px);
@@ -494,8 +477,8 @@ void main() {
   float solid = clamp(rimMid + (hash(id + seed * 9.0) - 0.5) * 0.35, 0.0, 1.0);
   float asPoints = max(raw, max(step(solid, 0.999), step(0.12, near)));
   float rad = mix(0.0, 0.74, pow(solid, 0.8)) * mix(1.0, 0.62, near);
-  if (raw > 0.5) rad = min(rad, 0.2 + 0.28 * hash(id + floor(time * 3.0 + hash(id) * 5.0)));
-  float point = smoothstep(rad + 0.09, rad - 0.09, length(px - mid) / cell);
+  vec2 sq = abs(px - mid) / cell;
+  float point = smoothstep(rad * 0.7 + 0.05, rad * 0.7 - 0.05, max(sq.x, sq.y)) * mix(1.0, step(0.02, local), raw);
   vec2 sampleUv = asPoints > 0.5 ? mix(pUv, (mid / rectSize - matUv) / (1.0 - 2.0 * matUv), 1.0) : pUv;
   vec2 scale = innerAspect > imageAspect ? vec2(1.0, imageAspect / innerAspect) : vec2(innerAspect / imageAspect, 1.0);
   vec2 uv = (sampleUv - 0.5) * scale + 0.5 + flowOffset + ripple * scale * (1.0 - asPoints);
@@ -523,13 +506,7 @@ void main() {
   vec3 matPaper = mix(vec3(0.985, 0.975, 0.95), vec3(0.86, 0.84, 0.8), dark) * (0.94 + 0.06 * lip);
   color = mix(color, matPaper, onMat);
   float alpha = mix(1.0, point, asPoints) * tex.a * opacity;
-  if (raw > 0.5) {
-    float n = hash(id * 1.3 + floor(time * 3.0));
-    color = mix(color, mix(ink, second, step(0.9, n)), step(1.0 - 0.4 * ahead, hash(id + 4.0)) * 0.8);
-  }
-  // The playhead itself, while it works.
-  float line = smoothstep(1.4, 0.6, abs(px.x - front * rectSize.x)) * step(0.001, reveal) * (1.0 - smoothstep(0.985, 1.0, reveal));
-  outColor = vec4(mix(color, accent, line), max(alpha, line));
+  outColor = vec4(color, alpha);
 }
 `
 
@@ -636,8 +613,6 @@ void main() {
   vec3 hi = dark > 0.5 ? ink : paper;
   vec3 inkTone = mix(lo, hi, smoothstep(0.04, 0.96, lum));
   vec3 color = mix(brandGrade(tex.rgb), inkTone, wash * (1.0 - hover));
-  // round, like every other point on the page
-  float r = length(gl_PointCoord - 0.5);
-  outColor = vec4(color, vAlpha * tex.a * smoothstep(0.5, 0.38, r));
+  outColor = vec4(color, vAlpha * tex.a);
 }
 `

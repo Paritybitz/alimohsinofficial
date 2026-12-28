@@ -125,8 +125,8 @@ export const identity = {
   /** Small caption on the first screen. Facts, no pitch line (Ali, 2026-12-28). */
   role: 'AI engineer',
   place: 'Washington, DC',
-  /** The live name: 'reel' (gl/reel.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
-  signature: 'reel',
+  /** The live name: 'pixels' (gl/pixels.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
+  signature: 'pixels',
   pageTitle: 'Ali Mohsin',
   metaDescription: 'Ali Mohsin helps people build things with AI. Book a free 15-minute call.',
 }
@@ -156,10 +156,10 @@ export const about = {
    * His own words first ("just being able to help people build things with AI",
    * 2026-12-08), then two plain facts. No slogans, no columns of adjectives.
    */
-  lead: 'I help people build things with AI.',
+  lead: 'I solve your problems.',
   /** The words of the lead set in the accent color. */
-  redWord: 'build things',
-  body: 'At the Federal Reserve, I made an AI research tool for 20 auditors. I also make videos about what I build, and some of them are for Polar.',
+  redWord: 'solve',
+  body: 'I’m a super engineer. I work with businesses, find where their lives can be simpler, and build the thing that does it.',
   /** On the landing page, under the name (Ali's pick, 2026-12-02). */
   studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
 }

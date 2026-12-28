@@ -642,26 +642,6 @@ html:not(.gl) .ink-enso {
   padding-top: 0.35rem;
 }
 
-/* The playhead at the start of each clip. */
-.head__play {
-  position: relative;
-  width: 2px;
-  height: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
-  margin-left: 5px;
-  background: var(--red);
-}
-
-.head__play::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -5px;
-  width: 12px;
-  height: 15px;
-  background: var(--red);
-  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
-}
-
 .head__label {
   writing-mode: vertical-rl;
   font-weight: 500;
@@ -2299,9 +2279,9 @@ html:not(.gl) .ink-img--photo,
 
 .hero .marks {
   top: auto;
-  bottom: max(4.45rem, calc(env(safe-area-inset-bottom) + 3.45rem));
-  right: calc(var(--inset) + 7.5rem);
-  left: auto;
+  bottom: max(2.05rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+  right: auto;
+  left: var(--inset);
   width: auto;
   transform: none;
 }
@@ -2315,9 +2295,9 @@ html:not(.gl) .ink-img--photo,
   }
 
   .hero .marks {
-    left: auto;
-    right: var(--gutter);
-    bottom: 6.4rem;
+    left: var(--gutter);
+    right: auto;
+    bottom: 2.2rem;
     gap: 0.95rem;
   }
 }
@@ -2331,8 +2311,7 @@ html:not(.gl) .ink-img--photo,
 
 /* The first screen is a navy field in both themes, so its text is light. */
 .hero,
-html[data-on-field] .bar,
-html[data-foot-field] .timeline {
+html[data-on-field] .bar {
   --ink: #f3f0e6;
   --ink-2: rgb(243 240 230 / 78%);
   --ink-3: rgb(243 240 230 / 55%);
@@ -2342,17 +2321,43 @@ html[data-foot-field] .timeline {
   color: var(--ink);
 }
 
+/* The scroll through the name: 1 screen, plus 2 screens of flight. */
 .hero {
-  background: var(--field);
+  height: 300vh;
+  height: 300svh;
 }
 
-:root[data-theme='dark'] .hero {
-  background: #0f1b38;
+.hero__stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* The navy gives way to the page while the last pixels pass. */
+.hero__stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: clamp(0, (0.87 - var(--go, 0)) * 9, 1);
+}
+
+/* About comes in as the last pixels leave: no empty screen between them. */
+#about {
+  margin-top: -52vh;
+  margin-top: -52svh;
+}
+
+.hero__caption,
+.hero .marks {
+  opacity: clamp(0, 1 - var(--go, 0) * 9, 1);
 }
 
 :root[data-theme='dark'] .hero,
-html[data-theme='dark'][data-on-field] .bar,
-html[data-theme='dark'][data-foot-field] .timeline {
+html[data-theme='dark'][data-on-field] .bar {
   --paper: #0f1b38;
 }
 
@@ -2363,7 +2368,7 @@ html.still .mark {
   animation-duration: 1ms !important;
 }
 
-/* The navy fields. The engine draws them, with their wave (gl/shaders.ts, mode 4). */
+/* The navy fields. The engine draws them, with loose pixels (gl/shaders.ts, mode 4). */
 .wave-field {
   position: absolute;
   inset: 0;
@@ -2375,111 +2380,21 @@ html:not(.gl) .wave-field {
 }
 
 .contact .head {
-  min-height: min(34rem, 78svh);
+  min-height: min(24rem, 56svh);
+}
+
+.partner__title {
+  justify-content: flex-start;
+}
+
+.partner__arrow {
+  color: inherit;
 }
 
 .partner {
   min-height: clamp(16rem, 34vw, 23rem);
   align-content: start;
   gap: 1.1rem;
-}
-
-.reel__track {
-  position: relative;
-  display: block;
-  height: 2px;
-  margin: 0.9rem 6% 0;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-}
-
-.reel__track::before,
-.reel__track::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--second);
-  transform: scaleX(var(--at, 0));
-  transform-origin: left;
-}
-
-.reel__track::after {
-  inset: -4px auto auto calc(var(--at, 0) * 100%);
-  width: 2px;
-  height: 10px;
-  background: var(--red);
-  transform: none;
-}
-
-/* The page as a timeline: one clip per section, a playhead for the scroll. */
-.timeline {
-  position: fixed;
-  z-index: 20;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  padding: 0 var(--gutter) max(0.35rem, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 88%, transparent) 55%);
-  pointer-events: none;
-}
-
-.timeline__time {
-  font: 500 0.6875rem/1 ui-monospace, 'SF Mono', Menlo, monospace;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
-}
-
-.timeline__track {
-  position: relative;
-  display: flex;
-  flex: 1;
-  gap: 3px;
-}
-
-.timeline__clip {
-  flex-basis: 0;
-  min-width: 0;
-  height: 1.75rem;
-  pointer-events: auto;
-}
-
-.timeline__clip::before {
-  content: '';
-  display: block;
-  height: 6px;
-  border-radius: 1.5px;
-  background: color-mix(in srgb, var(--ink) 24%, transparent);
-  transition: background-color 200ms var(--ease);
-}
-
-.timeline__clip:hover::before {
-  background: color-mix(in srgb, var(--ink) 48%, transparent);
-}
-
-.timeline__clip[aria-current]::before {
-  background: var(--second);
-}
-
-.timeline__head {
-  position: absolute;
-  top: 50%;
-  width: 2px;
-  height: 20px;
-  margin: -10px 0 0 -1px;
-  background: var(--red);
-}
-
-.timeline__head::before {
-  content: '';
-  position: absolute;
-  top: -3px;
-  left: -4px;
-  width: 10px;
-  height: 9px;
-  background: var(--red);
-  clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
 }
 
 /* Preview only: the brand colour picker (PalettePicker.tsx). */

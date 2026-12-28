@@ -956,7 +956,7 @@ export class InkEngine {
     }
 
     if (plane.progress > 0.85) {
-      const rate = (this.coarse ? 2 : 4) + plane.hover * (this.coarse ? 12 : 45)
+      const rate = plane.hover * (this.coarse ? 12 : 45)
       plane.dustCarry += rate * dt
       while (plane.dustCarry >= 1) {
         plane.dustCarry -= 1
@@ -968,16 +968,6 @@ export class InkEngine {
           const v = Math.min(0.99, Math.max(0.01, plane.mouse[1] + Math.sin(a) * rr))
           const speed = 30 + rand() * 70
           emit(u, v, Math.cos(a) * speed + this.pointer.vx * 0.08, Math.sin(a) * speed + this.pointer.vy * 0.08, 2.5 + rand() * 4, 1.4 + rand() * 1.6)
-        } else {
-          // Off an edge, carried by the wind.
-          const side = Math.floor(rand() * 4)
-          const t = rand()
-          const u = side === 0 ? 0.005 : side === 1 ? 0.995 : t
-          const v = side === 2 ? 0.005 : side === 3 ? 0.995 : t
-          const nx = side === 0 ? -1 : side === 1 ? 1 : 0
-          const ny = side === 2 ? -1 : side === 3 ? 1 : 0
-          const speed = 8 + rand() * 22
-          emit(u, v, nx * speed, ny * speed, 1.5 + rand() * 2.5, 2 + rand() * 2.5)
         }
       }
     }

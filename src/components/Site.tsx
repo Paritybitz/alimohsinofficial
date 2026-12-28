@@ -3,6 +3,7 @@ import { anchorAlias, type BlogPost, type ContentVideo } from '../data/portfolio
 import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
+import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
 import { About, Career, Contact, Content, Resources } from './Chapters'
@@ -12,7 +13,6 @@ import { Dialog } from './Dialog'
 import { Header } from './Header'
 import { Hero } from './Hero'
 import { PalettePicker } from './PalettePicker'
-import { Timeline } from './Timeline'
 import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
@@ -45,6 +45,9 @@ export function Site() {
     }
     const scroll = new SmoothScroll(contentRef.current!)
     scrollRef.current = scroll
+    const parallax = new Parallax(contentRef.current!)
+    const hero = document.querySelector<HTMLElement>('.hero')
+    const stage = document.querySelector<HTMLElement>('.hero__stage')
 
     const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
     window.addEventListener('themechange', onTheme)
@@ -56,15 +59,23 @@ export function Site() {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       scroll.update(dt)
+      parallax.update(scroll.current)
+      // The first screen stays in place while the scroll flies through it.
+      const pinned = hero ? hero.offsetHeight - window.innerHeight : 0
+      const go = pinned > 0 ? Math.min(1, Math.max(0, scroll.current / pinned)) : 0
+      if (hero && stage && pinned > 0) {
+        stage.style.transform = `translate3d(0, ${go * pinned}px, 0)`
+        hero.dataset.go = go.toFixed(4)
+        hero.style.setProperty('--go', go.toFixed(4))
+      }
       const header = headerRef.current
       if (header) {
-        const past = Math.min(1, Math.max(0, (scroll.current - window.innerHeight * 0.35) / (window.innerHeight * 0.3)))
+        const past = Math.min(1, Math.max(0, (go - 0.3) / 0.2))
         header.style.setProperty('--past-hero', past.toFixed(3))
         header.toggleAttribute('data-scrolled', scroll.current > 24)
         header.toggleAttribute('data-past', past > 0.5)
-        // The first screen is a navy field: light text on it, for the menu and the timeline.
-        root.toggleAttribute('data-on-field', scroll.current < window.innerHeight - 60)
-        root.toggleAttribute('data-foot-field', scroll.current < 40)
+        // The first screen is a navy field: light text on it, for the menu.
+        root.toggleAttribute('data-on-field', go < 0.81)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
       if (engine && now - lastQuiet > 120) {
@@ -115,6 +126,7 @@ export function Site() {
       window.clearTimeout(intro)
       stopJumps()
       window.removeEventListener('themechange', onTheme)
+      parallax.destroy()
       scroll.destroy()
       detachEngine()
       engine?.destroy()
@@ -149,11 +161,10 @@ export function Site() {
         Skip to booking a call
       </a>
       <Header ref={headerRef} />
-      <Timeline />
       {import.meta.env.VITE_PALETTES && <PalettePicker />}
       <div ref={contentRef} className="scroller">
         <main>
-          <Hero onSelectedWork={() => navigate('about')} />
+          <Hero />
           <About />
           <Content onWatch={(title, video) => setWatching({ title, video })} />
           <Career />

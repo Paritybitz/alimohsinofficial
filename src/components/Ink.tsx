@@ -92,8 +92,8 @@ export function InkVideo({ src, poster, alt, width, height, className = '', opti
   )
 }
 
-/** A navy field with a sound wave of points, drawn behind its parent's text. */
-export function WaveField({ seed }: { seed: number }) {
+/** A navy field with loose pixels at its edge, drawn behind its parent's text. */
+export function PixelField({ seed }: { seed: number }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = ref.current

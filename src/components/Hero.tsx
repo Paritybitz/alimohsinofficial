@@ -32,9 +32,11 @@ function bloom(e: PointerEvent<HTMLElement>, i: number) {
   engine.swirl(x, y, { radius: r.width * 0.9, strength: 11, duration: 2.2, dir: i % 2 ? -1 : 1 })
 }
 
-export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
+/** Pinned while the scroll flies through the name (Site.tsx moves .hero__stage). */
+export function Hero() {
   return (
     <section className="hero" id="top" aria-label="Introduction">
+      <div className="hero__stage">
       {/* A caption, like the label beside a work in a museum: a fact, not a pitch. */}
       <p className="hero__caption">
         {identity.role}
@@ -73,12 +75,7 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="cue hero__cue" onClick={onSelectedWork}>
-        About
-        <span className="cue__arrow" aria-hidden="true">
-          ↓
-        </span>
-      </button>
+      </div>
     </section>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { registerPlane } from '../gl/store'
-import { WaveField } from './Ink'
+import { PixelField } from './Ink'
 
 interface SectionHeadProps {
   label: string
@@ -11,8 +11,7 @@ interface SectionHeadProps {
 }
 
 /**
- * Each chapter opens like a clip on a timeline: the playhead at its left edge,
- * and a title that is generated from points as the playhead passes (WebGL).
+ * The title of a chapter. It comes together from pixels (WebGL).
  */
 export function SectionHead({ label, title, titleId, onField }: SectionHeadProps) {
   const ref = useRef<HTMLHeadingElement>(null)
@@ -47,12 +46,11 @@ export function SectionHead({ label, title, titleId, onField }: SectionHeadProps
 
   return (
     <div className="head" data-ink-hover={onField || undefined}>
-      {onField && <WaveField seed={4.2} />}
+      {onField && <PixelField seed={4.2} />}
       <div className="head__rail" aria-hidden="true">
-        <span className="head__play" />
         <span className="head__label">{label}</span>
       </div>
-      <h2 id={titleId} ref={ref} className="head__title">
+      <h2 id={titleId} ref={ref} className="head__title" data-drift={onField ? undefined : 0.1}>
         {title}
       </h2>
     </div>
