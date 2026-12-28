@@ -125,8 +125,8 @@ export const identity = {
   /** Small caption on the first screen. Facts, no pitch line (Ali, 2026-12-28). */
   role: 'AI engineer',
   place: 'Washington, DC',
-  /** Under the name: who it is for, and what they get (Ali, 2026-12-28: business owners). */
-  line: 'I fix the busywork in your business.',
+  /** Under the name: who it is for, and what they get (Ali, 2026-12-28: business owners). No "I", "me" or "my" anywhere on the site (Ali, same day). */
+  line: 'Fix the busywork in your business.',
   /** The live name: 'pixels' (gl/pixels.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
   signature: 'pixels',
   pageTitle: 'Ali Mohsin',
@@ -137,14 +137,14 @@ export const identity = {
 
 export const story = {
   steps: [
-    { title: 'I visit your business.', line: 'Say, a coffee shop.' },
-    { title: 'I find what eats your time.', line: 'Someone calls off. You text everyone.' },
-    { title: 'I build the fix.', line: 'It asks your team and fills the shift.' },
-    { title: 'You get your time back.', line: 'You get one text: covered.' },
+    { title: 'Start at your business.', line: 'Say, a coffee shop.' },
+    { title: 'Find what eats your time.', line: 'Someone calls off. You text everyone.' },
+    { title: 'Build the fix.', line: 'It asks your team and fills the shift.' },
+    { title: 'Get your time back.', line: 'You get one text: covered.' },
   ],
   /** Honest label: an example, not a client. Do not remove it. */
   note: 'An example, not a client.',
-  watch: 'Watch the demo I built',
+  watch: 'Watch the demo',
   reel: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
 }
 
@@ -173,10 +173,10 @@ export const about = {
    * His own words first ("just being able to help people build things with AI",
    * 2026-12-08), then two plain facts. No slogans, no columns of adjectives.
    */
-  lead: 'I solve your problems.',
+  lead: 'Your problems, solved.',
   /** The words of the lead set in the accent color. */
-  redWord: 'solve',
-  body: 'I’m a super engineer. I work with businesses, find where their lives can be simpler, and build the thing that does it.',
+  redWord: 'solved',
+  body: 'A super engineer who works with businesses, finds where their lives can be simpler, and builds the thing that does it.',
   /** On the landing page, under the name (Ali's pick, 2026-12-02). */
   studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
 }
@@ -221,7 +221,7 @@ export const booking = {
   timezone: 'America/New_York',
   timezoneLabel: 'Eastern Time',
   /** Empty: the line above the calendar is hidden (Ali, 2026-12-11: less text). */
-  line: 'Free, 15 minutes. Tell me the problem and leave with a plan.',
+  line: 'Free, 15 minutes. Bring the problem, leave with a plan.',
   days: [1, 2, 3, 4, 5],
   start: '10:00',
   end: '17:00',

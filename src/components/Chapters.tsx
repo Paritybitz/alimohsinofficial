@@ -15,7 +15,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 export function About() {
   return (
     <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead label="About" title="Who I am." titleId="about-title" />
+      <SectionHead label="About" title="Meet Ali." titleId="about-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover data-drift="0.05">
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
@@ -125,7 +125,7 @@ export function Contact({ onTop, onTools }: { onTop: () => void; onTools: () => 
       <div className="colophon">
         <p>© 2026 Ali Mohsin</p>
         <MaybeLink href={socialHref('instagram')} className="link">
-          Brands: find me on Instagram<span aria-hidden="true"> ↗</span>
+          Brands: Instagram<span aria-hidden="true"> ↗</span>
         </MaybeLink>
         <button type="button" className="link" aria-haspopup="dialog" onClick={onTools}>
           Free tools

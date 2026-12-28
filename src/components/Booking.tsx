@@ -165,7 +165,7 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
       pingAli(when, name)
       setStep('sent')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Email me instead.')
+      setError(err instanceof Error ? err.message : 'Something went wrong. Please email instead.')
     } finally {
       setBusy(false)
     }
@@ -244,7 +244,7 @@ export function Booking({ onBack, titleId }: { onBack?: () => void; titleId?: st
               <div className="times" ref={timesRef} tabIndex={-1} aria-live="polite">
                 <p className="times__day">{longDate(day)}</p>
                 {loading ? (
-                  <p className="times__hint">Reading my calendar…</p>
+                  <p className="times__hint">Reading the calendar…</p>
                 ) : slots.length === 0 ? (
                   <p className="times__hint">Nothing open. Try another day.</p>
                 ) : (
