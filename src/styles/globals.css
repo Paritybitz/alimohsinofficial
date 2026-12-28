@@ -2321,10 +2321,10 @@ html[data-on-field] .bar {
   color: var(--ink);
 }
 
-/* The scroll through the name: 1 screen, plus 2 screens of flight. */
+/* The scroll through the name: 1 screen, plus a short flight. */
 .hero {
-  height: 300vh;
-  height: 300svh;
+  height: 200vh;
+  height: 200svh;
 }
 
 .hero__stage {
@@ -2342,17 +2342,246 @@ html[data-on-field] .bar {
   position: absolute;
   inset: 0;
   background: var(--paper);
-  opacity: clamp(0, (0.87 - var(--go, 0)) * 9, 1);
+  opacity: clamp(0, (0.82 - var(--go, 0)) * 22, 1);
 }
 
-/* About comes in as the last pixels leave: no empty screen between them. */
-#about {
-  margin-top: -52vh;
-  margin-top: -52svh;
+/* The demo comes in as the last pixels leave: no empty screen between them. */
+#demo {
+  margin-top: -56vh;
+  margin-top: -56svh;
+}
+
+.hero__offer {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(3rem, 11svh, 7rem);
+  left: var(--inset);
+  right: var(--inset);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+}
+
+.hero__offer p {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* Flat and square, like the pixels of the name. */
+.hero__go {
+  padding: 1rem 1.4rem;
+  background: var(--second);
+  color: #13244b;
+  font: 600 1rem/1 var(--font-text);
+  transition: background-color 200ms var(--ease);
+}
+
+.hero__go:hover {
+  background: #f3f0e6;
+}
+
+.hero__go:focus-visible {
+  outline: 2px solid #f3f0e6;
+  outline-offset: 4px;
+}
+
+/* The demo: three cards, the chat, the agent, the owner. */
+.demo__line {
+  margin-top: calc(-1 * clamp(2rem, 6vh, 4rem));
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1.08;
+  color: var(--red);
+}
+
+.demo__stage {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: start;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.demo__card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.35rem;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.demo__card h3 {
+  margin-bottom: 0.6rem;
+  font: 600 0.9375rem/1.3 var(--font-text);
+}
+
+.msg {
+  max-width: 92%;
+  padding: 0.7rem 0.85rem;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.msg.is-on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms var(--ease),
+    transform 320ms var(--ease);
+}
+
+.msg b {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.msg--agent {
+  justify-self: end;
+  background: var(--field);
+  color: #f3f0e6;
+}
+
+:root[data-theme='dark'] .msg--agent {
+  background: #2b4684;
+}
+
+.msg--none {
+  padding: 0 0.1rem;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+
+.msg--done {
+  max-width: none;
+  background: var(--second);
+  color: #13244b;
+  font-size: 1.0625rem;
+}
+
+.demo__shift {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.875rem;
+}
+
+.demo__shift dt {
+  flex-basis: 100%;
+  color: var(--ink-2);
+}
+
+.demo__shift dd {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.demo__shift .is-out {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.demo__new {
+  display: none;
+}
+
+.demo__new.is-on {
+  display: block;
+  background: var(--second);
+  border-color: var(--second) !important;
+  color: #13244b;
+}
+
+.demo__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.4rem;
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  list-style: none;
+}
+
+.step {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.15rem);
+  line-height: 1.12;
+}
+
+.step__n {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1.1rem;
+  background: var(--second);
+  color: #13244b;
+  font: 600 1rem/1 var(--font-text);
+}
+
+.toolspage__in {
+  max-width: 63rem;
+  margin: 0 auto;
+  padding: clamp(4.5rem, 10vh, 7rem) var(--gutter) 4rem;
+}
+
+.toolspage__title {
+  margin: 2.5rem 0 3rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 1.5rem + 4.4vw, 5.5rem);
+  line-height: 0.96;
+}
+
+@media (max-width: 48rem) {
+  .demo__stage,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    gap: 2rem;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .step__n {
+    margin: 0;
+  }
+
+  .hero__offer {
+    bottom: 13svh;
+    display: grid;
+    justify-content: start;
+  }
 }
 
 .hero__caption,
-.hero .marks {
+.hero__offer {
   opacity: clamp(0, 1 - var(--go, 0) * 9, 1);
 }
 

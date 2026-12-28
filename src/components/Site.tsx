@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { anchorAlias, type BlogPost, type ContentVideo } from '../data/portfolio'
+import { anchorAlias } from '../data/portfolio'
 import { createInkEngine } from '../gl/engine'
 import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
 import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Career, Contact, Content, Resources } from './Chapters'
+import { About, Contact, Steps, Tools } from './Chapters'
 import { Booking } from './Booking'
-import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
 import { Hero } from './Hero'
 import { PalettePicker } from './PalettePicker'
-import { VideoViewer } from './VideoViewer'
+import { ShiftDemo } from './ShiftDemo'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const NO_INTRO_INK = true
@@ -30,8 +29,7 @@ export function Site() {
   const contentRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const scrollRef = useRef<SmoothScroll | null>(null)
-  const [watching, setWatching] = useState<{ title: string; video: ContentVideo } | null>(null)
-  const [reading, setReading] = useState<BlogPost | null>(null)
+  const [tools, setTools] = useState(false)
   // "Book a call" opens the booking as its own page, like amanzeb.com/book (Ali, 2026-12-11).
   const [booking, setBooking] = useState(false)
 
@@ -75,7 +73,7 @@ export function Site() {
         header.toggleAttribute('data-scrolled', scroll.current > 24)
         header.toggleAttribute('data-past', past > 0.5)
         // The first screen is a navy field: light text on it, for the menu.
-        root.toggleAttribute('data-on-field', go < 0.81)
+        root.toggleAttribute('data-on-field', go < 0.8)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
       if (engine && now - lastQuiet > 120) {
@@ -109,6 +107,7 @@ export function Site() {
     const jumps: number[] = []
     const stopJumps = () => jumps.forEach((id) => window.clearTimeout(id))
     if (hash === 'book') setBooking(true)
+    else if (hash === 'resources') setTools(true)
     else if (hash && hash !== 'top' && document.getElementById(hash)) {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
       const jumpTo = () => {
@@ -140,6 +139,10 @@ export function Site() {
       setBooking(true)
       return
     }
+    if (id === 'resources') {
+      setTools(true)
+      return
+    }
     if (id === 'top') {
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
       return
@@ -165,56 +168,19 @@ export function Site() {
       <div ref={contentRef} className="scroller">
         <main>
           <Hero />
+          <ShiftDemo />
+          <Steps />
           <About />
-          <Content onWatch={(title, video) => setWatching({ title, video })} />
-          <Career />
-          <Resources />
         </main>
-        <Contact onTop={() => navigate('top')} onRead={setReading} />
+        <Contact onTop={() => navigate('top')} onTools={() => setTools(true)} />
       </div>
 
-      <VideoViewer title={watching?.title ?? ''} video={watching?.video ?? null} onClose={() => setWatching(null)} />
-      <PostReader post={reading} onClose={() => setReading(null)} />
+      <Dialog open={tools} onClose={() => setTools(false)} labelledBy="resources-title" className="toolspage">
+        {tools && <Tools onBack={() => setTools(false)} />}
+      </Dialog>
       <Dialog open={booking} onClose={() => setBooking(false)} labelledBy="bookpage-title" className="bookpage">
         {booking && <Booking onBack={() => setBooking(false)} titleId="bookpage-title" />}
       </Dialog>
     </>
-  )
-}
-
-function PostReader({ post, onClose }: { post: BlogPost | null; onClose: () => void }) {
-  const hasTime = post?.date.includes('T')
-  const date = post ? new Date(hasTime ? post.date : `${post.date}T12:00:00`) : null
-  return (
-    <Dialog open={post !== null} onClose={onClose} labelledBy="post-title" className="reader">
-      {post && date && (
-        <article className="reader__post">
-          <button type="button" className="link reader__back" onClick={onClose}>
-            <span aria-hidden="true">← </span>All posts
-          </button>
-          <h2 id="post-title" className="reader__title">
-            {post.title}
-          </h2>
-          <p className="reader__meta">
-            <time dateTime={post.date}>
-              {new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(date)}
-              {hasTime && (
-                <>
-                  {' · '}
-                  {new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date)}
-                </>
-              )}
-            </time>
-            {' · '}
-            {readingTime(post.body)}
-          </p>
-          <div className="reader__body">
-            {post.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-        </article>
-      )}
-    </Dialog>
   )
 }

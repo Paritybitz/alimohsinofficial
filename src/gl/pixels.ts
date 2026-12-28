@@ -11,7 +11,7 @@ import { ali, name, type Shape } from './signatureShapes'
 /** Where "Ali" ends and "Mohsin" starts in the outline of the name. */
 const ENDS = [-1.3, -1.16]
 /** How far the camera travels, in screens of depth. The name is at 1, علی at 2.7. */
-const TRIP = 3.5
+const TRIP = 3.4
 
 const VERT = `#version 300 es
 layout(location=0) in vec4 a;layout(location=1) in vec4 b;
@@ -123,11 +123,11 @@ export function createPixels(canvas: HTMLCanvasElement, still: boolean): Signatu
     if (phone) {
       const s = (w - 44) / (n1 - ENDS[1])
       const cell = 3
-      word(name, n0, ENDS[0], 22, h * 0.45 - s * 0.53, s, cell, 0)
-      word(name, ENDS[1], n1, 22, h * 0.45 + s * 0.53, s, cell, 0)
+      word(name, n0, ENDS[0], 22, h * 0.36 - s * 0.53, s, cell, 0)
+      word(name, ENDS[1], n1, 22, h * 0.36 + s * 0.53, s, cell, 0)
     } else {
       const s = Math.min((w * 0.88) / (n1 - n0), h * 0.4)
-      word(name, n0, n1, (w - (n1 - n0) * s) / 2, h * 0.5, s, Math.max(3, Math.round(s / 46)), 0)
+      word(name, n0, n1, (w - (n1 - n0) * s) / 2, h * 0.43, s, Math.max(3, Math.round(s / 46)), 0)
     }
     const tall = Math.min(h * 0.7, w * 1.15)
     const wide = tall * (ali.b[2] - ali.b[0])

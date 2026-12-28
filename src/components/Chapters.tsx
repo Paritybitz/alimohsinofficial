@@ -1,17 +1,12 @@
-import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
-import { composeHref, resolveHref, socialHref } from '../lib/links'
+import { about, sections, socialLinks, socialOrder, steps } from '../data/portfolio'
+import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
-import { CareerLogo } from './CareerLogo'
-import { InkImage, InkVideo, PixelField } from './Ink'
+import { InkImage } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
 
-/*
- * Ali, 2026-12-11: "Too much text." Below About (kept as on main), each
- * block is a name, a number at most, and the pictures. No booking links in
- * the middle of the page: only the landing screen, the header and Contact.
- */
+/* The page is for one visitor, a business owner (Ali, 2026-12-28). Very little text. */
 
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 
@@ -20,7 +15,7 @@ const external = { target: '_blank', rel: 'noopener noreferrer' } as const
 export function About() {
   return (
     <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead label="About" title="What I do." titleId="about-title" />
+      <SectionHead label="About" title="Who I am." titleId="about-title" />
       <div className="about__grid">
         <figure className="about__portrait" data-ink-hover data-drift="0.05">
           <InkImage {...about.portrait} options={{ tone: 'color' }} />
@@ -51,17 +46,23 @@ function RedWord({ text, word }: { text: string; word?: string }) {
 
 /* ── Resources ──────────────────────────────────────────── */
 
-export function Resources() {
+/** Its own page (a dialog), so the front page stays about the owner's problem. */
+export function Tools({ onBack }: { onBack: () => void }) {
   const { title } = sections.resources
   const items = sections.resources.items.filter((r) => r.links[0]?.href)
   // Rows of three, or of two when three would leave one tile alone.
   const columns = items.length === 2 || items.length === 4 ? 2 : 3
   return (
-    <section className="chapter resources" id="resources" aria-labelledby="resources-title">
-      <SectionHead label="Resources" title={title} titleId="resources-title" />
+    <section className="toolspage__in" aria-labelledby="resources-title">
+      <button type="button" className="link" onClick={onBack}>
+        <span aria-hidden="true">← </span>Back
+      </button>
+      <h2 id="resources-title" className="toolspage__title">
+        {title}
+      </h2>
       <ul className={`tools tools--${columns}`}>
-        {items.map((r, i) => (
-          <li key={r.name} className="tool" data-drift={[0.07, -0.04, 0.03][i % columns]}>
+        {items.map((r) => (
+          <li key={r.name} className="tool">
             <div className="tool__text">
               <p className="tool__kicker">{r.kicker}</p>
               <h3 className="tool__name">{r.name}</h3>
@@ -85,136 +86,29 @@ export function Resources() {
   )
 }
 
-/* ── Content ──────────────────────────────────────────────── */
+/* ── How it works ───────────────────────────────────────── */
 
-export function Content({ onWatch }: { onWatch: (title: string, video: ContentVideo) => void }) {
-  const { title, reels, brands, stats, partner } = sections.content
+export function Steps() {
   return (
-    <section className="chapter" id="content" aria-labelledby="content-title">
-      <SectionHead label="Content" title={title} titleId="content-title" />
-
-      <ul className="reels reels--first">
-        {reels.map((r, i) => (
-          <li key={r.href} className="reel" data-drift={[0.06, -0.04, 0.03][i % 3]}>
-            <a className="reel__link" href={r.href} {...external} data-ink-hover>
-              <span className="reel__frame">
-                {r.loop ? (
-                  <InkVideo src={r.loop} poster={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
-                ) : (
-                  <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
-                )}
-              </span>
-              <span className="reel__meta">{r.views} views</span>
-              <span className="visually-hidden"> {r.title} (opens Instagram)</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      {/* Brands, then their videos. No role labels, no date line (Ali, 2026-12-11). */}
-      <div className="brands">
-        <ul className="brands__list">
-          {brands.map((b) => (
-            <li key={b.name} className="brand">
-              <span className="brand__logo" aria-hidden="true">
-                <img src={b.logo} alt="" loading="lazy" />
-              </span>
-              <a className="brand__name" href={b.href} {...external}>
-                {b.name}
-              </a>
-              {b.videos?.map((v, i) => (
-                <button
-                  key={v.src}
-                  type="button"
-                  className="link brand__watch"
-                  aria-haspopup="dialog"
-                  onClick={() => onWatch(b.name, v)}
-                >
-                  Watch {b.videos && b.videos.length > 1 ? i + 1 : ''}
-                  <span aria-hidden="true"> ▸</span>
-                </button>
-              ))}
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* The way in for brands, with the two numbers they look for. */}
-      <a className="partner" href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')} {...external} data-ink-hover>
-        <PixelField seed={1.7} />
-        <span className="partner__title">
-          {partner.label}
-          <span className="partner__arrow" aria-hidden="true">
-            →
-          </span>
-        </span>
-        <span className="partner__stats">
-          {stats.map((st) => (
-            <span key={st.label} className="partner__stat">
-              <strong>{st.value}</strong> {st.label}
+    <section className="chapter" id="steps" aria-labelledby="steps-title">
+      <SectionHead label="Steps" title={steps.title} titleId="steps-title" />
+      <ol className="steps">
+        {steps.items.map((s, i) => (
+          <li key={s} className="step" data-drift={[0.08, 0.02, -0.04][i]}>
+            <span className="step__n" aria-hidden="true">
+              {i + 1}
             </span>
-          ))}
-        </span>
-      </a>
-    </section>
-  )
-}
-
-/* ── Career: names and years only ───────────────────────── */
-
-export function Career() {
-  const { title, roles, resume } = sections.career
-  return (
-    <section className="chapter" id="career" aria-labelledby="career-title">
-      <SectionHead label="Career" title={title} titleId="career-title" />
-      <ol className="roles roles--short">
-        {roles.map((r) => (
-          <li key={r.title + r.organisation} className={`role ${r.upcoming ? 'role--next' : ''}`}>
-            <span className="role__period">{r.period}</span>
-            <span className="role__mark">{r.logo && <CareerLogo logo={r.logo} name={r.organisation} />}</span>
-            <span className="role__org">{r.organisation}</span>
+            {s}
           </li>
         ))}
       </ol>
-      <p className="career__links">
-        <a className="link" href={resume.src} target="_blank" rel="noopener">
-          Résumé<span aria-hidden="true"> ↗</span>
-        </a>
-        <MaybeLink href={socialHref('linkedin')} className="link">
-          LinkedIn<span aria-hidden="true"> ↗</span>
-        </MaybeLink>
-      </p>
     </section>
-  )
-}
-
-/* ── Writing: post titles in the footer ────────────────────── */
-
-const toDate = (value: string) => new Date(value.includes('T') ? value : `${value}T12:00:00`)
-
-function Writing({ onRead }: { onRead: (post: BlogPost) => void }) {
-  const { title, posts } = sections.blog
-  const sorted = [...posts].sort((a, b) => toDate(b.date).getTime() - toDate(a.date).getTime())
-  if (sorted.length === 0) return null
-  return (
-    <div className="notes" id="blog">
-      <p className="notes__label">{title}</p>
-      <ul className="notes__list">
-        {sorted.map((post) => (
-          <li key={post.title}>
-            <button type="button" className="notes__open" aria-haspopup="dialog" onClick={() => onRead(post)}>
-              {post.title}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
 
 /* ── Contact ────────────────────────────────────────────── */
 
-export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: BlogPost) => void }) {
+export function Contact({ onTop, onTools }: { onTop: () => void; onTools: () => void }) {
   const email = socialLinks.email.href
   return (
     <footer className="chapter contact" id="contact" aria-labelledby="contact-title">
@@ -248,9 +142,14 @@ export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: B
           ))}
         </ul>
       </div>
-      <Writing onRead={onRead} />
       <div className="colophon">
         <p>© 2026 Ali Mohsin</p>
+        <MaybeLink href={socialHref('instagram')} className="link">
+          Brands: find me on Instagram<span aria-hidden="true"> ↗</span>
+        </MaybeLink>
+        <button type="button" className="link" aria-haspopup="dialog" onClick={onTools}>
+          Free tools
+        </button>
         <button type="button" className="link" onClick={onTop}>
           Top<span aria-hidden="true"> ↑</span>
         </button>

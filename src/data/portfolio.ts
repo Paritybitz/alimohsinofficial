@@ -125,10 +125,27 @@ export const identity = {
   /** Small caption on the first screen. Facts, no pitch line (Ali, 2026-12-28). */
   role: 'AI engineer',
   place: 'Washington, DC',
+  /** Under the name: who it is for, and what they get (Ali, 2026-12-28: business owners). */
+  line: 'I fix the busywork in your business.',
   /** The live name: 'pixels' (gl/pixels.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
   signature: 'pixels',
   pageTitle: 'Ali Mohsin',
-  metaDescription: 'Ali Mohsin helps people build things with AI. Book a free 15-minute call.',
+  metaDescription: 'Ali Mohsin fixes the busywork in your business with AI. Book a free 15-minute call.',
+}
+
+/* ── The demo and the steps (Ali, 2026-12-28: the site is for business owners) ── */
+
+export const demo = {
+  title: 'Someone calls off.',
+  line: 'The agent finds the cover.',
+  /** Honest label: not a client, not real staff. Do not remove it. */
+  note: 'A demo I built around Shotted, a coffee chain near DC. They are not a client, and the staff are made up.',
+  reel: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
+}
+
+export const steps = {
+  title: 'How it works.',
+  items: ['Tell me what eats your time.', 'I show you what I would build.', 'We try it on one real task.'],
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
@@ -291,6 +308,8 @@ export const sections = {
       },
     ] satisfies Tool[] as Tool[],
   },
+  /* Content, career and blog are off the page since 2026-12-28: the site is for
+     business owners, brands go to Ali's Instagram. Kept here, not shown. */
   content: {
     label: 'Content',
     title: 'Content.',
@@ -420,23 +439,17 @@ export const sections = {
   } as { label: string; title: string; posts: BlogPost[] },
 }
 
-export type SectionId = 'about' | 'resources' | 'content' | 'career' | 'blog'
+export type SectionId = 'demo' | 'steps' | 'about' | 'resources'
 
-/**
- * The header: the original order (Resources, Career, Content; Projects and
- * Blog left with their sections), then one red call to action that is
- * always on screen. No "Services" link (Ali, 2026-12-11). Resources stays in the nav, so it is still easy
- * to find (Ali, 2026-12-10). The Work section was removed (Ali, 2026-12-11:
- * "Remove the Select Work section"); old #work and #services links land on the face block (#about).
- */
+/** The header: the three parts an owner needs, then the one call to action. */
 export const nav: { id: SectionId; label: string }[] = [
-  { id: 'resources', label: 'Resources' },
-  { id: 'career', label: 'Career' },
-  { id: 'content', label: 'Content' },
+  { id: 'demo', label: 'Demo' },
+  { id: 'steps', label: 'How it works' },
+  { id: 'about', label: 'About' },
 ]
 
 /** The one call to action. `book` is the calendar in the contact section. */
 export const navCta = { id: 'book', label: 'Book a call' } as const
 
 /** Old section links that now land somewhere else. */
-export const anchorAlias: Record<string, string> = { work: 'about', services: 'about', photography: 'about' }
+export const anchorAlias: Record<string, string> = { work: 'demo', services: 'demo', content: 'demo', career: 'about', photography: 'about' }
