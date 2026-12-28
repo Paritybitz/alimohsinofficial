@@ -5,6 +5,11 @@
  * front: sky, ink mountains, the lit علی, mist, light shafts that the letters
  * cut into shadows, the water with its reflections, the letters, the cliff.
  * The pointer moves the camera (near things move more) and ripples the water.
+ *
+ * The picture is being generated (Ali, 2026-12-28: "theme the design more
+ * towards my core, which is ai content tech"). A video playhead crosses it:
+ * behind it the finished frame, ahead of it the raw data, points that get
+ * coarser and noisier the way a model starts from noise. The pointer scrubs.
  */
 import { hex } from './engine'
 import { grow, sdf, type Signature } from './signature'
@@ -20,9 +25,10 @@ uniform vec4 bA,bN,cliff;   // drawing boxes; cliff = x, y, w, h
 uniform vec3 pA,pN;         // x, y, pixels per unit
 uniform vec2 size,cam,lamp; // page in CSS pixels, camera shift, centre of the light
 uniform vec3 drops[6];      // ripples: x, y, age
-uniform float px,t,hz,base,glow,night,fadeAt;
-uniform vec3 paper,ink,second,sky,low,deep;
+uniform float px,t,hz,base,glow,night,fadeAt,head;
+uniform vec3 paper,ink,second,sky,low,deep,accent;
 out vec4 o;
+vec2 fc; // the pixel, or the middle of its data point
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -91,8 +97,7 @@ vec3 letters(vec3 c,vec2 p,float soft){
   face=mix(face,mix(second,vec3(1.,.95,.8),.35),rim*glow*mix(.6,.8,night));
   return mix(c,face,a);}
 
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)*px;p.y+=size.y;
+vec3 world(vec2 p){
   vec3 c=ink;
   float inside=nameD(p);
   // nothing behind solid letters needs drawing
@@ -123,7 +128,7 @@ void main(){
     if(dn>-2.)c=mix(c,letters(c,vec2(p.x+bend.x*1.2,base-dn*.95+bend.y*.6),1.5+dn*.05),.62*exp(-max(dn,0.)/(size.y*.13)));
   }
   // light shafts: walk from here to the light; the letters stand in the way
-  float ray=0.,j=hash(gl_FragCoord.xy+fract(t)*7.);
+  float ray=0.,j=hash(fc+fract(t)*7.);
   if(inside>-2.)for(int i=0;i<14;i++){
     float k=(float(i)+j)/14.;vec2 q=mix(p,lamp,k*.92);
     ray+=smoothstep(3.,-3.,aliD(q))*step(q.y,hz)*(1.-smoothstep(1.,-1.,nameD(q)))*(.35+.65*k);}
@@ -145,12 +150,61 @@ void main(){
     vec3 rock=mix(ink,mix(sky,vec3(0.),.45),night);
     rock=mix(rock,second,clamp(lit*1.4,0.,1.)*glow*.75);
     c=mix(c,rock,a);}
-  // paper: grain and fibres over the whole picture
-  float g=noise(p*1.1)+noise(p*.45)-1.;
-  c+=g*mix(.022,.016,night)+(hash(gl_FragCoord.xy)-.5)*.012;
-  // the picture ends like wet ink at the bottom, so the page goes on
-  float a=1.-smoothstep(fadeAt,1.,p.y/size.y+(fbm(vec2(p.x*.006,p.y*.012))-.5)*.16);
-  o=vec4(clamp(c,0.,1.)*a,a);
+  return c;}
+
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,-gl_FragCoord.y)*px;p.y+=size.y;
+  fc=gl_FragCoord.xy;
+  float alpha=1.;vec3 c;
+  if(p.x<head){
+    c=world(p);
+    float g=noise(p*1.1)+noise(p*.45)-1.;
+    c+=g*mix(.022,.016,night)+(hash(gl_FragCoord.xy)-.5)*.012;
+  }else{
+    // raw data: a grid of points, finer near the playhead
+    float unit=size.x<640.?4.:6.;
+    vec2 big=floor(p/(unit*4.));
+    vec2 mid4=(big+.5)*unit*4.;
+    float raw=clamp((mid4.x-head)/(size.x*.42),0.,1.);
+    float lv=raw*2.4+(hash(big+3.)-.5)*1.1;
+    float cell=lv>1.75?unit*4.:lv>.8?unit*2.:unit;
+    // names keep their fine points, so they can be read
+    if(nameD(mid4)<unit*3.5)cell=unit;
+    else if(aliD(mid4)<unit*3.)cell=min(cell,unit*2.);
+    vec2 id=floor(p/cell),m=(id+.5)*cell;
+    float d=length(p-m)/cell;
+    c=paper;alpha=0.;
+    if(d<.56){
+      fc=m/px;
+      vec3 w=world(m);
+      // noise comes up where the model has not worked yet, and flickers slowly
+      float tick=floor(t*2.5+hash(id)*6.);
+      float n=hash(id+tick*1.7);
+      // mostly light and dark, now and then a spark; none under the menu or on the names
+      float quiet=smoothstep(80.,190.,m.y)*smoothstep(unit*2.,unit*7.,nameD(m));
+      float hit=step(1.-.42*raw,hash(id*1.3+tick))*quiet;
+      vec3 spark=mix(w,mix(mix(paper,ink,.28),second,step(.93,n)),mix(.55,1.,step(.93,n)));
+      w=mix(w,spark,hit);
+      float far=length(w-paper);
+      float rad=clamp(.13+.55*sqrt(far),.1,mix(.52,.46,raw))*mix(1.,.78+.4*n,raw);
+      float letter=smoothstep(cell*.5,-cell*.2,nameD(m));
+      rad=mix(rad,.5,letter);
+      alpha=smoothstep(rad+px/cell*.8,rad-px/cell*.8,d);
+      c=w;
+    }
+  }
+  // the page shows through between the points; below, everything ends in points
+  float below=p.y/size.y;
+  float edge=1.-smoothstep(fadeAt,1.,below+(p.x<head?(fbm(vec2(p.x*.006,p.y*.012))-.5)*.16:0.));
+  alpha*=edge;
+  // the playhead
+  float x=abs(p.x-head),line=smoothstep(.75+px,.75-px*.2,x)*smoothstep(96.,97.,p.y)*edge;
+  vec2 k=vec2(p.x-head,p.y-88.);
+  float knob=smoothstep(px,-px,max(abs(k.x)-6.,max(-k.y-7.,k.y+abs(k.x)*.9-9.)));
+  float bloom=exp(-x*.09)*.22*smoothstep(90.,200.,p.y)*edge;
+  c=mix(c*alpha,accent,max(line,max(knob,bloom)));
+  alpha=max(alpha,max(line,max(knob,bloom)));
+  o=vec4(clamp(c,0.,1.),alpha);
 }`
 
 type RGB = number[]
@@ -232,6 +286,10 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
   let nextDrop = 0
   let lastDrop = [0, 0, 0]
   let water = 0
+  // The playhead: where it wants to be, where it is, when the pointer last moved.
+  let scrub = -1
+  let scrubbed = -1e9
+  let head = 0
 
   const ripple = (x: number, y: number) => {
     drops[nextDrop] = [x, y, performance.now()]
@@ -246,6 +304,10 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
       aim[1] = (0.5 - y / r.height) * 2
     }
     const now = performance.now()
+    if (y > 80 && y < r.height && (e.pointerType === 'mouse' || Math.abs(x - head) < 90)) {
+      scrub = x
+      scrubbed = now
+    }
     if (y > water && y < r.height && Math.hypot(x - lastDrop[0], y - lastDrop[1]) > 70 && now - lastDrop[2] > 160) {
       ripple(x, y)
       lastDrop = [x, y, now]
@@ -306,7 +368,18 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     const nameTall = (wide * (name.b[3] - name.b[1])) / (name.b[2] - name.b[0])
     const cliffTall = phone ? Math.min(h * 0.575, w * 1.18) : Math.min(h * 0.69, w * 0.87)
 
+    // It renders the frame once, then waits near the end; the pointer scrubs it.
+    // Scrolling away rewinds, so the picture falls back into the page's points.
+    const rest = w * (phone ? 0.7 : 0.74) + (still ? 0 : Math.sin(age * 0.3) * w * 0.012)
+    const intro = ease((age - 0.35) / 3.2)
+    const held = scrub >= 0 && now - scrubbed < 2600 && intro > 0.98
+    const want = (held ? Math.min(w * 1.02, Math.max(w * 0.22, scrub)) : rest) * (1 - gone * 1.15)
+    if (still) head = rest * intro
+    else if (intro < 1) head = Math.max(-20, want * intro)
+    else head += (want - head) * (1 - Math.exp(-dt * (held ? 9 : 2.2)))
+
     gl.viewport(0, 0, cw, ch)
+    gl.uniform1f(at('head'), head)
     gl.uniform3fv(at('pA'), place(ali, cx, cy, tall * ratio))
     gl.uniform3fv(at('pN'), place(name, cx, foot - nameTall / 2, wide))
     gl.uniform4f(at('cliff'), -reach * 2, h - cliffTall + reach * 2, (cliffTall * 600) / 1240, cliffTall)
@@ -342,7 +415,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
         deep: paper,
       }
       const c = night ? dark : day
-      for (const [k, v] of Object.entries({ paper, ink, second, ...c })) gl.uniform3fv(at(k), v)
+      for (const [k, v] of Object.entries({ paper, ink, second, accent: hex(tone.accent), ...c })) gl.uniform3fv(at(k), v)
       gl.uniform1f(at('night'), night ? 1 : 0)
       dirty = true
     },
