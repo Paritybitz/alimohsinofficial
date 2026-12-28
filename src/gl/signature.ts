@@ -246,6 +246,7 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
   let raf = 0
   let last = performance.now()
   let age = 0
+  let born = 0
   // It rests a little turned, so the red side shows that there is a second name.
   const REST = 0.15
   let lean = 0
@@ -298,7 +299,9 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
       canvas.height = h
       dirty = true
     }
-    age = still ? 60 : age + dt
+    // Real time, not counted frames: a slow phone still ends on the English name on time.
+    if (!born) born = now
+    age = still ? 60 : (now - born) / 1000
     const asp = w / h
     const intro = age < 5
     if (kind === 'metal') {
