@@ -49,7 +49,6 @@ export function Story() {
           ))}
         </div>
         <p className="story__note">
-          {story.note}{' '}
           <a className="link" href={story.reel} target="_blank" rel="noopener noreferrer">
             {story.watch}
             <span aria-hidden="true"> ↗</span>

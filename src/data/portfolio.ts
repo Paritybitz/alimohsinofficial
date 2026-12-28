@@ -142,8 +142,7 @@ export const story = {
     { title: 'Build the fix.', line: 'It asks your team and fills the shift.' },
     { title: 'Get your time back.', line: 'You get one text: covered.' },
   ],
-  /** Honest label: an example, not a client. Do not remove it. */
-  note: 'An example, not a client.',
+  /* The label "An example, not a client." left on 2026-12-28 (Ali). "Say, a coffee shop." and "Watch the demo" keep it honest. */
   watch: 'Watch the demo',
   reel: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
 }
@@ -162,23 +161,6 @@ export const offer = {
   cta: 'Book 15 minutes',
   /** Second, quieter way in. */
   ctaAlt: 'Email',
-}
-
-/* ── About (as on main; Ali, 2026-12-11: "Bring my hello section back") ── */
-
-export const about = {
-  portrait: { src: '/images/about/at-work.webp', alt: 'Ali building on his laptop at home at night, the city behind him', width: 1050, height: 1400 },
-  /**
-   * Ali, 2026-12-28: the pitch line and its three proof columns "look like ai".
-   * His own words first ("just being able to help people build things with AI",
-   * 2026-12-08), then two plain facts. No slogans, no columns of adjectives.
-   */
-  lead: 'Your problems, solved.',
-  /** The words of the lead set in the accent color. */
-  redWord: 'solved',
-  body: 'A super engineer who works with businesses, finds where their lives can be simpler, and builds the thing that does it.',
-  /** On the landing page, under the name (Ali's pick, 2026-12-02). */
-  studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
 }
 
 /* ── Social links ──────────────────────────────────────────── */
@@ -439,16 +421,15 @@ export const sections = {
   } as { label: string; title: string; posts: BlogPost[] },
 }
 
-export type SectionId = 'how' | 'about' | 'resources'
+export type SectionId = 'how' | 'resources'
 
-/** The header: the three parts an owner needs, then the one call to action. */
+/** The header: the one part an owner needs, then the one call to action. */
 export const nav: { id: SectionId; label: string }[] = [
   { id: 'how', label: 'How it works' },
-  { id: 'about', label: 'About' },
 ]
 
 /** The one call to action. `book` is the calendar in the contact section. */
 export const navCta = { id: 'book', label: 'Book a call' } as const
 
 /** Old section links that now land somewhere else. */
-export const anchorAlias: Record<string, string> = { work: 'how', services: 'how', content: 'how', demo: 'how', steps: 'how', career: 'about', photography: 'about' }
+export const anchorAlias: Record<string, string> = { work: 'how', services: 'how', content: 'how', demo: 'how', steps: 'how', about: 'how', career: 'how', photography: 'how' }

@@ -6,7 +6,7 @@ import { SmoothScroll } from '../lib/scroll'
 import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Contact, Tools } from './Chapters'
+import { Contact, Tools } from './Chapters'
 import { Booking } from './Booking'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
@@ -47,6 +47,7 @@ export function Site() {
     const hero = document.querySelector<HTMLElement>('.hero')
     const stage = document.querySelector<HTMLElement>('.hero__stage')
     const story = document.querySelector<HTMLElement>('.story')
+    const band = document.querySelector<HTMLElement>('.contact .head')
     const scene = document.querySelector<HTMLElement>('.story__stage')
 
     const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
@@ -81,7 +82,8 @@ export function Site() {
           story.dataset.go = place.toFixed(4)
           story.dataset.step = into < h * -0.35 ? '' : String(Math.min(3, Math.floor(Math.max(0, place) + 0.48)))
         }
-        onStory = into < story.offsetHeight - 40
+        // The calendar's title band is the same navy, right under the story.
+        onStory = into < story.offsetHeight + (band?.offsetHeight ?? 0) - 40
       }
       const header = headerRef.current
       if (header) {
@@ -186,7 +188,6 @@ export function Site() {
         <main>
           <Hero />
           <Story />
-          <About />
         </main>
         <Contact onTop={() => navigate('top')} onTools={() => setTools(true)} />
       </div>

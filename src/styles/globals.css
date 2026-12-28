@@ -2397,10 +2397,6 @@ html[data-on-field] .bar {
   background: linear-gradient(var(--paper), var(--paper)) 0 39svh no-repeat;
 }
 
-:root[data-theme='dark'] .story {
-  --paper: #0f1b38;
-}
-
 .story__at {
   position: absolute;
   top: 4svh;
@@ -2490,10 +2486,6 @@ html[data-on-field] .bar {
   color: var(--ink-2);
 }
 
-.story__note .link {
-  margin-left: 0.75rem;
-}
-
 .story--plain,
 .story--plain .story__stage {
   height: auto;
@@ -2565,11 +2557,6 @@ html[data-on-field] .bar {
   opacity: clamp(0, 1 - var(--go, 0) * 9, 1);
 }
 
-:root[data-theme='dark'] .hero,
-html[data-theme='dark'][data-on-field] .bar {
-  --paper: #0f1b38;
-}
-
 /* ?still in the address: everything drawn at once, for screenshots. */
 html.still .hero *,
 html.still .mark {
@@ -2588,8 +2575,14 @@ html:not(.gl) .wave-field {
   background: var(--grain) var(--field);
 }
 
+/* The story runs straight into the calendar, navy into navy. */
+.contact {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .contact .head {
-  min-height: min(24rem, 56svh);
+  min-height: min(22rem, 46svh);
 }
 
 .partner__title {

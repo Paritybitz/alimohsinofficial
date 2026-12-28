@@ -1,4 +1,4 @@
-import { about, sections, socialLinks, socialOrder } from '../data/portfolio'
+import { sections, socialLinks, socialOrder } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { InkImage } from './Ink'
@@ -9,40 +9,6 @@ import { SocialIcon } from './SocialIcons'
 /* The page is for one visitor, a business owner (Ali, 2026-12-28). Very little text. */
 
 const external = { target: '_blank', rel: 'noopener noreferrer' } as const
-
-/* ── About ──────────────────────────────────────────────── */
-
-export function About() {
-  return (
-    <section className="chapter about" id="about" aria-labelledby="about-title">
-      <SectionHead label="About" title="Meet Ali." titleId="about-title" />
-      <div className="about__grid">
-        <figure className="about__portrait" data-ink-hover data-drift="0.05">
-          <InkImage {...about.portrait} options={{ tone: 'color' }} />
-        </figure>
-        <div className="about__text" data-drift="-0.14">
-          <p className="about__lead">
-            <RedWord text={about.lead} word={about.redWord} />
-          </p>
-          <p className="about__body">{about.body}</p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/** Paints one word (or phrase) of a line in the brand red. */
-function RedWord({ text, word }: { text: string; word?: string }) {
-  const at = word ? text.indexOf(word) : -1
-  if (!word || at < 0) return <>{text}</>
-  return (
-    <>
-      {text.slice(0, at)}
-      <span className="about__red">{word}</span>
-      {text.slice(at + word.length)}
-    </>
-  )
-}
 
 /* ── Resources ──────────────────────────────────────────── */
 
