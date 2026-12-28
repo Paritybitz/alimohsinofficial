@@ -55,7 +55,7 @@ function edt(f: Float64Array, w: number, h: number) {
 }
 
 /** Distance to the outline of a shape, negative inside. */
-function sdf(shape: Shape, box: number[], w: number): Field {
+export function sdf(shape: Shape, box: number[], w: number): Field {
   const s = w / (box[2] - box[0])
   const h = Math.round((box[3] - box[1]) * s)
   const c = document.createElement('canvas')
@@ -90,7 +90,7 @@ function inflate(f: Field): Field {
   return { ...f, r: p }
 }
 
-const grow = (b: number[], m: number) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
+export const grow = (b: number[], m: number) => [b[0] - m, b[1] - m, b[2] + m, b[3] + m]
 const ease = (x: number) => {
   const t = Math.min(1, Math.max(0, x))
   return t * t * t * (t * (6 * t - 15) + 10)

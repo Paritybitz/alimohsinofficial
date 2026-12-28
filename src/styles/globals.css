@@ -2243,27 +2243,18 @@ html:not(.gl) .ink-img--photo,
 
 /* ─── First screen (2026-12-28): one gesture ─────────────────
    Ali: "gives my first look a premium look". The cliff, the live signature,
-   and a line to sign on. The rest is quiet. */
+   nothing else loud. */
 .hero__title {
   position: absolute;
-  top: 13svh;
-  left: 21vw;
-  right: 3vw;
-  height: 50svh;
+  inset: 0;
   margin: 0;
+  pointer-events: none;
 }
 
 .hero__sign {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: grab;
-  touch-action: pan-y;
-  animation: rise 0.9s var(--ease) both;
-}
-
-.hero__sign:active {
-  cursor: grabbing;
 }
 
 .hero__plain {
@@ -2283,82 +2274,6 @@ html:not(.gl) .ink-img--photo,
   animation: rise 1.2s var(--ease) 1.5s backwards;
 }
 
-.signline {
-  position: absolute;
-  top: 66svh;
-  right: var(--inset);
-  z-index: 2;
-  display: block;
-  width: min(23rem, 34vw);
-  color: var(--ink);
-  text-decoration: none;
-  animation: rise 1.2s var(--ease) 1.5s backwards;
-}
-
-.signline__line {
-  position: relative;
-  display: block;
-  height: 4.6rem;
-  border-bottom: 1.5px solid var(--ink);
-}
-
-.signline__x {
-  position: absolute;
-  left: 0;
-  bottom: 0.3rem;
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  line-height: 1;
-  color: var(--ink-2);
-}
-
-/* Written right to left, over the line, the way a hand signs. */
-.signline__ali {
-  position: absolute;
-  right: 12%;
-  bottom: -1.5rem;
-  height: 6.4rem;
-  width: auto;
-  color: var(--red);
-  -webkit-mask: linear-gradient(250deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
-  mask: linear-gradient(250deg, #000 45%, transparent 55%) 0 0 / 260% 100% no-repeat;
-  animation: write-rtl 1.1s cubic-bezier(0.6, 0, 0.3, 1) 2.7s both;
-}
-
-.signline__words {
-  display: inline-block;
-  padding: 0.7rem 0 0.4rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 1.05rem + 0.5vw, 1.55rem);
-  line-height: 1.1;
-}
-
-@media (hover: hover) {
-  .signline:hover .signline__line {
-    border-bottom-color: var(--red);
-  }
-
-  .signline:hover .signline__ali {
-    animation: sign-again 1s cubic-bezier(0.6, 0, 0.3, 1) both;
-  }
-}
-
-.signline:focus-visible {
-  outline: 1px solid var(--ink-3);
-  outline-offset: 8px;
-}
-
-@keyframes sign-again {
-  from {
-    -webkit-mask-position: 0 0;
-    mask-position: 0 0;
-  }
-  to {
-    -webkit-mask-position: 100% 0;
-    mask-position: 100% 0;
-  }
-}
-
 .hero .marks {
   top: auto;
   bottom: max(4.45rem, calc(env(safe-area-inset-bottom) + 3.45rem));
@@ -2368,38 +2283,10 @@ html:not(.gl) .ink-img--photo,
   transform: none;
 }
 
-/* On the first screen the red belongs to the signature alone. */
-.bar:not([data-past]) .bar__link--red {
-  color: var(--ink);
-}
-
 @media (max-width: 40rem) {
-  .hero__title {
-    top: 17svh;
-    left: 0;
-    right: 0;
-    height: 36svh;
-  }
-
   .hero__caption {
     top: 5.6rem;
     left: var(--gutter);
-  }
-
-  .signline {
-    top: 55svh;
-    right: var(--gutter);
-    width: 52vw;
-  }
-
-  .signline__line {
-    height: 3.8rem;
-  }
-
-  .signline__ali {
-    right: 0;
-    height: 4.6rem;
-    bottom: -0.9rem;
   }
 
   .hero .marks {
@@ -2412,15 +2299,8 @@ html:not(.gl) .ink-img--photo,
 
 @media (prefers-reduced-motion: reduce) {
   .hero__sign,
-  .hero__caption,
-  .signline,
-  .signline__ali {
+  .hero__caption {
     animation: none;
-  }
-
-  .signline__ali {
-    -webkit-mask: none;
-    mask: none;
   }
 }
 

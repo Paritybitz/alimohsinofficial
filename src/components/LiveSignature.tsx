@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { identity } from '../data/portfolio'
+import { createPoster } from '../gl/poster'
 import { createSignature, type SignatureKind } from '../gl/signature'
 import { tone } from '../lib/palettes'
 import { Wordmark } from './Ink'
@@ -15,8 +16,8 @@ export function LiveSignature() {
 
   useEffect(() => {
     if (!ref.current) return
-    const kind = (query.get('sign') ?? identity.signature) as SignatureKind
-    const live = createSignature(ref.current, kind, STILL)
+    const kind = (query.get('sign') ?? identity.signature) as SignatureKind | 'poster'
+    const live = kind === 'poster' ? createPoster(ref.current, STILL) : createSignature(ref.current, kind, STILL)
     if (!live) {
       setPlain(true)
       return

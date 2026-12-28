@@ -6,7 +6,6 @@ import { MaybeLink } from './links'
 import { SocialIcon } from './SocialIcons'
 import { InkImage } from './Ink'
 import { LiveSignature } from './LiveSignature'
-import { SignLine } from './SignLine'
 
 /**
  * The Cut nib design: the man sitting at the edge of the ink cliff, bottom
@@ -64,7 +63,6 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
         </span>
         <LiveSignature />
       </h1>
-      <SignLine />
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,
           part of the landing page"). No box: the icons are drawn in the same
