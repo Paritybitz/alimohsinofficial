@@ -1,4 +1,4 @@
-import { about, sections, socialLinks, socialOrder, steps } from '../data/portfolio'
+import { about, sections, socialLinks, socialOrder } from '../data/portfolio'
 import { resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { InkImage } from './Ink'
@@ -82,26 +82,6 @@ export function Tools({ onBack }: { onBack: () => void }) {
           </li>
         ))}
       </ul>
-    </section>
-  )
-}
-
-/* ── How it works ───────────────────────────────────────── */
-
-export function Steps() {
-  return (
-    <section className="chapter" id="steps" aria-labelledby="steps-title">
-      <SectionHead label="Steps" title={steps.title} titleId="steps-title" />
-      <ol className="steps">
-        {steps.items.map((s, i) => (
-          <li key={s} className="step" data-drift={[0.08, 0.02, -0.04][i]}>
-            <span className="step__n" aria-hidden="true">
-              {i + 1}
-            </span>
-            {s}
-          </li>
-        ))}
-      </ol>
     </section>
   )
 }

@@ -6,13 +6,13 @@ import { SmoothScroll } from '../lib/scroll'
 import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
 import { currentTheme, type Theme } from '../lib/theme'
-import { About, Contact, Steps, Tools } from './Chapters'
+import { About, Contact, Tools } from './Chapters'
 import { Booking } from './Booking'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
 import { Hero } from './Hero'
 import { PalettePicker } from './PalettePicker'
-import { ShiftDemo } from './ShiftDemo'
+import { Story } from './Story'
 
 /** Blocks of text the automatic ink drops keep away from. */
 const NO_INTRO_INK = true
@@ -46,6 +46,8 @@ export function Site() {
     const parallax = new Parallax(contentRef.current!)
     const hero = document.querySelector<HTMLElement>('.hero')
     const stage = document.querySelector<HTMLElement>('.hero__stage')
+    const story = document.querySelector<HTMLElement>('.story')
+    const scene = document.querySelector<HTMLElement>('.story__stage')
 
     const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
     window.addEventListener('themechange', onTheme)
@@ -66,6 +68,21 @@ export function Site() {
         hero.dataset.go = go.toFixed(4)
         hero.style.setProperty('--go', go.toFixed(4))
       }
+      // The story stays in place too: -1 to 0 on the way in, then one picture for each step.
+      let onStory = false
+      if (story && scene) {
+        const h = window.innerHeight
+        const run = story.offsetHeight - scene.offsetHeight
+        const into = scroll.current - story.offsetTop
+        if (run > 0) {
+          const at = Math.min(run, Math.max(0, into))
+          const place = into < 0 ? Math.max(-1, into / h) : (at / run) * 3
+          scene.style.transform = `translate3d(0, ${at}px, 0)`
+          story.dataset.go = place.toFixed(4)
+          story.dataset.step = into < h * -0.35 ? '' : String(Math.min(3, Math.floor(Math.max(0, place) + 0.48)))
+        }
+        onStory = into < story.offsetHeight - 40
+      }
       const header = headerRef.current
       if (header) {
         const past = Math.min(1, Math.max(0, (go - 0.3) / 0.2))
@@ -73,7 +90,7 @@ export function Site() {
         header.toggleAttribute('data-scrolled', scroll.current > 24)
         header.toggleAttribute('data-past', past > 0.5)
         // The first screen is a navy field: light text on it, for the menu.
-        root.toggleAttribute('data-on-field', go < 0.8)
+        root.toggleAttribute('data-on-field', onStory || go < 0.8)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
       if (engine && now - lastQuiet > 120) {
@@ -168,8 +185,7 @@ export function Site() {
       <div ref={contentRef} className="scroller">
         <main>
           <Hero />
-          <ShiftDemo />
-          <Steps />
+          <Story />
           <About />
         </main>
         <Contact onTop={() => navigate('top')} onTools={() => setTools(true)} />

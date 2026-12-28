@@ -133,19 +133,19 @@ export const identity = {
   metaDescription: 'Ali Mohsin fixes the busywork in your business with AI. Book a free 15-minute call.',
 }
 
-/* ── The demo and the steps (Ali, 2026-12-28: the site is for business owners) ── */
+/* ── The story: how Ali works, from the owner's side (Ali, 2026-12-28) ── */
 
-export const demo = {
-  title: 'Someone calls off.',
-  line: 'The agent finds the cover.',
-  /** Honest label: not a client, not real staff. Do not remove it. */
-  note: 'A demo I built around Shotted, a coffee chain near DC. They are not a client, and the staff are made up.',
+export const story = {
+  steps: [
+    { title: 'I visit your business.', line: 'Say, a coffee shop.' },
+    { title: 'I find what eats your time.', line: 'Someone calls off. You text everyone.' },
+    { title: 'I build the fix.', line: 'It asks your team and fills the shift.' },
+    { title: 'You get your time back.', line: 'You get one text: covered.' },
+  ],
+  /** Honest label: an example, not a client. Do not remove it. */
+  note: 'An example, not a client.',
+  watch: 'Watch the demo I built',
   reel: 'https://www.instagram.com/reel/Dgi12D8KjKl/',
-}
-
-export const steps = {
-  title: 'How it works.',
-  items: ['Tell me what eats your time.', 'I show you what I would build.', 'We try it on one real task.'],
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
@@ -439,12 +439,11 @@ export const sections = {
   } as { label: string; title: string; posts: BlogPost[] },
 }
 
-export type SectionId = 'demo' | 'steps' | 'about' | 'resources'
+export type SectionId = 'how' | 'about' | 'resources'
 
 /** The header: the three parts an owner needs, then the one call to action. */
 export const nav: { id: SectionId; label: string }[] = [
-  { id: 'demo', label: 'Demo' },
-  { id: 'steps', label: 'How it works' },
+  { id: 'how', label: 'How it works' },
   { id: 'about', label: 'About' },
 ]
 
@@ -452,4 +451,4 @@ export const nav: { id: SectionId; label: string }[] = [
 export const navCta = { id: 'book', label: 'Book a call' } as const
 
 /** Old section links that now land somewhere else. */
-export const anchorAlias: Record<string, string> = { work: 'demo', services: 'demo', content: 'demo', career: 'about', photography: 'about' }
+export const anchorAlias: Record<string, string> = { work: 'how', services: 'how', content: 'how', demo: 'how', steps: 'how', career: 'about', photography: 'about' }
