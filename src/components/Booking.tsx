@@ -42,6 +42,11 @@ const longDate = (k: Ymd) =>
   new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(
     new Date(Date.UTC(k.y, k.m, k.d)),
   )
+/** "EST" in winter, "EDT" in summer: what the clock says on the day of the call. */
+const zoneName = (k: Ymd) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: booking.timezone, timeZoneName: 'short' })
+    .formatToParts(new Date(Date.UTC(k.y, k.m, k.d, 17)))
+    .find((p) => p.type === 'timeZoneName')?.value ?? 'ET'
 const monthName = (y: number, m: number) =>
   new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m, 1)))
 
@@ -100,7 +105,7 @@ function pingAli(when: string, name: string) {
  * 2026-12-28: "instead of having a billion boxes"). It only stops on times
  * that are open. The buttons go one time earlier or later.
  */
-function TimePicker({ slots, onPick }: { slots: string[]; onPick: (time: string) => void }) {
+function TimePicker({ slots, zone, onPick }: { slots: string[]; zone: string; onPick: (time: string) => void }) {
   // Starts near 5 pm: after most working days, and in the middle of the open hours.
   const [at, setAt] = useState(() =>
     slots.reduce((best, t, i) => (Math.abs(toMin(t) - 1020) < Math.abs(toMin(slots[best]) - 1020) ? i : best), 0),
@@ -134,7 +139,7 @@ function TimePicker({ slots, onPick }: { slots: string[]; onPick: (time: string)
         </div>
       )}
       <button type="button" className="bk__send" onClick={() => onPick(time)}>
-        Choose {label12(time)}
+        Choose {label12(time)} {zone}
       </button>
     </div>
   )
@@ -191,7 +196,7 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
     const name = String(f.get('name') ?? '').trim()
     const email = String(f.get('email') ?? '').trim()
     const note = String(f.get('note') ?? '').trim()
-    const when = `${longDate(day)} at ${label12(time)} ET`
+    const when = `${longDate(day)} at ${label12(time)} ${zoneName(day)}`
     setError('')
     if (preview) {
       setError('This is the preview: nothing was booked.')
@@ -241,7 +246,7 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
           {day && (
             <div className="bk__picked">
               <p>{longDate(day)}</p>
-              {time && step !== 'date' && <p>{label12(time)} ET</p>}
+              {time && step !== 'date' && <p>{label12(time)} {zoneName(day)}</p>}
             </div>
           )}
           {onBack && (
@@ -302,6 +307,7 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
                   <TimePicker
                     key={keyOf(day)}
                     slots={slots}
+                    zone={zoneName(day)}
                     onPick={(t) => {
                       setTime(t)
                       setStep('form')
@@ -377,7 +383,7 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
             Booked. Check your email.
           </p>
           <p className="booked__note">
-            {longDate(day)}, {label12(time)} ET. Your invite has the Google Meet link.
+            {longDate(day)}, {label12(time)} {zoneName(day)}. Your invite has the Google Meet link.
           </p>
           <form method="dialog">
             <button className="book-form__change">Done</button>
