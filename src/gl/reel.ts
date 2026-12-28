@@ -387,7 +387,7 @@ export function createReel(canvas: HTMLCanvasElement, still: boolean): Signature
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.enable(gl.DEPTH_TEST)
     gl.depthFunc(gl.LEQUAL)
-    const use = (kind: Kind) => {
+    const run = (kind: Kind) => {
       const { p, at } = programs[kind]
       gl.useProgram(p)
       gl.uniform2f(at('size'), w, h)
@@ -400,7 +400,7 @@ export function createReel(canvas: HTMLCanvasElement, still: boolean): Signature
       return at
     }
 
-    let at = use('name')
+    let at = run('name')
     gl.depthMask(false)
     gl.bindVertexArray(square)
     gl.uniform1i(at('N'), 1)
@@ -415,25 +415,25 @@ export function createReel(canvas: HTMLCanvasElement, still: boolean): Signature
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     }
 
-    at = use('mesh')
+    at = run('mesh')
     gl.depthMask(true)
     gl.bindVertexArray(body)
     gl.drawElements(gl.TRIANGLES, faces.length, gl.UNSIGNED_INT, 0)
 
     gl.depthMask(false)
-    at = use('floor')
+    at = run('floor')
     gl.bindVertexArray(none)
     gl.uniform1i(at('S'), 2)
     gl.uniform1f(at('voice'), voice)
     gl.uniform1f(at('rows'), rows)
     gl.drawArrays(gl.POINTS, 0, FLOOR[0] * FLOOR[1])
 
-    at = use('dots')
+    at = run('dots')
     gl.bindVertexArray(cloud)
     gl.uniform3fv(at('mark'), mark)
     gl.drawArrays(gl.POINTS, 0, count)
 
-    at = use('bar')
+    at = run('bar')
     gl.disable(gl.DEPTH_TEST)
     gl.bindVertexArray(square)
     gl.uniform1f(at('lit'), swept * (1 - again))
