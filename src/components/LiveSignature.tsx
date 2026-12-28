@@ -22,7 +22,7 @@ export function LiveSignature() {
       setPlain(true)
       return
     }
-    const onTheme = () => live.setColors(tone().ink, tone().accent)
+    const onTheme = () => live.setColors(tone())
     onTheme()
     window.addEventListener('themechange', onTheme)
     return () => {

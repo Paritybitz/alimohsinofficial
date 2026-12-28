@@ -10,7 +10,7 @@ import { ali, gap, hand, name, tall, type Shape } from './signatureShapes'
 
 export type SignatureKind = 'solid' | 'metal'
 export interface Signature {
-  setColors(ink: string, accent: string): void
+  setColors(tone: { ink: string; second: string; accent: string; cross: string }): void
   destroy(): void
 }
 
@@ -340,9 +340,9 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
   watch.observe(canvas)
 
   return {
-    setColors(inkHex, accentHex) {
-      ink = hex(inkHex).map((v) => v ** 2.2)
-      accent = hex(accentHex)
+    setColors(tone) {
+      ink = hex(tone.ink).map((v) => v ** 2.2)
+      accent = hex(tone.accent)
       dirty = true
     },
     destroy() {

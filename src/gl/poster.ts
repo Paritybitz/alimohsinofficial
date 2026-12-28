@@ -1,7 +1,7 @@
 /**
- * The first screen as a poster: a very large علی in the accent colour with
- * "Ali Mohsin" set across it in ink. Where the two names cross, the paper
- * shows through. Both are wet: they soak in on arrival, drift slowly, and
+ * The first screen as a poster: a very large علی in the second colour with
+ * "Ali Mohsin" set across it in ink. Where the two names cross, a third
+ * colour appears. Both are wet: they soak in on arrival, drift slowly, and
  * bend when the pointer passes. The canvas is clear around the letters.
  */
 import { hex } from './engine'
@@ -18,7 +18,7 @@ uniform vec4 bA,bN;      // boxes of the drawings
 uniform vec3 pA,pN;      // where they sit: x, y, pixels per unit
 uniform vec2 size,m,v;   // canvas, pointer, pointer push (pixels)
 uniform float px,t,inA,inN,reach;
-uniform vec3 ink,accent;
+uniform vec3 ink,second,cross_;
 out vec4 o;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -42,8 +42,7 @@ void main(){
   float x=(p.x-pN.x)/((bN.z-bN.x)*pN.z)-bN.x/(bN.z-bN.x);
   float ca=soak(a,inA,reach*.32,p);
   float cb=soak(b,clamp(inN*1.7-x*.7,0.,1.),reach*.12,p+400.);
-  // Crossing = bare paper.
-  o=vec4(accent*ca*(1.-cb)+ink*cb*(1.-ca),ca+cb-2.*ca*cb);
+  o=vec4(second*ca*(1.-cb)+ink*cb*(1.-ca)+cross_*ca*cb,ca+cb-ca*cb);
 }`
 
 const ease = (x: number) => {
@@ -97,7 +96,7 @@ export function createPoster(canvas: HTMLCanvasElement, still: boolean): Signatu
   load(0, 'A', ali, 900)
   load(1, 'N', name, 1800)
   const u = Object.fromEntries(
-    ['pA', 'pN', 'size', 'm', 'v', 'px', 't', 'inA', 'inN', 'reach', 'ink', 'accent'].map((k) => [k, at(k)]),
+    ['pA', 'pN', 'size', 'm', 'v', 'px', 't', 'inA', 'inN', 'reach', 'ink', 'second', 'cross_'].map((k) => [k, at(k)]),
   )
 
   // ?still&at=1.2 shows one moment of the arrival, for checking.
@@ -171,9 +170,10 @@ export function createPoster(canvas: HTMLCanvasElement, still: boolean): Signatu
   watch.observe(canvas)
 
   return {
-    setColors(ink, accent) {
-      gl.uniform3fv(u.ink, hex(ink))
-      gl.uniform3fv(u.accent, hex(accent))
+    setColors(tone) {
+      gl.uniform3fv(u.ink, hex(tone.ink))
+      gl.uniform3fv(u.second, hex(tone.second))
+      gl.uniform3fv(u.cross_, hex(tone.cross))
       dirty = true
     },
     destroy() {

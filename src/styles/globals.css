@@ -2344,9 +2344,9 @@ html.still .mark {
 }
 
 .palettes i {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 50%;
+  width: 2rem;
+  height: 0.9rem;
+  outline: 1px solid var(--paper-light);
 }
 
 @media (max-width: 40rem) {
