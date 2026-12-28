@@ -11,6 +11,7 @@ import { readingTime } from '../lib/reading'
 import { Dialog } from './Dialog'
 import { Header } from './Header'
 import { Hero } from './Hero'
+import { PalettePicker } from './PalettePicker'
 import { VideoViewer } from './VideoViewer'
 
 /** Blocks of text the automatic ink drops keep away from. */
@@ -144,6 +145,7 @@ export function Site() {
         Skip to booking a call
       </a>
       <Header ref={headerRef} />
+      {import.meta.env.VITE_PALETTES && <PalettePicker />}
       <div ref={contentRef} className="scroller">
         <main>
           <Hero onSelectedWork={() => navigate('about')} />

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { identity } from '../data/portfolio'
 import { createSignature, type SignatureKind } from '../gl/signature'
-import { currentTheme } from '../lib/theme'
+import { tone } from '../lib/palettes'
 import { Wordmark } from './Ink'
 
 const query = new URLSearchParams(window.location.search)
@@ -21,8 +21,8 @@ export function LiveSignature() {
       setPlain(true)
       return
     }
-    live.setTheme(currentTheme() === 'dark')
-    const onTheme = () => live.setTheme(currentTheme() === 'dark')
+    const onTheme = () => live.setColors(tone().ink, tone().accent)
+    onTheme()
     window.addEventListener('themechange', onTheme)
     return () => {
       window.removeEventListener('themechange', onTheme)

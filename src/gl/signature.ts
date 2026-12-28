@@ -5,11 +5,12 @@
  * Own small canvas with a clear background, so the paper and the ink water
  * of the page stay visible around it. It draws only when something moves.
  */
+import { hex } from './engine'
 import { ali, gap, hand, name, tall, type Shape } from './signatureShapes'
 
 export type SignatureKind = 'solid' | 'metal'
 export interface Signature {
-  setTheme(dark: boolean): void
+  setColors(ink: string, accent: string): void
   destroy(): void
 }
 
@@ -99,7 +100,7 @@ const VERT = `#version 300 es
 in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}`
 const HEAD = `#version 300 es
 precision highp float;in vec2 uv;out vec4 o;uniform vec2 res;uniform float t;
-const vec3 PAPER=vec3(.953,.941,.902),RED=vec3(.784,.137,.118);
+const vec3 PAPER=vec3(.953,.941,.902);uniform vec3 accent;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -128,7 +129,7 @@ const SOLID = `uniform sampler2D E,U;uniform vec4 bE,bU;uniform float th,ph,vh;u
       vec3 p=ro+F*s;if(!hit)p=ro+F*min(s,4.);
       vec3 n=nor(p),v=-F,rf=reflect(F,n);
       float side=smoothstep(.35,.65,abs(n.x)/(abs(n.x)+abs(n.z)+.3*abs(n.y)+1e-4));
-      vec3 base=mix(ink,lin(RED),side);
+      vec3 base=mix(ink,lin(accent),side);
       vec3 kl=normalize(r*-.5+up*.75+v*.6);
       float df=max(dot(n,kl),0.),sp=pow(max(dot(rf,kl),0.),38.),fr=pow(1.-max(dot(n,v),0.),4.);
       float soft=smoothstep(.25,.95,rf.y*.6+dot(rf,r)*.4);
@@ -157,12 +158,12 @@ const METAL = `uniform sampler2D N,U,NH,UH;uniform vec4 b;uniform float vh,grow,
     return sqrt(max(n+u+drop,0.)+.00002);}
   vec3 env(vec3 d){float y=d.y*.5+.5,x=d.x;float w=y+.08*sin(x*4.+t*.35)+.05*sin(x*9.-t*.5);
     float a=smoothstep(.60,.63,w)*smoothstep(.76,.68,w),c=smoothstep(.90,.95,w),e=smoothstep(.20,.17,w)*smoothstep(.08,.12,w);
-    return PAPER*PAPER*(a*1.15+c*.75)+lin(RED)*(e*1.3+.35*smoothstep(.45,.2,w))+vec3(.006);}
+    return PAPER*PAPER*(a*1.15+c*.75)+lin(accent)*(e*1.3+.35*smoothstep(.45,.2,w))+vec3(.006);}
   vec3 metal(vec2 p){vec2 e=vec2(.006,0);
     vec3 n=normalize(vec3(-(hgt(p+e.xy)-hgt(p-e.xy)),-(hgt(p+e.yx)-hgt(p-e.yx)),2.*e.x*.95));
     vec3 r=reflect(vec3(0,0,-1),n),c=env(r);vec2 q=parts(p);float who=smoothstep(-.03,.03,q.x-q.y);   // 1 = علی
     float lit=dot(n,normalize(vec3(-.35,.75,.55)));
-    vec3 pearl=lin(RED)*(.55+.75*max(lit,0.))+.22*env(r.yxz);
+    vec3 pearl=lin(accent)*(.55+.75*max(lit,0.))+.22*env(r.yxz);
     c=mix(c,pearl,who);
     return c+vec3(1)*pow(max(dot(r,normalize(vec3(-.45,.65,.6))),0.),70.)*1.1;}
   void main(){vec2 p=(uv-.5)*vec2(res.x/res.y,1.)*vh;float px=vh/res.y;
@@ -241,6 +242,7 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
   }
 
   let ink = [0.004, 0.004, 0.004]
+  let accent = [0.784, 0.137, 0.118]
   let visible = true
   let dirty = true
   let raf = 0
@@ -308,7 +310,7 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
       push += ((over && !still ? 1 : 0) - push) * 0.08
       const vh = Math.max(3.65, 4.15 / asp)
       if (still && !dirty) return
-      draw({ ...shapes, res: [w, h], t: still ? 0 : age, vh, grow: ease((age + 0.4) / 2), flow: ease((age - 1.2) / 3), m: [pointer[0] * asp * vh, pointer[1] * vh], push })
+      draw({ ...shapes, accent, res: [w, h], t: still ? 0 : age, vh, grow: ease((age + 0.4) / 2), flow: ease((age - 1.2) / 3), m: [pointer[0] * asp * vh, pointer[1] * vh], push })
     } else {
       // First علی, then the object turns and it is Ali Mohsin.
       if (!grabbed && turn) {
@@ -326,7 +328,7 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
       const side = Math.sin(th) ** 2
       const ph = 0.3 * Math.abs(Math.sin(2 * th))
       const front = Math.max(6.0 / asp, 1.7)
-      draw({ ...shapes, res: [w, h], t: 0, th, ph, ink, vh: front * (1 - side) + Math.max(1.6, 1.1 / asp) * side + 0.3 * Math.abs(Math.sin(2 * th)) })
+      draw({ ...shapes, accent, res: [w, h], t: 0, th, ph, ink, vh: front * (1 - side) + Math.max(1.6, 1.1 / asp) * side + 0.3 * Math.abs(Math.sin(2 * th)) })
     }
     dirty = false
   }
@@ -338,8 +340,9 @@ export function createSignature(canvas: HTMLCanvasElement, kind: SignatureKind, 
   watch.observe(canvas)
 
   return {
-    setTheme(dark) {
-      ink = dark ? [0.78, 0.74, 0.64] : [0.004, 0.004, 0.004]
+    setColors(inkHex, accentHex) {
+      ink = hex(inkHex).map((v) => v ** 2.2)
+      accent = hex(accentHex)
       dirty = true
     },
     destroy() {

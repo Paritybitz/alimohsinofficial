@@ -67,7 +67,7 @@ interface Leaf {
 type RGB = [number, number, number]
 export type ThemeName = 'light' | 'dark'
 
-const hex = (value: string): RGB => {
+export const hex = (value: string): RGB => {
   const n = parseInt(value.slice(1), 16)
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
