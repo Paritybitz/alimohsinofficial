@@ -340,7 +340,7 @@ export function createReel(canvas: HTMLCanvasElement, still: boolean): Signature
 
     const gone = still ? 0 : Math.min(1, Math.max(0, -top / h))
     for (const i of [0, 1]) cam[i] += (aim[i] - cam[i]) * (1 - Math.exp(-dt * 3))
-    const sway = still ? 0 : Math.sin(age * 0.35) * (phone ? 0.16 : 0.07)
+    const sway = still ? 0 : Math.sin(age * 0.35) * (phone ? 0.1 : 0.07)
     const turn = [-(cam[0] * 0.24 + sway) + (still ? 0.05 : 0), cam[1] * 0.07 + 0.05 + gone * 0.25]
 
     // Layout. His head stands between the two words.
@@ -352,9 +352,9 @@ export function createReel(canvas: HTMLCanvasElement, still: boolean): Signature
     if (phone) {
       H = Math.min(h * 0.58, w * 1.36)
       cx = w * 0.5
-      foot = h * 0.1
-      const s = (w - 40) / wM
-      a = [20 + (wA * s) / 2, h - 96 - s * 0.5, s]
+      foot = h * 0.125
+      const s = (w - 60) / wM
+      a = [30 + (wA * s) / 2, h - 96 - s * 0.5, s]
       m = [w / 2, a[1] - s * 1.04, s]
     } else {
       H = Math.min(h * 0.86, w * 0.62)

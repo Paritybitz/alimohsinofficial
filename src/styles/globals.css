@@ -2350,8 +2350,10 @@ html[data-foot-field] .timeline {
   background: #0f1b38;
 }
 
-html[data-on-field] .bar::before {
-  opacity: 0;
+:root[data-theme='dark'] .hero,
+html[data-theme='dark'][data-on-field] .bar,
+html[data-theme='dark'][data-foot-field] .timeline {
+  --paper: #0f1b38;
 }
 
 /* ?still in the address: everything drawn at once, for screenshots. */
@@ -2483,7 +2485,7 @@ html:not(.gl) .wave-field {
 /* Preview only: the brand colour picker (PalettePicker.tsx). */
 .palettes {
   position: fixed;
-  left: 50%;
+  left: 40%;
   bottom: 2.5rem;
   z-index: 50;
   display: flex;
