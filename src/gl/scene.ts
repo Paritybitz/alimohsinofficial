@@ -221,7 +221,6 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
   rock.src = cliffSrc
 
   const moment = Number(new URLSearchParams(window.location.search).get('at')) || 60
-  let visible = true
   let raf = 0
   let born = 0
   let last = 0
@@ -261,7 +260,9 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     raf = requestAnimationFrame(frame)
     const w = canvas.clientWidth
     const h = canvas.clientHeight
-    if (!w || !h || !visible) return
+    // Off the screen: rest. (An IntersectionObserver can misreport inside another page's frame.)
+    const top = canvas.getBoundingClientRect().top
+    if (!w || !h || top < -h) return
     if (!born) born = last = now
     // 60 pictures a second are enough; do not heat a 120 Hz laptop.
     if (!dirty && now - last < 12) return
@@ -270,7 +271,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     last = now
     // Slow machine: draw fewer pixels.
     if (!still && now - born > 2500) {
-      slow = slow * 0.95 + gap * 0.05
+      slow = slow * 0.95 + Math.min(gap, 60) * 0.05
       if (slow > 24 && detail > 0.5) {
         detail = Math.max(0.5, detail - 0.15)
         slow = 16
@@ -297,7 +298,7 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     const tall = phone ? Math.min(h * 0.36, (w * 0.72) / ratio) : Math.min(h * 0.485, (w * 0.4) / ratio)
     const cx = w * (phone ? 0.5 : 0.6)
     // It rises on arrival, and sets as the page scrolls away.
-    const gone = still ? 0 : Math.min(1, Math.max(0, -canvas.getBoundingClientRect().top / h))
+    const gone = still ? 0 : Math.min(1, Math.max(0, -top / h))
     const rise = ease((age - 0.5) / 3.4) * (1 - gone * 0.6)
     const cy = horizon - tall * 0.53 + (1 - rise) * tall * 1.02
     const wide = phone ? w - 44 : Math.min(w * 0.64, h * 1.25)
@@ -323,12 +324,6 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     dirty = false
   }
   raf = requestAnimationFrame(frame)
-  const watch = new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting
-    last = performance.now()
-    dirty = true
-  })
-  watch.observe(canvas)
 
   return {
     setColors(tone) {
@@ -353,7 +348,6 @@ export function createScene(canvas: HTMLCanvasElement, still: boolean, cliffSrc:
     },
     destroy() {
       cancelAnimationFrame(raf)
-      watch.disconnect()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerdown', move)
     },
