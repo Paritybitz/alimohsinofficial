@@ -1,17 +1,11 @@
-import { useState, type CSSProperties, type PointerEvent } from 'react'
+import { type CSSProperties, type PointerEvent } from 'react'
 import { identity, socialLinks, socialOrder } from '../data/portfolio'
 import { getEngine } from '../gl/store'
 import { socialHref } from '../lib/links'
 import { MaybeLink } from './links'
 import { SocialIcon } from './SocialIcons'
-import { InkImage } from './Ink'
 import { LiveSignature } from './LiveSignature'
 
-/**
- * The Cut nib design: the man sitting at the edge of the ink cliff, bottom
- * left; the name, the Urdu name and the tagline on the right, framed by one
- * dry-brush stroke. The water in front of him gets the first ink rings.
- */
 /**
  * The water answers the stones (Ali, 2026-12-05: "use WebGL"). Touch one and
  * a ring of ink falls under it, then the water turns around it like a small
@@ -39,20 +33,8 @@ function bloom(e: PointerEvent<HTMLElement>, i: number) {
 }
 
 export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
-  // The scene draws the cliff itself (gl/scene.ts); then the picture is only for screen readers.
-  const [placed, setPlaced] = useState(false)
   return (
     <section className="hero" id="top" aria-label="Introduction">
-      <InkImage
-        kind="ink"
-        className={placed ? 'hero__cliff hero__cliff--drawn' : 'hero__cliff'}
-        src="/images/brand/cliff.png"
-        alt="Ink drawing: a man sits in stillness at the edge of a cliff, a wave curling behind him."
-        width={600}
-        height={1240}
-        eager
-        options={{ immediate: true, duration: 2.6, delay: 0.1, seed: 0.37 }}
-      />
       {/* A caption, like the label beside a work in a museum: a fact, not a pitch. */}
       <p className="hero__caption">
         {identity.role}
@@ -63,7 +45,7 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
         <span className="visually-hidden">
           {identity.name} <span lang="ur">علی</span>
         </span>
-        <LiveSignature onPlace={setPlaced} />
+        <LiveSignature />
       </h1>
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,

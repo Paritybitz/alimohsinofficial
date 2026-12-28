@@ -62,6 +62,9 @@ export function Site() {
         header.style.setProperty('--past-hero', past.toFixed(3))
         header.toggleAttribute('data-scrolled', scroll.current > 24)
         header.toggleAttribute('data-past', past > 0.5)
+        // The first screen is a navy field: light text on it, for the menu and the timeline.
+        root.toggleAttribute('data-on-field', scroll.current < window.innerHeight - 60)
+        root.toggleAttribute('data-foot-field', scroll.current < 40)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
       if (engine && now - lastQuiet > 120) {

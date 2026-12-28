@@ -125,8 +125,8 @@ export const identity = {
   /** Small caption on the first screen. Facts, no pitch line (Ali, 2026-12-28). */
   role: 'AI engineer',
   place: 'Washington, DC',
-  /** The live name: 'scene' (gl/scene.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
-  signature: 'scene',
+  /** The live name: 'reel' (gl/reel.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
+  signature: 'reel',
   pageTitle: 'Ali Mohsin',
   metaDescription: 'Ali Mohsin helps people build things with AI. Book a free 15-minute call.',
 }

@@ -2273,11 +2273,6 @@ html:not(.gl) .ink-img--photo,
   pointer-events: none;
 }
 
-/* Hidden, not removed: the scene draws the same cliff, with depth. */
-.hero__cliff--drawn {
-  left: -200vw;
-}
-
 .hero__sign {
   display: block;
   width: 100%;
@@ -2305,16 +2300,18 @@ html:not(.gl) .ink-img--photo,
 .hero .marks {
   top: auto;
   bottom: max(4.45rem, calc(env(safe-area-inset-bottom) + 3.45rem));
-  right: auto;
-  left: 28vw;
+  right: calc(var(--inset) + 7.5rem);
+  left: auto;
   width: auto;
   transform: none;
 }
 
 @media (max-width: 40rem) {
   .hero__caption {
-    top: 5.6rem;
-    left: var(--gutter);
+    top: 6.4rem;
+    right: var(--gutter);
+    left: auto;
+    text-align: right;
   }
 
   .hero .marks {
@@ -2330,6 +2327,31 @@ html:not(.gl) .ink-img--photo,
   .hero__caption {
     animation: none;
   }
+}
+
+/* The first screen is a navy field in both themes, so its text is light. */
+.hero,
+html[data-on-field] .bar,
+html[data-foot-field] .timeline {
+  --ink: #f3f0e6;
+  --ink-2: rgb(243 240 230 / 78%);
+  --ink-3: rgb(243 240 230 / 55%);
+  --hairline: rgb(243 240 230 / 22%);
+  --red: #8fb2ff;
+  --paper: var(--field);
+  color: var(--ink);
+}
+
+.hero {
+  background: var(--field);
+}
+
+:root[data-theme='dark'] .hero {
+  background: #0f1b38;
+}
+
+html[data-on-field] .bar::before {
+  opacity: 0;
 }
 
 /* ?still in the address: everything drawn at once, for screenshots. */
