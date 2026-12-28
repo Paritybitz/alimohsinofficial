@@ -92,6 +92,17 @@ export function InkVideo({ src, poster, alt, width, height, className = '', opti
   )
 }
 
+/** A navy field with a sound wave of points, drawn behind its parent's text. */
+export function WaveField({ seed }: { seed: number }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    return registerPlane(el, { kind: 'field', seed, duration: 2.2 })
+  }, [seed])
+  return <div ref={ref} className="wave-field" aria-hidden="true" />
+}
+
 /** One brush stroke drawn round: stands in where a project has no image. */
 export function InkEnso({ seed, className = '', label }: { seed: number; className?: string; label: string }) {
   const ref = useRef<HTMLDivElement>(null)

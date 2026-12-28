@@ -22,7 +22,7 @@ import { makeFibreCanvas } from './paper'
 const SHOW_LEAVES = false
 const NO_AUTO_INK = true
 
-export type PlaneKind = 'photo' | 'ink' | 'enso' | 'title'
+export type PlaneKind = 'photo' | 'ink' | 'enso' | 'title' | 'field'
 
 export interface PlaneOptions {
   kind: PlaneKind
@@ -76,6 +76,9 @@ export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; second: RGB; acc
   light: { paper: hex('#f3f0e6'), ink: hex('#0b0b0a'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 },
   dark: { paper: hex('#0f0f0e'), ink: hex('#e8e3d5'), second: hex('#f2b340'), accent: hex('#8fb2ff'), dark: 1 },
 }
+
+/** The colour fields (Partner, Book a call): navy in both themes. */
+export const FIELD: RGB = hex('#13244b')
 
 interface Target {
   tex: WebGLTexture
@@ -529,7 +532,7 @@ export class InkEngine {
       },
       tex: null,
       imageAspect: 1,
-      ready: options.kind === 'enso',
+      ready: options.kind === 'enso' || options.kind === 'field',
       started: false,
       wait: 0,
       // ?still in the URL shows everything at once (screenshots, slow machines).
@@ -592,7 +595,7 @@ export class InkEngine {
         })
     }
 
-    if (options.kind === 'photo') {
+    if (options.kind === 'photo' || options.kind === 'field') {
       const move = (e: PointerEvent) => {
         const r = el.getBoundingClientRect()
         plane.mouse = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
@@ -848,6 +851,7 @@ export class InkEngine {
       .f('ink', ...t.ink)
       .f('second', ...t.second)
       .f('accent', ...t.accent)
+      .f('field', ...FIELD)
       .f('dark', t.dark)
       .f('time', this.time)
       .i('uTex', 0)
@@ -904,7 +908,7 @@ export class InkEngine {
         .f('angle', angle)
         .f('mat', plane.opts.mat)
         .f('gentle', (plane.opts.gentle ?? plane.opts.tone === 'color') ? 1 : 0)
-        .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : plane.opts.kind === 'title' ? 3 : 2)
+        .i('mode', plane.opts.kind === 'photo' ? 0 : plane.opts.kind === 'ink' ? 1 : plane.opts.kind === 'title' ? 3 : plane.opts.kind === 'field' ? 4 : 2)
         .f('aspect', w / h)
         .f('imageAspect', plane.imageAspect)
         .f('reveal', eased)

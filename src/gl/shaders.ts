@@ -355,6 +355,7 @@ uniform vec2 rectSize;      // css px
 uniform float mat;          // paper border, as a share of the short side (0 = none)
 uniform vec3 second;
 uniform vec3 accent;
+uniform vec3 field;
 uniform float gentle;       // 1 for photos of people: pixels stay off the middle (faces)
 out vec4 outColor;
 ${NOISE}
@@ -377,6 +378,41 @@ void main() {
     float m = smoothstep(front, front - 0.12, rise);
     // Pale ink on night paper is brighter than black on white: soften it.
     outColor = vec4(ink, a * m * opacity * mix(1.0, 0.86, dark));
+    return;
+  }
+
+  if (mode == 4) {
+    // A colour field with a sound wave in perspective, all points. The
+    // playhead follows the pointer; what it has passed is lit.
+    vec2 px = vUv * rectSize;
+    float n0 = noise(px * 0.9) - 0.5;
+    vec3 c = field + n0 * 0.02;
+    float head = mix(0.62 + 0.06 * sin(time * 0.25 + seed), mouse.x, hover) * reveal;
+    float lit = 0.0;
+    float tall = min(rectSize.y * 0.56, 340.0);
+    for (int i = 0; i < 20; i++) {
+      float k = float(i) / 19.0;                    // 0 far, 1 near
+      float persp = mix(0.42, 1.0, k);
+      float gapX = 13.0 * persp;
+      float cx = rectSize.x * 0.62;
+      float col = floor((px.x - cx) / gapX);
+      float x = (col + 0.5) * gapX;
+      float world = (col + 0.5) * 13.0;
+      float env = exp(-pow((x + cx - rectSize.x * 0.72) / (rectSize.x * 0.3), 2.0));
+      float wave = noise(vec2(world * 0.011 + time * 0.16, k * 5.0 + seed)) * 0.7 + noise(vec2(world * 0.045 - time * 0.35, k * 9.0)) * 0.3;
+      float beat = 0.75 + 0.25 * sin(time * 0.9 + k * 4.0);
+      float y = rectSize.y - tall * mix(0.62, -0.02, pow(k, 1.25)) - max(wave - 0.22, 0.0) * env * tall * 0.85 * persp * beat;
+      float size = mix(0.8, 2.1, k) * (0.75 + 0.6 * wave);
+      float dotA = smoothstep(size + 0.6, size - 0.6, length(vec2(px.x - cx - x, px.y - y)));
+      float a = dotA * mix(0.22, 0.85, k) * mix(0.35, 1.0, env);
+      lit = max(lit, a);
+    }
+    float done = step(px.x / rectSize.x, head);
+    vec3 tint = mix(mix(field, vec3(0.62, 0.72, 0.95), 0.75), second, done);
+    c = mix(c, tint, lit * mix(0.75, 1.0, done) * reveal);
+    float line = smoothstep(1.4, 0.6, abs(px.x - head * rectSize.x)) * smoothstep(rectSize.y - tall * 0.95, rectSize.y - tall * 0.6, px.y);
+    c = mix(c, second, line * 0.9 * reveal);
+    outColor = vec4(c, opacity);
     return;
   }
 
@@ -437,14 +473,14 @@ void main() {
 
   // The picture is generated in front of you: a playhead crosses it, ahead of
   // it lie data points, coarse and noisy, behind it the finished frame.
-  float unit = 5.0;
+  float unit = min(rectSize.x, rectSize.y) < 220.0 ? 2.5 : 4.0;
   vec2 px = vUv * rectSize;
   vec2 big = floor(px / (unit * 4.0));
   float front = reveal * 1.02;
   float ahead = clamp(((big.x + 0.5) * unit * 4.0 / rectSize.x - front) / 0.5, 0.0, 1.0);
   float raw = step(front, vUv.x);
   // The edge of a finished picture falls apart into the same points.
-  float fw = max(min(rectSize.x, rectSize.y) * 0.1, 14.0);
+  float fw = max(min(rectSize.x, rectSize.y) * 0.15, 16.0);
   vec2 half_ = min(px, rectSize - px);
   // Near the pointer it shows what it is made of. Faces stay whole.
   float near = hover * smoothstep(0.34, 0.05, md);
@@ -457,7 +493,7 @@ void main() {
   float rimMid = min(min(mid.x, rectSize.x - mid.x), min(mid.y, rectSize.y - mid.y)) / fw;
   float solid = clamp(rimMid + (hash(id + seed * 9.0) - 0.5) * 0.35, 0.0, 1.0);
   float asPoints = max(raw, max(step(solid, 0.999), step(0.12, near)));
-  float rad = mix(0.12, 0.72, solid) * mix(1.0, 0.62, near);
+  float rad = mix(0.0, 0.74, pow(solid, 0.8)) * mix(1.0, 0.62, near);
   if (raw > 0.5) rad = min(rad, 0.2 + 0.28 * hash(id + floor(time * 3.0 + hash(id) * 5.0)));
   float point = smoothstep(rad + 0.09, rad - 0.09, length(px - mid) / cell);
   vec2 sampleUv = asPoints > 0.5 ? mix(pUv, (mid / rectSize - matUv) / (1.0 - 2.0 * matUv), 1.0) : pUv;

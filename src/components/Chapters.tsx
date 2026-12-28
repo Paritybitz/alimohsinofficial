@@ -1,8 +1,9 @@
+import { useEffect, useRef } from 'react'
 import { about, sections, socialLinks, socialOrder, type BlogPost, type ContentVideo } from '../data/portfolio'
 import { composeHref, resolveHref, socialHref } from '../lib/links'
 import { Booking } from './Booking'
 import { CareerLogo } from './CareerLogo'
-import { InkImage, InkVideo } from './Ink'
+import { InkImage, InkVideo, WaveField } from './Ink'
 import { MaybeLink } from './links'
 import { SectionHead } from './SectionHead'
 import { SocialIcon } from './SocialIcons'
@@ -104,6 +105,7 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
                   <InkImage src={r.cover} alt="" width={562} height={1000} className="reel__cover" options={{ tone: 'color' }} />
                 )}
               </span>
+              {r.loop && <ReelTrack />}
               <span className="reel__meta">{r.views} views</span>
               <span className="visually-hidden"> {r.title} (opens Instagram)</span>
             </a>
@@ -140,7 +142,8 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
       </div>
 
       {/* The way in for brands, with the two numbers they look for. */}
-      <a className="partner" href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')} {...external}>
+      <a className="partner" href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')} {...external} data-ink-hover>
+        <WaveField seed={1.7} />
         <span className="partner__title">
           {partner.label}
           <span className="partner__arrow" aria-hidden="true">
@@ -157,6 +160,23 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
       </a>
     </section>
   )
+}
+
+/** The reel's own playhead: it runs with the loop above it. */
+function ReelTrack() {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const video = ref.current?.parentElement?.querySelector('video')
+    if (!video) return
+    let raf = 0
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      if (video.duration) ref.current?.style.setProperty('--at', String(video.currentTime / video.duration))
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [])
+  return <span ref={ref} className="reel__track" aria-hidden="true" />
 }
 
 /* ── Career: names and years only ───────────────────────── */

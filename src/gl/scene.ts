@@ -197,6 +197,8 @@ void main(){
   // the page shows through between the points; below, everything ends in points
   float below=p.y/size.y;
   float edge=1.-smoothstep(fadeAt,1.,below+(p.x<head?(fbm(vec2(p.x*.006,p.y*.012))-.5)*.16:0.));
+  // the menu stays readable over the points
+  if(p.x>=head)alpha*=mix(.3,1.,smoothstep(70.,125.,p.y));
   alpha*=edge;
   // the playhead
   float x=abs(p.x-head),line=smoothstep(.75+px,.75-px*.2,x)*smoothstep(96.,97.,p.y)*edge;

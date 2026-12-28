@@ -865,7 +865,8 @@ html.gl .head__title.is-drawn {
 .contact .head {
   margin-inline: calc(50% - 50vw);
   padding: clamp(4.5rem, 13vh, 8.5rem) max(var(--gutter), calc((100vw - 63rem) / 2)) clamp(5rem, 15vh, 9.5rem);
-  background: var(--grain) var(--field);
+  position: relative;
+  isolation: isolate;
   color: var(--paper-light);
 }
 
@@ -1030,7 +1031,8 @@ html.gl .head__title.is-drawn {
   gap: clamp(1.75rem, 4vw, 3rem);
   margin-top: clamp(2rem, 5vh, 3rem);
   padding: clamp(1.75rem, 4.5vw, 3.5rem);
-  background: var(--grain) var(--field);
+  position: relative;
+  isolation: isolate;
   color: var(--paper-light);
 }
 
@@ -2335,6 +2337,53 @@ html.still .hero *,
 html.still .mark {
   animation-delay: 0s !important;
   animation-duration: 1ms !important;
+}
+
+/* The navy fields. The engine draws them, with their wave (gl/shaders.ts, mode 4). */
+.wave-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+html:not(.gl) .wave-field {
+  background: var(--grain) var(--field);
+}
+
+.contact .head {
+  min-height: min(34rem, 78svh);
+}
+
+.partner {
+  min-height: clamp(16rem, 34vw, 23rem);
+  align-content: start;
+  gap: 1.1rem;
+}
+
+.reel__track {
+  position: relative;
+  display: block;
+  height: 2px;
+  margin: 0.9rem 6% 0;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.reel__track::before,
+.reel__track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--second);
+  transform: scaleX(var(--at, 0));
+  transform-origin: left;
+}
+
+.reel__track::after {
+  inset: -4px auto auto calc(var(--at, 0) * 100%);
+  width: 2px;
+  height: 10px;
+  background: var(--red);
+  transform: none;
 }
 
 /* The page as a timeline: one clip per section, a playhead for the scroll. */

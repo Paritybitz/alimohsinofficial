@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { registerPlane } from '../gl/store'
+import { WaveField } from './Ink'
 
 interface SectionHeadProps {
   label: string
@@ -45,7 +46,8 @@ export function SectionHead({ label, title, titleId, onField }: SectionHeadProps
   }, [title, onField])
 
   return (
-    <div className="head">
+    <div className="head" data-ink-hover={onField || undefined}>
+      {onField && <WaveField seed={4.2} />}
       <div className="head__rail" aria-hidden="true">
         <span className="head__play" />
         <span className="head__label">{label}</span>
