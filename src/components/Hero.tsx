@@ -1,11 +1,12 @@
 import type { CSSProperties, PointerEvent } from 'react'
-import { about, identity, offer, socialLinks, socialOrder } from '../data/portfolio'
+import { identity, socialLinks, socialOrder } from '../data/portfolio'
 import { getEngine } from '../gl/store'
 import { socialHref } from '../lib/links'
 import { MaybeLink } from './links'
 import { SocialIcon } from './SocialIcons'
-import { Cta } from './Cta'
-import { InkImage, InkVideo, UrduName, Wordmark } from './Ink'
+import { InkImage } from './Ink'
+import { LiveSignature } from './LiveSignature'
+import { SignLine } from './SignLine'
 
 /**
  * The Cut nib design: the man sitting at the edge of the ink cliff, bottom
@@ -51,30 +52,19 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
         eager
         options={{ immediate: true, duration: 2.6, delay: 0.1, seed: 0.37 }}
       />
-      <span className="hero__rule" aria-hidden="true" />
-      <figure className="hero__photo" data-ink-hover>
-        <InkVideo
-          src="/videos/studio-loop.mp4"
-          poster={about.studio.src}
-          alt={about.studio.alt}
-          width={720}
-          height={960}
-          options={{ tone: 'color', immediate: true, delay: 1.6, duration: 2, seed: 0.58 }}
-        />
-      </figure>
-
-      <div className="hero__block">
-        <h1 className="hero__name">
-          <span className="visually-hidden">{identity.name}</span>
-          <Wordmark className="hero__wordmark" />
-        </h1>
-        <div className="hero__row">
-          <UrduName className="hero__urdu" />
-          <p className="hero__tagline">{identity.subtitle}</p>
-        </div>
-        {/* The one addition to the design (Ali, 2026-12-11): book a call. */}
-        <Cta className="hero__book">{offer.cta}</Cta>
-      </div>
+      {/* A caption, like the label beside a work in a museum: a fact, not a pitch. */}
+      <p className="hero__caption">
+        {identity.role}
+        <br />
+        {identity.place}
+      </p>
+      <h1 className="hero__title">
+        <span className="visually-hidden">
+          {identity.name} <span lang="ur">علی</span>
+        </span>
+        <LiveSignature />
+      </h1>
+      <SignLine />
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,
           part of the landing page"). No box: the icons are drawn in the same

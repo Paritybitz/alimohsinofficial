@@ -122,7 +122,11 @@ export const identity = {
   name: 'Ali Mohsin',
   /** The same name in Urdu, drawn under the English name. */
   nativeName: 'علی محسن',
-  subtitle: 'AI engineer you can hire.',
+  /** Small caption on the first screen. Facts, no pitch line (Ali, 2026-12-28). */
+  role: 'AI engineer',
+  place: 'Washington, DC',
+  /** The live signature: 'solid' or 'metal' (gl/signature.ts). */
+  signature: 'solid',
   pageTitle: 'Ali Mohsin',
   metaDescription: 'Hire Ali Mohsin to build AI that saves your team hours. Book a free 15-minute call.',
 }
@@ -138,7 +142,7 @@ export const offer = {
   headline: 'as a service.',
   /** The word set in the brand red. */
   redWord: 'service',
-  cta: 'Book a free call',
+  cta: 'Book 15 minutes',
   /** Second, quieter way in. */
   ctaAlt: 'Email',
 }
