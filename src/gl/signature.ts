@@ -10,7 +10,7 @@ import { ali, gap, hand, name, tall, type Shape } from './signatureShapes'
 
 export type SignatureKind = 'solid' | 'metal'
 export interface Signature {
-  setColors(tone: { ink: string; second: string; accent: string; cross: string }): void
+  setColors(tone: { paper: string; ink: string; second: string; accent: string; cross: string }): void
   destroy(): void
 }
 

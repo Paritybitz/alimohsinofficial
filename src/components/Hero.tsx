@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent } from 'react'
+import { useState, type CSSProperties, type PointerEvent } from 'react'
 import { identity, socialLinks, socialOrder } from '../data/portfolio'
 import { getEngine } from '../gl/store'
 import { socialHref } from '../lib/links'
@@ -39,11 +39,13 @@ function bloom(e: PointerEvent<HTMLElement>, i: number) {
 }
 
 export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
+  // The scene draws the cliff itself (gl/scene.ts); then the picture is only for screen readers.
+  const [placed, setPlaced] = useState(false)
   return (
     <section className="hero" id="top" aria-label="Introduction">
       <InkImage
         kind="ink"
-        className="hero__cliff"
+        className={placed ? 'hero__cliff hero__cliff--drawn' : 'hero__cliff'}
         src="/images/brand/cliff.png"
         alt="Ink drawing: a man sits in stillness at the edge of a cliff, a wave curling behind him."
         width={600}
@@ -61,7 +63,7 @@ export function Hero({ onSelectedWork }: { onSelectedWork: () => void }) {
         <span className="visually-hidden">
           {identity.name} <span lang="ur">علی</span>
         </span>
-        <LiveSignature />
+        <LiveSignature onPlace={setPlaced} />
       </h1>
       {/* Every account as a small ink mark under the name, its bottom level with
           the bottom of the studio video (Ali, 2026-12-05: "not like buttons,

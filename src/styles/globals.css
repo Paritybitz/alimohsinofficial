@@ -2251,6 +2251,11 @@ html:not(.gl) .ink-img--photo,
   pointer-events: none;
 }
 
+/* Hidden, not removed: the scene draws the same cliff, with depth. */
+.hero__cliff--drawn {
+  left: -200vw;
+}
+
 .hero__sign {
   display: block;
   width: 100%;
@@ -2265,6 +2270,7 @@ html:not(.gl) .ink-img--photo,
 
 .hero__caption {
   position: absolute;
+  z-index: 1;
   top: 2.05rem;
   left: var(--inset);
   margin: 0;
