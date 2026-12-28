@@ -29,15 +29,7 @@ export function About() {
           <p className="about__lead">
             <RedWord text={about.lead} word={about.redWord} />
           </p>
-          <ul className="pillars">
-            {about.pillars.map((p) => (
-              <li key={p.title} className="pillar">
-                <h3 className="pillar__title">{p.title}</h3>
-                <p className="pillar__text">{p.text}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="about__facts">{about.facts}</p>
+          <p className="about__body">{about.body}</p>
         </div>
       </div>
     </section>
@@ -101,15 +93,6 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
     <section className="chapter" id="content" aria-labelledby="content-title">
       <SectionHead mark="一" markLabel="ichi, one" label="Content" title={title} titleId="content-title" />
 
-      {/* The numbers a brand manager looks for, in one line. */}
-      <p className="content__stats">
-        {stats.map((st) => (
-          <span key={st.label}>
-            <strong>{st.value}</strong> {st.label}
-          </span>
-        ))}
-      </p>
-
       <ul className="reels reels--first">
         {reels.map((r) => (
           <li key={r.href} className="reel">
@@ -154,15 +137,24 @@ export function Content({ onWatch }: { onWatch: (title: string, video: ContentVi
             </li>
           ))}
         </ul>
-        <a
-          className="link brands__partner"
-          href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')}
-          {...external}
-        >
-          {partner.label}
-          <span aria-hidden="true"> →</span>
-        </a>
       </div>
+
+      {/* The way in for brands, with the two numbers they look for. */}
+      <a className="partner" href={composeHref(partner.subject, 'Hi Ali,\n\nBrand:\nWhat we have in mind:\n')} {...external}>
+        <span className="partner__title">
+          {partner.label}
+          <span className="partner__arrow" aria-hidden="true">
+            →
+          </span>
+        </span>
+        <span className="partner__stats">
+          {stats.map((st) => (
+            <span key={st.label} className="partner__stat">
+              <strong>{st.value}</strong> {st.label}
+            </span>
+          ))}
+        </span>
+      </a>
     </section>
   )
 }
@@ -234,8 +226,8 @@ export function Contact({ onTop, onRead }: { onTop: () => void; onRead: (post: B
           <InkImage
             src="/images/about/cafe-work.webp"
             alt="Ali typing on his laptop at a cafe table"
-            width={480}
-            height={640}
+            width={540}
+            height={785}
             options={{ tone: 'color' }}
           />
         </figure>

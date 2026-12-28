@@ -6,8 +6,8 @@ import type { CareerRole } from '../data/portfolio'
  * small slot, drawn in ink so they read on light and dark paper.
  * Sources: deloitte.com (SVG, paths below), gmu.edu (GM monogram),
  * fiveriverstech.com (wordmark), hackfaxpatriothacks.org (mascot).
- * Federal Reserve Board: initials, its seal is restricted. Network Designs:
- * initials, its official site could not be confirmed.
+ * federalreserve.gov (the Board's seal, its black version) and netdes.com
+ * (NDi letters). Ali asked for both real marks, 2026-12-28.
  */
 export function CareerLogo({ logo, name }: { logo: NonNullable<CareerRole['logo']>; name: string }) {
   if ('deloitte' in logo) return <DeloitteLogo />
@@ -19,7 +19,7 @@ export function CareerLogo({ logo, name }: { logo: NonNullable<CareerRole['logo'
     )
   }
   if ('mask' in logo) {
-    const style = { '--logo': `url('${logo.mask}')`, '--aspect': logo.aspect } as CSSProperties
+    const style = { '--logo': `url('${logo.mask}')`, '--aspect': logo.aspect, ...(logo.ink && { background: logo.ink }) } as CSSProperties
     return <span className="role__logo role__logo--mask" style={style} role="img" aria-label={`${name} logo`} />
   }
   return <img className="role__logo role__logo--img" src={logo.src} alt={`${name} logo`} width={120} height={120} loading="lazy" decoding="async" />

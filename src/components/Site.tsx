@@ -18,7 +18,7 @@ import { VideoViewer } from './VideoViewer'
 const NO_INTRO_INK = true
 
 const QUIET =
-  '.hero__block, .bar, .head__main, .about__lead, .pillars, .about__facts, .stats, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
+  '.hero__block, .bar, .head__main, .about__lead, .about__body, .partner, .reel__title, .reel__meta, .brands, .roles, .career__links, .tool__text, .contact__text, .booking, .call, .notes, .colophon'
 
 /**
  * The page: a fixed ink canvas behind, a fixed header, and the content,

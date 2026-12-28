@@ -94,11 +94,11 @@ export interface CareerRole {
   /**
    * The small mark beside the entry (Ali, 2026-12-11: "add icons for each of
    * the companies"). 'deloitte' = the real Deloitte logo (inline SVG);
-   * `mask` = a logo from the official site drawn in ink (both themes);
+   * `mask` = a logo from the official site drawn in ink (both themes), `ink` keeps a brand color in it;
    * `src` = a picture; `initials` = a ring with letters, used where the
    * official mark is restricted or the official site could not be confirmed.
    */
-  logo?: { deloitte: true } | { mask: string; aspect: number } | { src: string } | { initials: string }
+  logo?: { deloitte: true } | { mask: string; aspect: number; ink?: string } | { src: string } | { initials: string }
 }
 
 export interface BlogPost {
@@ -128,7 +128,7 @@ export const identity = {
   /** The live name: 'scene' (gl/scene.ts), 'poster' (gl/poster.ts), 'solid' or 'metal' (gl/signature.ts). */
   signature: 'scene',
   pageTitle: 'Ali Mohsin',
-  metaDescription: 'Hire Ali Mohsin to build AI that saves your team hours. Book a free 15-minute call.',
+  metaDescription: 'Ali Mohsin helps people build things with AI. Book a free 15-minute call.',
 }
 
 /* ── The offer (landing page) ──────────────────────────────── */
@@ -152,18 +152,14 @@ export const offer = {
 export const about = {
   portrait: { src: '/images/about/at-work.webp', alt: 'Ali building on his laptop at home at night, the city behind him', width: 1050, height: 1400 },
   /**
-   * Clarity redesign (2026-12-16): one plain line a tired stranger gets at once,
-   * what Ali is and why it helps them. Proof, not adjectives, in the pillars.
+   * Ali, 2026-12-28: the pitch line and its three proof columns "look like ai".
+   * His own words first ("just being able to help people build things with AI",
+   * 2026-12-08), then two plain facts. No slogans, no columns of adjectives.
    */
-  lead: 'Companies hire me to build AI that saves their team hours.',
-  /** The one word of the lead set in the brand red. */
-  redWord: 'hours',
-  pillars: [
-    { title: 'Results', text: 'An AI research tool for 20 Federal Reserve auditors. Decisions 40% faster.' },
-    { title: 'Fast', text: 'From a first call to a working demo in one week.' },
-    { title: 'Trusted', text: 'Paid creator for Polar. 15.7K views on one video.' },
-  ],
-  facts: 'Washington, DC · George Mason ’26 · Deloitte, January 2027',
+  lead: 'I help people build things with AI.',
+  /** The words of the lead set in the accent color. */
+  redWord: 'build things',
+  body: 'At the Federal Reserve, I made an AI research tool for 20 auditors. I also make videos about what I build, and some of them are for Polar.',
   /** On the landing page, under the name (Ali's pick, 2026-12-02). */
   studio: { src: '/images/about/studio.webp', alt: 'Ali being filmed in the studio, cameras and monitors in front of him', width: 900, height: 1202 },
 }
@@ -326,7 +322,7 @@ export const sections = {
         href: 'https://www.instagram.com/reel/DgabW0QxEdW/',
       },
     ] satisfies Reel[],
-    /** A quiet way in for brand managers (clarity redesign, 2026-12-16). */
+    /** The way in for brands: a full panel (Ali, 2026-12-28: "should be more prominent"). */
     partner: { label: 'Partner with me', subject: 'Brand partnership' },
     brands: [
       {
@@ -367,7 +363,7 @@ export const sections = {
         period: '2026',
         title: 'Data Analytics Intern',
         organisation: 'Federal Reserve Board',
-        logo: { initials: 'FRB' },
+        logo: { mask: '/images/career/frb.svg', aspect: 1 },
         note: 'AI research platform for 20 auditors. Fraud dashboards, 40% faster decisions.',
       },
       {
@@ -380,7 +376,7 @@ export const sections = {
         period: '2025',
         title: 'AI/ML Developer Intern',
         organisation: 'Network Designs',
-        logo: { initials: 'ND' },
+        logo: { mask: '/images/career/ndi.png', aspect: 318 / 197, ink: 'linear-gradient(90deg, currentColor 55%, #00a7e5 55% 91.5%, currentColor 91.5%)' },
         note: 'Content system for 500+ employees, 60% less overhead.',
       },
       {
