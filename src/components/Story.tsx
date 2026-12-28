@@ -21,13 +21,7 @@ export function Story() {
       setPlain(true)
       return
     }
-    const paint = () => live.setColors(getComputedStyle(ref.current!).getPropertyValue('--paper').trim())
-    paint()
-    window.addEventListener('themechange', paint)
-    return () => {
-      window.removeEventListener('themechange', paint)
-      live.destroy()
-    }
+    return () => live.destroy()
   }, [])
 
   return (

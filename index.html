@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f3f0e6" />
+    <meta name="theme-color" content="#13244b" />
     <meta name="color-scheme" content="light dark" />
     <title>Ali Mohsin</title>
     <meta
@@ -17,20 +17,6 @@
     <meta property="og:image" content="https://alimohsin.com/images/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Theme before first paint: light, dark, or the system's (default) -->
-    <script>
-      ;(function () {
-        try {
-          var pref = localStorage.getItem('theme')
-          if (pref !== 'light' && pref !== 'dark') pref = 'system'
-          var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-          var root = document.documentElement
-          root.dataset.theme = dark ? 'dark' : 'light'
-          root.dataset.themePref = pref
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0f1b38' : '#f3f0e6')
-        } catch (e) {}
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>

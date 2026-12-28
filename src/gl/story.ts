@@ -217,7 +217,6 @@ function skyline(): Shape {
 }
 
 export interface Story {
-  setColors(ground: string): void
   destroy(): void
 }
 
@@ -303,6 +302,12 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
     gl.vertexAttribDivisor(i, 1)
   }
 
+  // The shadow on navy, and on white from the third picture on.
+  const GROUNDS = ['#0e1a36', '#dfe4ee'].map(hex)
+  let day = 0
+  gl.uniform3fv(u.ground, GROUNDS[0])
+  gl.uniform3fv(u.pal, ['#f3f0e6', '#4f7fe0', '#f2b13e', '#2b4684', '#a9c4fb'].flatMap((c) => [...hex(c)]))
+
   const aim = [0, 0]
   const cam = [0, 0]
   let raf = 0
@@ -333,7 +338,15 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
       dirty = true
     }
     // Site.tsx writes the place in the story: -1 to 0 on the way in, then 0 to 3.
-    let go = Number(canvas.closest<HTMLElement>('.story')?.dataset.go) || 0
+    const place = canvas.closest<HTMLElement>('.story')?.dataset
+    let go = Number(place?.go) || 0
+    const want = Number(place?.step) >= 2 ? 1 : 0
+    if (day !== want) {
+      // As long as the background takes in globals.css.
+      day = still ? want : want ? Math.min(1, day + dt / 0.5) : Math.max(0, day - dt / 0.5)
+      gl.uniform3fv(u.ground, GROUNDS[0].map((v, i) => v + (GROUNDS[1][i] - v) * day))
+      dirty = true
+    }
     if (still) go = Math.max(0, Math.round(go))
     for (const i of [0, 1]) cam[i] += (aim[i] - cam[i]) * (1 - Math.exp(-dt * 4))
     if (!dirty && go === seen && Math.abs(aim[0] - cam[0]) + Math.abs(aim[1] - cam[1]) < 0.001) return
@@ -377,12 +390,6 @@ export function createStory(canvas: HTMLCanvasElement, still: boolean): Story | 
   raf = requestAnimationFrame(frame)
 
   return {
-    setColors(ground) {
-      const g = hex(ground)
-      gl.uniform3fv(u.pal, ['#f3f0e6', '#4f7fe0', '#f2b13e', '#2b4684', '#a9c4fb'].flatMap((c) => [...hex(c)]))
-      gl.uniform3fv(u.ground, g.map((v) => v * 0.72))
-      dirty = true
-    },
     destroy() {
       cancelAnimationFrame(raf)
       window.removeEventListener('pointermove', point)

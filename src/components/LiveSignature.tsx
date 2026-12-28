@@ -28,11 +28,8 @@ export function LiveSignature() {
       setPlain(true)
       return
     }
-    const onTheme = () => live.setColors(tone())
-    onTheme()
-    window.addEventListener('themechange', onTheme)
+    live.setColors(tone())
     return () => {
-      window.removeEventListener('themechange', onTheme)
       live.destroy()
     }
   }, [])

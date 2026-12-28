@@ -24,7 +24,6 @@ A push to `main` puts the site live (GitHub Pages).
 | `src/gl/pixels.ts` | The pixel name on the first screen. |
 | `src/gl/engine.ts` | The background and the photo's pixel edges. |
 | `src/components/` | The page parts: first screen, story, booking, tools page. |
-| `src/lib/theme.ts` | Light, dark or automatic. |
 | `tools/index.html` | The page [alimohsin.com/tools](https://alimohsin.com/tools/). |
 | `public/tools/budget/` | [Monthly Budget](public/tools/budget), a planner in one file. |
 | `scripts/booking/Code.gs` | The booking calendar, a Google Apps Script. |

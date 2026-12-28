@@ -5,7 +5,6 @@ import { attachEngine, detachEngine } from '../gl/store'
 import { SmoothScroll } from '../lib/scroll'
 import { Parallax } from '../lib/parallax'
 import { setJump } from '../lib/nav'
-import { currentTheme, type Theme } from '../lib/theme'
 import { Contact } from './Chapters'
 import { Booking } from './Booking'
 import { Dialog } from './Dialog'
@@ -36,7 +35,6 @@ export function Site() {
     const engine = canvasRef.current ? createInkEngine(canvasRef.current) : null
     if (engine) {
       root.classList.add('gl')
-      engine.setTheme(currentTheme())
       attachEngine(engine)
     }
     const scroll = new SmoothScroll(contentRef.current!)
@@ -46,9 +44,6 @@ export function Site() {
     const stage = document.querySelector<HTMLElement>('.hero__stage')
     const story = document.querySelector<HTMLElement>('.story')
     const scene = document.querySelector<HTMLElement>('.story__stage')
-
-    const onTheme = (e: Event) => engine?.setTheme((e as CustomEvent<{ theme: Theme }>).detail.theme)
-    window.addEventListener('themechange', onTheme)
 
     let raf = 0
     let last = performance.now()
@@ -67,7 +62,7 @@ export function Site() {
         hero.style.setProperty('--go', go.toFixed(4))
       }
       // The story stays in place too: -1 to 0 on the way in, then one picture for each step.
-      let onStory = false
+      let onNavy = go < 0.8
       if (story && scene) {
         const h = window.innerHeight
         const run = story.offsetHeight - scene.offsetHeight
@@ -78,8 +73,9 @@ export function Site() {
           scene.style.transform = `translate3d(0, ${at}px, 0)`
           story.dataset.go = place.toFixed(4)
           story.dataset.step = into < h * -0.35 ? '' : String(Math.min(3, Math.floor(Math.max(0, place) + 0.48)))
-        }
-        onStory = into < story.offsetHeight - 40
+          // Navy for the problem, white from the fix on.
+          onNavy ||= Number(story.dataset.step) < 2
+        } else onNavy ||= into < story.offsetHeight - 40
       }
       const header = headerRef.current
       if (header) {
@@ -87,8 +83,8 @@ export function Site() {
         header.style.setProperty('--past-hero', past.toFixed(3))
         header.toggleAttribute('data-scrolled', scroll.current > 24)
         header.toggleAttribute('data-past', past > 0.5)
-        // The first screen is a navy field: light text on it, for the menu.
-        root.toggleAttribute('data-on-field', onStory || go < 0.8)
+        // On navy: light text on it, for the menu.
+        root.toggleAttribute('data-on-field', onNavy)
       }
       // Twice a second, tell the engine where text is, so its own drops stay clear.
       if (engine && now - lastQuiet > 120) {
@@ -139,7 +135,6 @@ export function Site() {
       cancelAnimationFrame(raf)
       window.clearTimeout(intro)
       stopJumps()
-      window.removeEventListener('themechange', onTheme)
       parallax.destroy()
       scroll.destroy()
       detachEngine()

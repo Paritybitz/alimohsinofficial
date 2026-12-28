@@ -2,7 +2,6 @@ import { forwardRef, type MouseEvent } from 'react'
 import { nav, navCta, toolsLink } from '../data/portfolio'
 import { goTo } from '../lib/nav'
 import { Wordmark } from './Ink'
-import { ThemeToggle } from './ThemeToggle'
 
 /**
  * Fixed across the page. At the top it is the design's navigation; once the
@@ -59,7 +58,6 @@ export const Header = forwardRef<HTMLElement, { away?: boolean }>(function Heade
           </li>
         </ul>
       </nav>
-      <ThemeToggle />
     </header>
   )
 })

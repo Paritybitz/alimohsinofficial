@@ -65,19 +65,15 @@ interface Leaf {
 }
 
 type RGB = [number, number, number]
-export type ThemeName = 'light' | 'dark'
 
 export const hex = (value: string): RGB => {
   const n = parseInt(value.slice(1), 16)
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
-export const PALETTE: Record<ThemeName, { paper: RGB; ink: RGB; second: RGB; accent: RGB; dark: number }> = {
-  light: { paper: hex('#f3f0e6'), ink: hex('#13244b'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 },
-  dark: { paper: hex('#0f1b38'), ink: hex('#f0ebdd'), second: hex('#f2b340'), accent: hex('#8fb2ff'), dark: 1 },
-}
+const PALETTE = { paper: hex('#ffffff'), ink: hex('#13244b'), second: hex('#f2b340'), accent: hex('#2a5fd0'), dark: 0 }
 
-/** The colour fields (Partner, Book a call): navy in both themes. */
+/** The colour fields (Partner, Book a call): navy. */
 export const FIELD: RGB = hex('#13244b')
 
 interface Target {
@@ -201,7 +197,7 @@ export class InkEngine {
   private cssW = 1
   private cssH = 1
   private time = 0
-  private theme = PALETTE.light
+  private readonly theme = PALETTE
   private readonly planes = new Set<Plane>()
   private readonly runs: DropRun[] = []
   private readonly leaves: Leaf[] = []
@@ -509,10 +505,6 @@ export class InkEngine {
       radius: o.radius ?? 0.025,
       ink: o.ink ?? 0.8,
     })
-  }
-
-  setTheme(name: ThemeName) {
-    this.theme = PALETTE[name]
   }
 
   /* ── Planes ────────────────────────────────────────────────── */

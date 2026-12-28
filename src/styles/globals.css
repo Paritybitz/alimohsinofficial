@@ -1,16 +1,17 @@
 /* ─── Tokens ──────────────────────────────────────────────── */
 
-/* Navy, marigold and one blue accent on cream (Ali, 2026-12-28: "navy blue,
+/* Navy, marigold and one blue accent on white (Ali, 2026-12-28: "navy blue,
    another color, and accent color"; red and black "feels very bloody and
-   vampire like"). Dark is navy paper with cream ink. --red keeps its old name:
+   vampire like"). One look, no light or dark mode (Ali, 2026-12-28): navy for the
+   opening, white from the fix on. --red keeps its old name:
    it is the accent. Same values as PALETTE in gl/engine.ts. */
 :root {
   --red: #2a5fd0;
   --second: #f2b340;
-  /* The flat colour field: navy in both themes. */
+  /* The flat colour field. */
   --field: #13244b;
-  --paper-light: #f3f0e6;
-  --paper: #f3f0e6;
+  --paper-light: #ffffff;
+  --paper: #ffffff;
   --ink: #13244b;
   --ink-2: color-mix(in srgb, #13244b 74%, transparent);
   --ink-3: color-mix(in srgb, #13244b 50%, transparent);
@@ -35,17 +36,6 @@
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
-  --red: #8fb2ff;
-  --paper: #0f1b38;
-  --ink: #f0ebdd;
-  --ink-2: color-mix(in srgb, #f0ebdd 74%, transparent);
-  --ink-3: color-mix(in srgb, #f0ebdd 50%, transparent);
-  --hairline: color-mix(in srgb, #f0ebdd 15%, transparent);
-  --tile: color-mix(in srgb, #f0ebdd 5%, transparent);
-  color-scheme: dark;
-}
-
 /* ─── Base ────────────────────────────────────────────────── */
 
 *,
@@ -67,7 +57,7 @@ html:has(dialog[open]) {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--grain) var(--paper);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 1rem;
@@ -160,13 +150,6 @@ svg {
   transform: none;
 }
 
-/* View transition for the theme switch: the new paper spreads as a circle */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 /* ─── Canvas, scroller and WebGL stand-ins ────────────────── */
 
 .ink-canvas {
@@ -209,11 +192,6 @@ html.gl .ink-img:not(.gl-fallback) {
 /* Without WebGL: photos get the brand grade through CSS */
 html:not(.gl) .ink-img--photo {
   filter: saturate(0.84) sepia(0.06) contrast(0.97);
-}
-
-/* Without WebGL, ink drawings follow the theme with a filter */
-html:not(.gl)[data-theme='dark'] .ink-img--ink {
-  filter: invert(0.9);
 }
 
 html:not(.gl) .ink-enso {
@@ -363,47 +341,6 @@ html:not(.gl) .ink-enso {
 }
 
 /* Theme: light (ring) → dark (full) → auto (half) */
-.theme {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0 0.5rem 0.25rem;
-  font-weight: 500;
-  font-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
-  line-height: 1;
-  color: var(--ink-2);
-  transition: color 220ms var(--ease);
-}
-
-.theme:hover {
-  color: var(--ink);
-}
-
-.theme__glyph {
-  width: 1.15rem;
-  height: 1.15rem;
-  overflow: visible;
-}
-
-.theme__ring {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-
-.theme__fill,
-.theme__full {
-  fill: currentColor;
-  transition: opacity 300ms var(--ease);
-}
-
-.theme[data-pref='light'] .theme__fill,
-.theme[data-pref='light'] .theme__full,
-.theme[data-pref='system'] .theme__full,
-.theme[data-pref='dark'] .theme__fill {
-  opacity: 0;
-}
-
 /* ─── Hero (the Cut nib design) ───────────────────────────── */
 
 .hero {
@@ -873,7 +810,7 @@ html.gl .head__title.is-drawn {
 }
 
 .contact .head__label {
-  color: rgb(243 240 230 / 0.72);
+  color: rgb(255 255 255 / 0.72);
 }
 
 .about__body {
@@ -1881,7 +1818,7 @@ html.gl .head__title.is-drawn {
 .viewer__video {
   width: min(100%, 34rem, calc((100dvh - 9.5rem) * 4 / 5));
   aspect-ratio: 4 / 5;
-  background: #f3f0e6;
+  background: #ffffff;
 }
 
 .viewer__video video {
@@ -2087,16 +2024,10 @@ html.gl .head__title.is-drawn {
 
 /* ─── Calendar contrast (Ali, 2026-12-11: "barely visible... make it a
    little bit higher contrast"). Larger type; every word at least 4.5:1 on
-   the paper in both themes (ink-2 about 8:1, --ink-62 about 5.3:1 light and
-   6.4:1 dark); closed days at --ink-3 with no extra fade (3.5:1 light,
-   4.5:1 dark) so they still read as closed; open days in full ink with a
+   the paper; closed days at --ink-3 with no extra fade so they still read as closed; open days in full ink with a
    clear dot. Same ink on paper, no boxes. Behaviour unchanged. */
 :root {
   --ink-62: color-mix(in srgb, #13244b 62%, transparent);
-}
-
-:root[data-theme='dark'] {
-  --ink-62: color-mix(in srgb, #f0ebdd 62%, transparent);
 }
 
 
@@ -2161,10 +2092,6 @@ html.gl .head__title.is-drawn {
   .bar__list {
     justify-content: space-between;
     gap: 0.5rem;
-  }
-
-  .theme__label {
-    display: none;
   }
 
   .hero__block {
@@ -2392,13 +2319,13 @@ html:not(.gl) .ink-img--photo,
   }
 }
 
-/* The first screen is a navy field in both themes, so its text is light. */
+/* On navy the text is white. */
 .hero,
 html[data-on-field] .bar {
-  --ink: #f3f0e6;
-  --ink-2: rgb(243 240 230 / 78%);
-  --ink-3: rgb(243 240 230 / 55%);
-  --hairline: rgb(243 240 230 / 22%);
+  --ink: #ffffff;
+  --ink-2: rgb(255 255 255 / 78%);
+  --ink-3: rgb(255 255 255 / 55%);
+  --hairline: rgb(255 255 255 / 22%);
   --red: #8fb2ff;
   --paper: var(--field);
   color: var(--ink);
@@ -2457,27 +2384,28 @@ html[data-on-field] .bar {
 }
 
 .hero__go:hover {
-  background: #f3f0e6;
+  background: #ffffff;
 }
 
 .hero__go:focus-visible {
-  outline: 2px solid #f3f0e6;
+  outline: 2px solid #ffffff;
   outline-offset: 4px;
 }
 
 /* The story: one 3D scene, one line at a time, on the same navy as the name. */
 .story {
   --paper: var(--field);
-  --ink: #f3f0e6;
-  --ink-2: rgb(243 240 230 / 78%);
-  --hairline: rgb(243 240 230 / 22%);
+  --ink: #ffffff;
+  --ink-2: rgb(255 255 255 / 78%);
+  --hairline: rgb(255 255 255 / 22%);
   position: relative;
   height: 340vh;
   height: 340svh;
   margin-top: -40vh;
   margin-top: -40svh;
   color: var(--ink);
-  background: linear-gradient(var(--paper), var(--paper)) 0 39svh no-repeat;
+  /* Ends early: the last screen is white and must not show a navy edge. */
+  background: linear-gradient(var(--paper), var(--paper)) 0 39svh / 100% calc(100% - 60svh) no-repeat;
 }
 
 .story__at {
@@ -2491,6 +2419,23 @@ html[data-on-field] .bar {
   height: 100svh;
   overflow: hidden;
   will-change: transform;
+}
+
+/* The story turns white when the fix arrives, and the page stays white after it. */
+.story__stage {
+  background: rgb(255 255 255 / 0);
+  transition:
+    background-color 500ms var(--ease),
+    color 500ms var(--ease);
+}
+
+.story[data-step='2'] .story__stage,
+.story[data-step='3'] .story__stage {
+  --ink: #13244b;
+  --ink-2: rgb(19 36 75 / 78%);
+  --dot: rgb(19 36 75 / 16%);
+  background: #ffffff;
+  color: var(--ink);
 }
 
 .story__scene {
@@ -2550,7 +2495,7 @@ html[data-on-field] .bar {
 .story__dots i {
   width: 0.75rem;
   height: 0.75rem;
-  background: rgb(243 240 230 / 22%);
+  background: var(--dot, rgb(255 255 255 / 22%));
   transition: background-color 260ms var(--ease);
 }
 
@@ -2564,6 +2509,10 @@ html[data-on-field] .bar {
 .story--plain,
 .story--plain .story__stage {
   height: auto;
+}
+
+.story--plain {
+  background-size: 100% calc(100% - 39svh);
 }
 
 .story--plain .story__stage {
