@@ -2395,8 +2395,9 @@ html:not(.gl) .ink-img--photo,
   }
 
   .signline__ali {
-    height: 5.2rem;
-    bottom: -1.2rem;
+    right: 0;
+    height: 4.6rem;
+    bottom: -0.9rem;
   }
 
   .hero .marks {
