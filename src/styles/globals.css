@@ -1706,6 +1706,26 @@ html.gl .head__title.is-drawn {
   font-size: 0.75rem;
 }
 
+/* Small links get a finger-sized tap area. The look does not change. */
+.colophon .link,
+.tool__links .link {
+  position: relative;
+}
+
+.colophon .link::after,
+.tool__links .link::after {
+  content: '';
+  position: absolute;
+  inset: -0.7rem -0.4rem;
+}
+
+/* Phone: the name takes its own line, so the links stay together. */
+@media (max-width: 48rem) {
+  .colophon > p {
+    flex-basis: 100%;
+  }
+}
+
 /* ─── Dialogs: blog reader and video player ───────────────── */
 
 .dialog {
@@ -2541,14 +2561,6 @@ html[data-on-field] .bar {
   background: var(--second);
 }
 
-.story__note {
-  position: absolute;
-  right: var(--inset);
-  bottom: clamp(2.2rem, 8.5svh, 5.2rem);
-  font-size: 0.875rem;
-  color: var(--ink-2);
-}
-
 .story--plain,
 .story--plain .story__stage {
   height: auto;
@@ -2559,8 +2571,7 @@ html[data-on-field] .bar {
 }
 
 .story--plain .story__lines li,
-.story--plain .story__dots,
-.story--plain .story__note {
+.story--plain .story__dots {
   position: static;
   width: auto;
   margin-bottom: 2.5rem;
@@ -2605,12 +2616,6 @@ html[data-on-field] .bar {
 
   .story__dots {
     bottom: 15svh;
-  }
-
-  .story__note {
-    right: auto;
-    left: var(--inset);
-    bottom: 8svh;
   }
 
   .hero__offer {

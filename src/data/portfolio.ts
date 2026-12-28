@@ -197,7 +197,7 @@ export const booking = {
   timezone: 'America/New_York',
   timezoneLabel: 'Eastern Time',
   /** Empty: the line above the calendar is hidden (Ali, 2026-12-11: less text). */
-  line: 'Free, 15 minutes. Bring the problem, leave with a plan.',
+  line: 'Bring the problem. Leave with a plan.',
   /* Evenings and weekends too (Ali, 2026-12-28: "allow weekends and after hours. dont restrict"). */
   days: [0, 1, 2, 3, 4, 5, 6],
   start: '08:00',
