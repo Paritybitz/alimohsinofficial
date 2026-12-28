@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react'
 import { booking } from '../data/portfolio'
 import { getEngine } from '../gl/store'
 import { composeHref } from '../lib/links'
@@ -100,44 +100,132 @@ function pingAli(when: string, name: string) {
   }).catch(() => {})
 }
 
+/** Row height of the wheel in px (same as --row in globals.css) and the turn per row. */
+const ROW = 44
+const TURN = 20
+const RADIUS = ROW / ((TURN * Math.PI) / 180)
+
 /**
- * One slider for the whole day in place of a box for every time (Ali,
- * 2026-12-28: "instead of having a billion boxes"). It only stops on times
- * that are open. The buttons go one time earlier or later.
+ * A time wheel like the iPhone's alarm (Ali, 2026-12-28: the slider was "too
+ * basic. think iphone design mindset"). It is a real scroll area, so a flick
+ * has the phone's own momentum, and it snaps only to times that are open.
+ * Rows are bent round a drum on scroll. Mouse: drag, scroll or click a time.
  */
-function TimePicker({ slots, zone, onPick }: { slots: string[]; zone: string; onPick: (time: string) => void }) {
+function TimeWheel({ slots, zone, initial, onPick }: { slots: string[]; zone: string; initial: string | null; onPick: (time: string) => void }) {
   // Starts near 5 pm: after most working days, and in the middle of the open hours.
-  const [at, setAt] = useState(() =>
-    slots.reduce((best, t, i) => (Math.abs(toMin(t) - 1020) < Math.abs(toMin(slots[best]) - 1020) ? i : best), 0),
-  )
-  const time = slots[Math.min(at, slots.length - 1)]
+  const [at, setAt] = useState(() => {
+    const goal = initial ? toMin(initial) : 1020
+    return slots.reduce((best, t, i) => (Math.abs(toMin(t) - goal) < Math.abs(toMin(slots[best]) - goal) ? i : best), 0)
+  })
+  const start = useRef(at)
+  const drum = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ y: number; top: number; moved: boolean } | null>(null)
   const last = slots.length - 1
+  const time = slots[Math.min(at, last)]
+
+  useLayoutEffect(() => {
+    const el = drum.current
+    if (!el) return
+    let frame = 0
+    const bend = () => {
+      frame = 0
+      const pos = el.scrollTop / ROW
+      for (const [i, row] of [...el.children].entries()) {
+        const off = i - pos
+        const style = (row.firstElementChild as HTMLElement).style
+        const angle = off * TURN
+        if (Math.abs(angle) >= 85) {
+          style.visibility = 'hidden'
+          continue
+        }
+        const a = (angle * Math.PI) / 180
+        style.visibility = ''
+        style.opacity = String(Math.max(0.12, 1 - Math.min(1, Math.abs(off)) * 0.45 - Math.max(0, Math.abs(off) - 1) * 0.1))
+        style.transform = `translateY(${RADIUS * Math.sin(a) - off * ROW}px) perspective(600px) translateZ(${RADIUS * (Math.cos(a) - 1)}px) rotateX(${-angle}deg)`
+      }
+      setAt(Math.max(0, Math.min(el.children.length - 1, Math.round(pos))))
+    }
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(bend)
+    }
+    el.scrollTop = start.current * ROW
+    bend()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  const roll = (to: number) =>
+    drum.current?.scrollTo({
+      top: Math.max(0, Math.min(last, to)) * ROW,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const to = { ArrowUp: at - 1, ArrowLeft: at - 1, ArrowDown: at + 1, ArrowRight: at + 1, PageUp: at - 4, PageDown: at + 4, Home: 0, End: last }[e.key]
+    if (to === undefined) return
+    e.preventDefault()
+    roll(to)
+  }
+  // Touch uses the phone's own scroll; only a mouse needs a drag of its own.
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    drag.current = { y: e.clientY, top: e.currentTarget.scrollTop, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    if (Math.abs(e.clientY - d.y) > 4) d.moved = true
+    if (!d.moved) return
+    e.currentTarget.dataset.drag = ''
+    e.currentTarget.scrollTop = d.top - (e.clientY - d.y)
+  }
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    drag.current = null
+    const el = e.currentTarget
+    const box = el.getBoundingClientRect()
+    const away = (e.clientY - box.top - box.height / 2) / RADIUS
+    const to = d.moved ? Math.round(el.scrollTop / ROW) : at + Math.round((Math.asin(Math.max(-1, Math.min(1, away))) * 180) / Math.PI / TURN)
+    roll(to)
+    // Snapping comes back once the wheel has settled, so the roll stays smooth.
+    if (d.moved) setTimeout(() => delete el.dataset.drag, 350)
+  }
+
   return (
-    <div className="when">
-      <div className="when__row">
-        <button type="button" className="cal__nav" onClick={() => setAt(at - 1)} disabled={at === 0} aria-label="Earlier">
-          −
-        </button>
-        <output className="when__time">{label12(time)}</output>
-        <button type="button" className="cal__nav" onClick={() => setAt(at + 1)} disabled={at === last} aria-label="Later">
-          +
-        </button>
-      </div>
-      {last > 0 && (
-        <div className="when__slide">
-          <input
-            type="range"
-            min={0}
-            max={last}
-            value={at}
-            onChange={(e) => setAt(Number(e.target.value))}
-            aria-label="Time of the call"
-            aria-valuetext={label12(time)}
-          />
-          <span>{label12(slots[0])}</span>
-          <span>{label12(slots[last])}</span>
+    <div className="wheel">
+      <div className="wheel__box">
+        <div
+          ref={drum}
+          className="wheel__drum"
+          role="slider"
+          tabIndex={0}
+          aria-label="Time of the call"
+          aria-orientation="vertical"
+          aria-valuemin={0}
+          aria-valuemax={last}
+          aria-valuenow={at}
+          aria-valuetext={`${label12(time)} ${zone}`}
+          onKeyDown={onKey}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+        >
+          {slots.map((t) => (
+            <div key={t} className="wheel__row">
+              <span>
+                {label12(t).split(' ')[0]}
+                <i>{label12(t).split(' ')[1]}</i>
+              </span>
+            </div>
+          ))}
         </div>
-      )}
+      </div>
       <button type="button" className="bk__send" onClick={() => onPick(time)}>
         Choose {label12(time)} {zone}
       </button>
@@ -304,10 +392,11 @@ export function Booking({ onBack, title = booking.title, titleId }: { onBack?: (
                 ) : slots.length === 0 ? (
                   <p className="times__hint">Nothing open. Try another day.</p>
                 ) : (
-                  <TimePicker
+                  <TimeWheel
                     key={keyOf(day)}
                     slots={slots}
                     zone={zoneName(day)}
+                    initial={time}
                     onPick={(t) => {
                       setTime(t)
                       setStep('form')
