@@ -1,0 +1,56 @@
+/* alimohsin.com/brands: one photo, a small name and email, the demos right
+   below. The colours come from the photo. Short page, small text, no pixels. */
+.brandspage, .brandspage body { background: #1a1d16; color: #f7f4e9; }
+.brandspage { --side: clamp(1.25rem, 4vw, 4rem); }
+.brandspage :focus-visible { outline: 2px solid #f7f4e9; outline-offset: 4px; }
+
+/* The photo fills the first screen alone and stays put while the demos fade in
+   over it. --p is set in BrandsPage.tsx: 0 = photo, 1 = demos. */
+.brandspage main { --p: 0; }
+.cover { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; }
+.cover__soft { opacity: clamp(0, var(--p) * 2, 1); }
+.cover::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgb(26 29 22 / 0.42), rgb(26 29 22 / 0) 42%); }
+.cover::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: #1a1d16; opacity: calc(var(--p) * 0.82); }
+.cover__name, .cover__down { position: absolute; z-index: 2; left: var(--side); opacity: clamp(0, 1 - var(--p) * 3, 1); }
+.cover__name { top: clamp(1.5rem, 5svh, 3rem); }
+/* The official lettering, with the slanted o. */
+.cover h1 svg { display: block; width: auto; height: 1.6rem; }
+.cover a { display: inline-block; padding: 0.6rem 0; font-weight: 600; font-size: 1rem; }
+.cover a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+/* A tiny arrow with a finger-sized area around it. */
+.cover__down { bottom: 9svh; color: #1a1d16; display: grid; place-items: center start; width: 2.75rem; height: 2.75rem; }
+.cover__down svg { width: 0.6rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; animation: drift 3.2s ease-in-out infinite; }
+@keyframes drift { 50% { transform: translateY(4px); } }
+
+.demos { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; min-height: 100svh; padding: 1.25rem 0; opacity: clamp(0, (var(--p) - 0.3) * 2, 1); }
+.demos h2 { padding: 0 var(--side); font-weight: 600; font-size: 1rem; line-height: 1.5; }
+
+/* The carousel: the middle video at full size, the others smaller and dimmer. */
+.demos__stage { --h: min(72svh, 1280px, 70vw * 16 / 9); --w: calc(var(--h) * 9 / 16); --pull: 0px; position: relative; height: var(--h); margin-top: 0.875rem; overflow: clip; touch-action: pan-y; user-select: none; cursor: grab; }
+.demos__stage[data-drag] { cursor: grabbing; }
+.demos__stage button { --x: 0; --s: 1; position: absolute; top: 0; left: calc(50% - var(--w) / 2); width: var(--w); height: 100%; overflow: clip; border-radius: 4px; cursor: inherit; transform: translateX(calc(var(--w) * var(--x) + var(--pull))) scale(var(--s)); transition: transform 700ms cubic-bezier(0.3, 0, 0.1, 1), opacity 700ms ease; }
+.demos__stage[data-drag] button { transition: none; }
+.demos__stage button[data-at='-1'] { --x: -0.97; --s: 0.82; opacity: 0.55; }
+.demos__stage button[data-at='1'] { --x: 0.97; --s: 0.82; opacity: 0.55; }
+.demos__stage button[data-at='-2'] { --x: -1.77; --s: 0.66; opacity: 0.25; }
+.demos__stage button[data-at='2'] { --x: 1.77; --s: 0.66; opacity: 0.25; }
+.demos__stage button[data-round] { transition: none; animation: arrive 700ms ease; }
+@keyframes arrive { from { opacity: 0; } }
+.demos__stage video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.demos__stage svg { position: absolute; right: 0.4rem; bottom: 0.4rem; width: 2.5rem; height: 2.5rem; padding: 0.55rem; fill: none; stroke: #ffffff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgb(0 0 0 / 0.6)); opacity: 0; transition: opacity 300ms; }
+.demos__stage button[data-at='0'] svg { opacity: 1; }
+
+/* The same tiny arrow as on the photo, lying down. */
+.demos__turn { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.demos__turn button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+.demos__turn svg { width: 1.1rem; height: 0.66rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .demos__stage button, .demos__stage svg { transition: none; }
+  .demos__stage button[data-round], .cover__down svg { animation: none; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .cover img { object-position: 72% 100%; }
+  .cover__down { bottom: clamp(0.75rem, 3svh, 1.75rem); color: #f7f4e9; }
+}

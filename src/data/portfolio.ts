@@ -163,7 +163,7 @@ export const socialLinks = {
   linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/alimohsin05/' },
   github: { label: 'GitHub', href: 'https://github.com/Paritybitz' },
   instagram: { label: 'Instagram', href: 'https://www.instagram.com/aali.motion/' },
-  tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali.motion' },
+  tiktok: { label: 'TikTok', href: 'https://www.tiktok.com/@aali_motion' },
   x: { label: 'X', href: 'https://x.com/aali_motion' },
   /** Use the plain address, e.g. 'hello@example.com'. */
   email: { label: 'Email', href: 'aliugcmohsin@gmail.com' },
@@ -415,6 +415,9 @@ export const nav: { id: SectionId; label: string }[] = [
 
 /** The free tools page: quiet, for viewers who come for a tool (Ali, 2026-12-28). */
 export const toolsLink = { href: '/tools/', label: 'Free tools' } as const
+
+/** The page for companies that want a brand deal: a world of its own (Ali, 2026-12-30). */
+export const brandsLink = { href: '/brands/', label: 'Brand deals' } as const
 
 /** The one call to action. `book` is the calendar in the contact section. */
 export const navCta = { id: 'book', label: 'Book a call' } as const
