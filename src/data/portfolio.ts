@@ -417,7 +417,7 @@ export const nav: { id: SectionId; label: string }[] = [
 export const toolsLink = { href: '/tools/', label: 'Free tools' } as const
 
 /** The page for companies that want a brand deal: a world of its own (Ali, 2026-12-30). */
-export const brandsLink = { href: '/brands/', label: 'Brand deals' } as const
+export const partnerLink = { href: '/partner/', label: 'Partner' } as const
 
 /** The one call to action. `book` is the calendar in the contact section. */
 export const navCta = { id: 'book', label: 'Book a call' } as const

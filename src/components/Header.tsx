@@ -1,5 +1,5 @@
 import { forwardRef, type MouseEvent } from 'react'
-import { brandsLink, nav, navCta, toolsLink } from '../data/portfolio'
+import { partnerLink, nav, navCta, toolsLink } from '../data/portfolio'
 import { goTo } from '../lib/nav'
 import { Wordmark } from './Ink'
 
@@ -44,8 +44,8 @@ export const Header = forwardRef<HTMLElement, { away?: boolean }>(function Heade
             </li>
           ))}
           <li className="bar__item">
-            <a className="bar__link bar__link--quiet" href={brandsLink.href}>
-              {brandsLink.label}
+            <a className="bar__link bar__link--quiet" href={partnerLink.href}>
+              {partnerLink.label}
             </a>
           </li>
           <li className="bar__item">

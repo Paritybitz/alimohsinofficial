@@ -1,4 +1,4 @@
-/* alimohsin.com/brands: one photo, a small name and email, the demos right
+/* alimohsin.com/partner: one photo, a small name and email, the demos right
    below. The colours come from the photo. Short page, small text, no pixels. */
 .brandspage, .brandspage body { background: #1a1d16; color: #f7f4e9; }
 .brandspage { --side: clamp(1.25rem, 4vw, 4rem); }

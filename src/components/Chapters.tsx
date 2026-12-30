@@ -46,8 +46,8 @@ export function Contact({ onTop }: { onTop: () => void }) {
       </div>
       <div className="colophon">
         <p>© 2026 Ali Mohsin</p>
-        <a className="link" href="/brands/">
-          Brand deals
+        <a className="link" href="/partner/">
+          Partner
         </a>
         <a className="link" href="/tools/">
           Free tools

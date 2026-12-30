@@ -1,5 +1,5 @@
 /**
- * alimohsin.com/brands: the demo videos, in the order Ali picked (2026-12-31).
+ * alimohsin.com/partner: the demo videos, in the order Ali picked (2026-12-31).
  * No company names, labels or view counts. Files: public/videos/demos/.
  * `alt` is only read out by screen readers. `silent` = the video has no sound.
  */
