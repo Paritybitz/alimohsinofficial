@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { demos } from '../data/demos'
-import { socialLinks } from '../data/portfolio'
+import { socialLinks, socialOrder } from '../data/portfolio'
 import { Wordmark } from './Ink'
-import { composeHref } from '../lib/links'
+import { MaybeLink } from './links'
+import { SocialIcon } from './SocialIcons'
+import { composeHref, socialHref } from '../lib/links'
 
 const STILL =
   new URLSearchParams(window.location.search).has('still') || window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -208,23 +210,37 @@ export function BrandsPage() {
         <Photo />
         <Photo soft />
         <div className="cover__name">
-          <h1 aria-label="Ali Mohsin">
-            <Wordmark />
+          <h1>
+            <a href="/" aria-label="Ali Mohsin, go to alimohsin.com">
+              <Wordmark />
+            </a>
           </h1>
-          <a href={composeHref('Brand deal', '')} target="_blank" rel="noopener noreferrer">
+          <a className="cover__mail" href={composeHref('Brand deal', '')} target="_blank" rel="noopener noreferrer">
             {socialLinks.email.href}
           </a>
         </div>
         <button
           type="button"
           className="cover__down"
-          aria-label="Go to the demos"
           onClick={() => document.querySelector('.demos')!.scrollIntoView({ behavior: STILL ? 'auto' : 'smooth' })}
         >
           <svg viewBox="0 0 12 20" aria-hidden="true">
             <path d="M6 1v18M1.5 14.5 6 19l4.5-4.5" />
           </svg>
+          View Work
         </button>
+        <ul className="cover__social">
+          {socialOrder
+            .filter((key) => key !== 'email')
+            .map((key) => (
+              <li key={key}>
+                <MaybeLink href={socialHref(key)} title={socialLinks[key].label}>
+                  <SocialIcon name={key} />
+                  <span className="cover__label">{socialLinks[key].label}</span>
+                </MaybeLink>
+              </li>
+            ))}
+        </ul>
       </header>
       <Demos />
     </main>
